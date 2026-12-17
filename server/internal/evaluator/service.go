@@ -14,13 +14,14 @@ import (
 )
 
 type Service struct {
-	deepseek        *DeepSeekClient
-	maxCodeBytes    int
-	detection       *detectionRouter
-	sandbox         executionRunner
-	aiSampleStore   AISampleStore
-	aiSampleMu      sync.Mutex
-	aiSampleFlights map[string]chan struct{}
+	deepseek         *DeepSeekClient
+	maxCodeBytes     int
+	detection        *detectionRouter
+	sandbox          executionRunner
+	aiSampleStore    AISampleStore
+	calibrationStore CalibrationStore
+	aiSampleMu       sync.Mutex
+	aiSampleFlights  map[string]chan struct{}
 }
 
 type AISampleStore interface {
@@ -30,6 +31,9 @@ type AISampleStore interface {
 
 // SetAISampleStore is called once at server startup, before requests are served.
 func (s *Service) SetAISampleStore(repository AISampleStore) { s.aiSampleStore = repository }
+
+// SetCalibrationStore is called once at server startup, before requests are served.
+func (s *Service) SetCalibrationStore(repository CalibrationStore) { s.calibrationStore = repository }
 
 type executionRunner interface {
 	Enabled() bool
@@ -110,7 +114,39 @@ func (s *Service) Evaluate(ctx context.Context, assignment domain.Assignment, co
 	if len([]byte(code)) > s.maxCodeBytes {
 		return domain.Evaluation{}, fmt.Errorf("code exceeds the %d byte LLM evaluation limit", s.maxCodeBytes)
 	}
-	return s.deepseek.Evaluate(ctx, assignment, code, history, execution)
+	var calibration *domain.CalibrationMemory
+	if s.calibrationStore != nil && strings.TrimSpace(assignment.ID) != "" {
+		if loaded, loadErr := s.calibrationStore.ActiveCalibrationMemory(ctx, assignment.ID); loadErr == nil {
+			calibration = loaded
+		}
+	}
+	return s.deepseek.EvaluateWithCalibration(ctx, assignment, code, history, execution, calibration)
+}
+
+// ReflectFromReview runs the Reflection Agent on a teacher review discrepancy
+// and returns the next candidate CalibrationMemory snapshot if evolution applies.
+func (s *Service) ReflectFromReview(
+	ctx context.Context,
+	assignment domain.Assignment,
+	submission domain.Submission,
+	current *domain.CalibrationMemory,
+	scoreDelta int,
+) (domain.CalibrationMemory, bool, error) {
+	if s.deepseek.APIKeyMissing() {
+		return domain.CalibrationMemory{}, false, fmt.Errorf("DeepSeek API key is not configured")
+	}
+	if submission.Evaluation == nil || submission.Review == nil {
+		return domain.CalibrationMemory{}, false, fmt.Errorf("submission lacks evaluation or teacher review")
+	}
+	patch, _, err := s.deepseek.ReflectFromReview(ctx, assignment, submission.Code, *submission.Evaluation, *submission.Review, current)
+	if err != nil {
+		return domain.CalibrationMemory{}, false, err
+	}
+	if !patch.ShouldEvolve {
+		return domain.CalibrationMemory{}, false, nil
+	}
+	evolved := ApplyCalibrationPatch(current, patch, assignment.ID, submission.ID, submission.Review.ID, scoreDelta)
+	return evolved, true, nil
 }
 
 func (s *Service) GenerateTestCases(ctx context.Context, title, language, description, _ string) ([]domain.TestCase, error) {

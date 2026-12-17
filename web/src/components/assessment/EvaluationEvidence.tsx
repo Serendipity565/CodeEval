@@ -12,10 +12,17 @@ export default function EvaluationEvidence({
   const [view, setView] = useState<"tests" | "analysis" | null>(null);
   const execution = evaluation.execution;
   const findings = evaluation.analysis ?? [];
-  if (!execution && !findings.length) return null;
+  const calibrationVersion = evaluation.calibrationVersion ?? 0;
+  if (!execution && !findings.length && !calibrationVersion) return null;
   return (
     <>
       <div className="report-evidence-actions" aria-label="评估证据">
+        {calibrationVersion > 0 && (
+          <span>
+            <Icon name="activity" />
+            校准记忆 <b>v{calibrationVersion}</b>
+          </span>
+        )}
         {execution && (
           <>
             <span>

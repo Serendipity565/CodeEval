@@ -5,7 +5,7 @@ server:
     - http://localhost:5173
 
 database:
-  # 后端在 Compose 中运行时填 mysql；后端在服务器宿主机运行时填 127.0.0.1。
+  # 后端在 Compose 中运行时填 mysql；在宿主机运行时填 127.0.0.1；跨机运行时填中间件宿主机 IP。
   host: mysql
   port: 3306
   name: codeeval
@@ -18,6 +18,7 @@ database:
   conn_max_lifetime_minutes: 30
 
 jwt:
+  # 生产环境请改为足够长的随机值；跨机部署时，后端与 droiddetect 所在机器的此项必须一致。
   secret: change-this-to-a-long-random-secret
   expires_hours: 24
 
@@ -27,6 +28,7 @@ seed:
 
 deepseek:
   base_url: https://api.deepseek.com
+  # AI 评分和生成测试用例使用此 Key。
   api_key: paste-your-deepseek-api-key-here
   model: deepseek-v4-flash
   timeout_seconds: 60
@@ -38,8 +40,9 @@ ai_detection:
   # droiddetect：只用本地分类器；deepseek（或 ds）：所有语言用 DeepSeek。
   # 切换只需修改这一项，DeepSeek 连接与密钥复用上面的 deepseek 配置。
   provider: auto
+  # 后端在 Compose 中运行时填 http://droiddetect:8010；在宿主机运行时填 http://localhost:8010；跨机运行时填中间件宿主机地址。
   url: http://droiddetect:8010
-  # 内部令牌从 jwt.secret 自动派生，无需额外配置。
+  # 内部令牌从 jwt.secret 自动派生，无需额外配置；跨机部署时两端 jwt.secret 必须一致。
   timeout_seconds: 180
   # cuda：要求 NVIDIA GPU；不可用则明确报错。cpu：仅 CPU；auto：容器内自动选择。
   device: cuda
@@ -58,7 +61,7 @@ sandbox:
   queue_poll_interval_ms: 30000
   job_timeout_seconds: 180
   max_attempts: 2
-  # 后端在 Compose 中运行时填 http://sandbox-runner:8090；在宿主机运行时填 http://localhost:8090。
+  # 后端在 Compose 中运行时填 http://sandbox-runner:8090；在宿主机运行时填 http://localhost:8090；跨机运行时填中间件宿主机地址。
   runner_url: http://sandbox-runner:8090
-  # 必须与 docker-compose.yaml 中 RUNNER_TOKEN 一致。
+  # 跨机部署时，后端与 sandbox-runner 所在机器的 server/config.yaml 中此项必须一致。
   runner_token: change-this-runner-token

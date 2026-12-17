@@ -43,6 +43,7 @@ type identity struct {
 func New(s *store.MySQLStore, authService auth.Service, evaluationService *evaluator.Service, cfg config.Config) *Handler {
 	if evaluationService != nil && s != nil {
 		evaluationService.SetAISampleStore(s)
+		evaluationService.SetCalibrationStore(s)
 	}
 	languages := make(map[string]bool, len(cfg.Sandbox.SupportedLanguages))
 	for _, language := range cfg.Sandbox.SupportedLanguages {
@@ -68,6 +69,10 @@ func (h *Handler) Register(r *gin.RouterGroup) {
 	secured.POST("/assignments/:id/ai-detection", h.requireRole("teacher"), h.assignmentAIDetection)
 	secured.GET("/assignments/:id/ai-samples", h.requireRole("teacher"), h.readAssignmentAISamples)
 	secured.POST("/assignments/:id/ai-samples", h.requireRole("teacher"), h.generateAssignmentAISamples)
+	secured.GET("/assignments/:id/calibration", h.requireRole("teacher"), h.listCalibrationMemories)
+	secured.POST("/assignments/:id/calibration/reflect", h.requireRole("teacher"), h.reflectCalibrationMemory)
+	secured.POST("/assignments/:id/calibration/:memoryId/activate", h.requireRole("teacher"), h.activateCalibrationMemory)
+	secured.POST("/assignments/:id/calibration/:memoryId/archive", h.requireRole("teacher"), h.archiveCalibrationMemory)
 	secured.GET("/submissions", h.submissions)
 	secured.GET("/submissions/:id/assessment", h.requireRole("teacher"), h.submissionAssessment)
 	secured.POST("/submissions/:id/reviews", h.requireRole("teacher"), h.createReview)

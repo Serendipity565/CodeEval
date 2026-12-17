@@ -5,11 +5,13 @@ export default function AssignmentActions({
   owner,
   edit,
   similarity,
+  calibration,
 }: {
   title: string;
   owner: boolean;
   edit: () => void;
   similarity: () => void;
+  calibration?: () => void;
 }) {
   return (
     <div
@@ -31,6 +33,16 @@ export default function AssignmentActions({
             <Icon name="code" />
             <span>代码检测</span>
           </button>
+          {calibration && (
+            <button
+              type="button"
+              onClick={calibration}
+              title="查看并管理教师复核沉淀的自进化校准记忆"
+            >
+              <Icon name="activity" />
+              <span>校准记忆</span>
+            </button>
+          )}
         </>
       )}
     </div>

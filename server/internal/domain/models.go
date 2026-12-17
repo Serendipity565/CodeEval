@@ -109,28 +109,29 @@ type DimensionScore struct {
 	EvidenceType string  `json:"evidenceType"`
 }
 type Evaluation struct {
-	Total            int                `json:"total"`
-	Incomplete       bool               `json:"incomplete"`
-	DurationMS       int64              `json:"durationMs,omitempty"`
-	MaxTotal         int                `json:"maxTotal"`
-	Status           string             `json:"status"`
-	Summary          string             `json:"summary"`
-	Strengths        []string           `json:"strengths"`
-	Issues           []string           `json:"issues"`
-	Improvements     []string           `json:"improvements"`
-	Dimensions       []DimensionScore   `json:"dimensions"`
-	ReviewedAt       time.Time          `json:"reviewedAt"`
-	Provider         string             `json:"provider"`
-	Model            string             `json:"model,omitempty"`
-	Confidence       float64            `json:"confidence"`
-	Verified         bool               `json:"verified"`
-	EvidenceType     string             `json:"evidenceType"`
-	Analysis         []AnalysisFinding  `json:"analysis"`
-	PromptVersion    string             `json:"promptVersion"`
-	EvaluatorVersion string             `json:"evaluatorVersion"`
-	ModelCalls       int                `json:"modelCalls"`
-	ContextSources   []string           `json:"contextSources,omitempty"`
-	Execution        *ExecutionEvidence `json:"execution,omitempty"`
+	Total              int                `json:"total"`
+	Incomplete         bool               `json:"incomplete"`
+	DurationMS         int64              `json:"durationMs,omitempty"`
+	MaxTotal           int                `json:"maxTotal"`
+	Status             string             `json:"status"`
+	Summary            string             `json:"summary"`
+	Strengths          []string           `json:"strengths"`
+	Issues             []string           `json:"issues"`
+	Improvements       []string           `json:"improvements"`
+	Dimensions         []DimensionScore   `json:"dimensions"`
+	ReviewedAt         time.Time          `json:"reviewedAt"`
+	Provider           string             `json:"provider"`
+	Model              string             `json:"model,omitempty"`
+	Confidence         float64            `json:"confidence"`
+	Verified           bool               `json:"verified"`
+	EvidenceType       string             `json:"evidenceType"`
+	Analysis           []AnalysisFinding  `json:"analysis"`
+	PromptVersion      string             `json:"promptVersion"`
+	EvaluatorVersion   string             `json:"evaluatorVersion"`
+	CalibrationVersion int                `json:"calibrationVersion,omitempty"`
+	ModelCalls         int                `json:"modelCalls"`
+	ContextSources     []string           `json:"contextSources,omitempty"`
+	Execution          *ExecutionEvidence `json:"execution,omitempty"`
 }
 type Submission struct {
 	ID           string      `json:"id"`

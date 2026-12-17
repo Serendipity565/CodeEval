@@ -75,6 +75,7 @@ export type Evaluation = {
   evidenceType: string;
   promptVersion: string;
   evaluatorVersion: string;
+  calibrationVersion?: number;
   modelCalls: number;
   contextSources?: string[];
   execution?: {
@@ -146,6 +147,49 @@ export type Review = {
   createdAt: string;
 };
 export type Assessment = { reviews: Review[] };
+export type CalibrationRule = {
+  id: string;
+  dimensionKey: string;
+  triggerPattern: string;
+  calibrationRule: string;
+  biasType: string;
+  status: "active" | "deprecated";
+  supportCount: number;
+  sourceReviewIds?: string[];
+};
+export type AnalysisFocusItem = {
+  id: string;
+  category: string;
+  checkItem: string;
+  status: "active" | "deprecated";
+  supportCount: number;
+  sourceReviewIds?: string[];
+};
+export type CalibrationExemplar = {
+  id: string;
+  codeSummary: string;
+  executionSummary?: string;
+  scores: AssessmentDimension[];
+  rationale: string;
+  status: "active" | "deprecated";
+  sourceReviewId?: string;
+};
+export type CalibrationMemory = {
+  id: string;
+  assignmentId: string;
+  version: number;
+  status: "candidate" | "active" | "archived";
+  sourceReviewId?: string;
+  sourceSubmissionId?: string;
+  scoreDelta: number;
+  summary: string;
+  rules: CalibrationRule[];
+  analysisFocus: AnalysisFocusItem[];
+  exemplars: CalibrationExemplar[];
+  createdAt: string;
+  activatedAt?: string;
+  activatedBy?: string;
+};
 export type User = {
   id: number;
   username: string;

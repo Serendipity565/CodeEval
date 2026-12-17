@@ -65,5 +65,6 @@ func (h *Handler) createReview(c *gin.Context) {
 		assessmentError(c, err)
 		return
 	}
+	h.triggerReviewReflectionAsync(id, current(c).ID, submission)
 	c.JSON(http.StatusCreated, submission)
 }

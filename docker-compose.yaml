@@ -64,6 +64,8 @@ services:
     build:
       context: ./detector
     restart: unless-stopped
+    ports:
+      - "8010:8010"
     volumes:
       - ./server/config.yaml:/app/config.yaml:ro
       - detector_models:/models:ro

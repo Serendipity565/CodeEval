@@ -3,6 +3,7 @@ import TeacherCourse from "./components/courses/TeacherCourse";
 import Courses from "./components/courses/Courses";
 import AssignmentProgress from "./components/courses/AssignmentProgress";
 import AssignmentActions from "./components/assessment/AssignmentActions";
+import CalibrationMemoryDialog from "./components/assessment/CalibrationMemoryDialog";
 import { FormEvent, lazy, Suspense, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type {
@@ -662,7 +663,9 @@ function TeacherAssignments({
   const [statuses, setStatuses] = useState<
       Record<string, Assignment["status"]>
     >({}),
-    [message, setMessage] = useState("");
+    [message, setMessage] = useState(""),
+    [calibrationAssignment, setCalibrationAssignment] =
+      useState<Assignment | null>(null);
   async function changeStatus(a: Assignment, status: Assignment["status"]) {
     const previous = statuses[a.id] ?? a.status;
     setStatuses((v) => ({ ...v, [a.id]: status }));
@@ -778,6 +781,11 @@ function TeacherAssignments({
                     owner={a.teacherId === teacherId}
                     edit={() => edit(a.id)}
                     similarity={() => similarity(a.id)}
+                    calibration={
+                      a.llmEvaluationEnabled
+                        ? () => setCalibrationAssignment(a)
+                        : undefined
+                    }
                   />
                 </footer>
               </article>
@@ -797,6 +805,13 @@ function TeacherAssignments({
               发布第一项作业
             </button>
           }
+        />
+      )}
+      {calibrationAssignment && (
+        <CalibrationMemoryDialog
+          token={loadAuth()?.token || ""}
+          assignment={calibrationAssignment}
+          onClose={() => setCalibrationAssignment(null)}
         />
       )}
     </section>

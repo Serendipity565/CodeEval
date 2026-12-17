@@ -102,7 +102,7 @@ func NewMySQL(cfg config.Config) (*MySQLStore, error) {
 	if err := sqlDB.PingContext(ctx); err != nil {
 		return nil, fmt.Errorf("ping mysql: %w", err)
 	}
-	if err := db.AutoMigrate(&User{}, &CourseRecord{}, &EnrollmentRecord{}, &AssignmentRecord{}, &TestCaseRecord{}, &SubmissionRecord{}, &EvaluationJobRecord{}, &ReviewRecord{}, &ExpertRatingRecord{}, &AIDetectionRecord{}, &AISampleBankRecord{}); err != nil {
+	if err := db.AutoMigrate(&User{}, &CourseRecord{}, &EnrollmentRecord{}, &AssignmentRecord{}, &TestCaseRecord{}, &SubmissionRecord{}, &EvaluationJobRecord{}, &ReviewRecord{}, &ExpertRatingRecord{}, &AIDetectionRecord{}, &AISampleBankRecord{}, &CalibrationMemoryRecord{}); err != nil {
 		return nil, fmt.Errorf("migrate mysql: %w", err)
 	}
 	s := &MySQLStore{db: db}
