@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { AssignmentAnalytics } from "../../types";
 import { apiRequest } from "../../api/client";
+import { Icon } from "../ui";
 import "./analytics.css";
 
 function bucketTone(key: string) {
@@ -16,13 +17,6 @@ function bucketTone(key: string) {
   }
 }
 
-function dimensionTone(rate: number) {
-  if (rate < 60) return "is-danger";
-  if (rate < 75) return "is-warning";
-  if (rate >= 85) return "is-success";
-  return "";
-}
-
 function issueTone(category: string) {
   switch (category) {
     case "syntax":
@@ -33,6 +27,25 @@ function issueTone(category: string) {
       return "is-warning";
     default:
       return "";
+  }
+}
+
+function issueCategoryLabel(category: string) {
+  switch (category) {
+    case "functionality":
+      return "功能";
+    case "robustness":
+      return "鲁棒性";
+    case "efficiency":
+      return "效率";
+    case "maintainability":
+      return "可维护性";
+    case "syntax":
+      return "语法";
+    case "compiler":
+      return "编译告警";
+    default:
+      return "静态检查";
   }
 }
 
@@ -73,15 +86,17 @@ export default function AssignmentAnalyticsSection({
 
   if (loading) {
     return (
-      <section className="panel analytics-panel" aria-busy="true">
-        <p role="status">正在汇总班级成绩与共性问题…</p>
+      <section className="analytics-panel analytics-assignment-wrap" aria-busy="true">
+        <p className="analytics-loading" role="status">
+          正在汇总班级成绩与共性问题…
+        </p>
       </section>
     );
   }
 
   if (error) {
     return (
-      <section className="panel analytics-panel">
+      <section className="analytics-panel analytics-assignment-wrap">
         <div className="alert" role="alert">
           {error}
           <button
@@ -101,9 +116,16 @@ export default function AssignmentAnalyticsSection({
   const hasGrades = data.gradedCount > 0;
   const hasIssuesOrComplexity =
     data.commonIssues.length > 0 || Boolean(data.complexity);
+  const maxBucketCount = Math.max(
+    1,
+    ...data.buckets.map((b) => b.count),
+  );
 
   return (
-    <section className="panel analytics-panel" aria-label="作业成绩与共性问题分析">
+    <section
+      className="analytics-panel analytics-assignment-wrap"
+      aria-label="作业成绩与共性问题分析"
+    >
       <div className="analytics-section-head">
         <div>
           <h3>成绩分布与班级共性问题</h3>
@@ -116,42 +138,71 @@ export default function AssignmentAnalyticsSection({
       </div>
 
       {hasGrades ? (
-        <dl className="analytics-strip" aria-label="作业成绩核心统计">
-          <div>
-            <dt>班级均分</dt>
+        <dl className="analytics-kpi-strip" aria-label="作业成绩核心统计">
+          <div className="analytics-kpi analytics-kpi--brand">
+            <dt>
+              <span>班级均分</span>
+              <i className="analytics-kpi-icon" aria-hidden="true">
+                <Icon name="activity" />
+              </i>
+            </dt>
             <dd>
-              {data.mean!.toFixed(1)}
-              <small>/ 100</small>
-              <span className="analytics-sub">
-                有效成绩 {data.gradedCount} 人
-              </span>
-            </dd>
-          </div>
-          <div>
-            <dt>标准差 / 方差</dt>
-            <dd>
-              ±{data.stdDev!.toFixed(1)}
-              <span className="analytics-sub">
-                方差 {data.variance!.toFixed(1)}
-              </span>
-            </dd>
-          </div>
-          <div>
-            <dt>最低 / 最高分</dt>
-            <dd>
-              {data.minScore!.toFixed(0)}–{data.maxScore!.toFixed(0)}
+              <b>{data.mean!.toFixed(1)}</b>
               <small>/ 100</small>
             </dd>
+            <span className="analytics-kpi-note">
+              有效成绩 {data.gradedCount} 人
+            </span>
           </div>
-          <div>
-            <dt>及格率 / 优秀率</dt>
+
+          <div className="analytics-kpi analytics-kpi--violet">
+            <dt>
+              <span>标准差 / 方差</span>
+              <i className="analytics-kpi-icon" aria-hidden="true">
+                <Icon name="code" />
+              </i>
+            </dt>
             <dd>
-              {data.passRate!.toFixed(1)}
+              <b>±{data.stdDev!.toFixed(1)}</b>
+              <small>标准差</small>
+            </dd>
+            <span className="analytics-kpi-note">
+              方差 {data.variance!.toFixed(1)}
+            </span>
+          </div>
+
+          <div className="analytics-kpi analytics-kpi--warning">
+            <dt>
+              <span>最低 / 最高分</span>
+              <i className="analytics-kpi-icon" aria-hidden="true">
+                <Icon name="assignments" />
+              </i>
+            </dt>
+            <dd>
+              <b>
+                {data.minScore!.toFixed(0)}–{data.maxScore!.toFixed(0)}
+              </b>
+              <small>/ 100</small>
+            </dd>
+            <span className="analytics-kpi-note">
+              极差 {(data.maxScore! - data.minScore!).toFixed(0)} 分
+            </span>
+          </div>
+
+          <div className="analytics-kpi analytics-kpi--success">
+            <dt>
+              <span>及格率 / 优秀率</span>
+              <i className="analytics-kpi-icon" aria-hidden="true">
+                <Icon name="check" />
+              </i>
+            </dt>
+            <dd>
+              <b>{data.passRate!.toFixed(1)}</b>
               <small>%</small>
-              <span className="analytics-sub">
-                优秀率 (≥85) {data.excellentRate!.toFixed(1)}%
-              </span>
             </dd>
+            <span className="analytics-kpi-note">
+              优秀率 (≥85) {data.excellentRate!.toFixed(1)}%
+            </span>
           </div>
         </dl>
       ) : (
@@ -177,38 +228,60 @@ export default function AssignmentAnalyticsSection({
 
             {hasGrades ? (
               <>
-                <div className="analytics-bars" aria-label="分数段分布">
-                  {data.buckets.map((b) => (
-                    <div className="analytics-bar-row" key={b.key}>
-                      <div className="analytics-bar-head">
-                        <strong>{b.label}</strong>
-                        <span>
-                          {b.count} 人 · {b.ratio.toFixed(1)}%
+                <div className="score-histogram" aria-label="分数段分布">
+                  {data.buckets.map((b) => {
+                    const heightPct =
+                      b.count > 0
+                        ? Math.max(12, Math.round((b.count / maxBucketCount) * 100))
+                        : 0;
+                    const tone = bucketTone(b.key);
+                    return (
+                      <div className="histogram-col" key={b.key}>
+                        <span className="histogram-count">
+                          {b.count > 0 ? (
+                            <>
+                              <b>{b.count}</b>
+                              <small>{b.ratio.toFixed(0)}%</small>
+                            </>
+                          ) : (
+                            <small>0</small>
+                          )}
                         </span>
+                        <div className="histogram-track" aria-hidden="true">
+                          {b.count > 0 && (
+                            <i
+                              className={`histogram-bar ${tone}`}
+                              style={{ height: `${heightPct}%` }}
+                            />
+                          )}
+                        </div>
+                        <span className="histogram-label">{b.label}</span>
                       </div>
-                      <div className="analytics-bar-track" aria-hidden="true">
-                        <span
-                          className={`analytics-bar-fill ${bucketTone(b.key)}`}
-                          style={{
-                            width: `${Math.max(0, Math.min(100, b.ratio))}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 {data.dimensions.length > 0 && (
                   <>
                     <hr className="analytics-divider" />
                     <div className="analytics-bars" aria-label="各评分维度均分">
-                      {data.dimensions.map((d) => (
-                        <div className="analytics-bar-row" key={d.key}>
+                      {data.dimensions.map((d, idx) => (
+                        <div
+                          className="analytics-bar-row"
+                          data-palette={idx % 6}
+                          key={d.key}
+                        >
                           <div className="analytics-bar-head">
-                            <strong>{d.name}</strong>
+                            <span className="analytics-dim-name">
+                              <i
+                                className="analytics-dim-dot"
+                                aria-hidden="true"
+                              />
+                              <strong>{d.name}</strong>
+                            </span>
                             <span>
                               {d.count > 0
-                                ? `${d.mean.toFixed(1)} / ${d.maxScore}（${d.rate.toFixed(1)}%，±${d.stdDev.toFixed(1)}）`
+                                ? `${d.mean.toFixed(1)} / ${d.maxScore} · ${d.rate.toFixed(1)}% · ±${d.stdDev.toFixed(1)}`
                                 : `0 / ${d.maxScore} · 暂无数据`}
                             </span>
                           </div>
@@ -217,7 +290,7 @@ export default function AssignmentAnalyticsSection({
                             aria-hidden="true"
                           >
                             <span
-                              className={`analytics-bar-fill ${dimensionTone(d.rate)}`}
+                              className="analytics-bar-fill"
                               style={{
                                 width: `${d.count > 0 ? Math.max(0, Math.min(100, d.rate)) : 0}%`,
                               }}
@@ -240,28 +313,38 @@ export default function AssignmentAnalyticsSection({
             <div className="analytics-section-head">
               <div>
                 <h3>全班高频共性问题与复杂度</h3>
-                <p>聚合最新提交中的代码分析发现与静态工具告警，辅助集中讲评。</p>
+                <p>
+                  聚合最新提交中的代码分析发现与静态工具告警，辅助集中讲评。
+                </p>
               </div>
             </div>
 
             {data.commonIssues.length > 0 ? (
               <ul className="common-issue-list">
-                {data.commonIssues.map((issue) => (
-                  <li
-                    key={`${issue.category}-${issue.label}`}
-                    className={`common-issue-item ${issueTone(issue.category)}`}
-                  >
-                    <div className="common-issue-top">
-                      <strong>{issue.label}</strong>
-                      <span>
-                        {issue.count} 人 · {issue.ratio.toFixed(1)}%
-                      </span>
-                    </div>
-                    {issue.sample && (
-                      <p className="common-issue-sample">{issue.sample}</p>
-                    )}
-                  </li>
-                ))}
+                {data.commonIssues.map((issue) => {
+                  const tone = issueTone(issue.category);
+                  return (
+                    <li
+                      key={`${issue.category}-${issue.label}`}
+                      className={`common-issue-item ${tone}`}
+                    >
+                      <div className="common-issue-top">
+                        <span className="common-issue-title">
+                          <span className={`analytics-pill ${tone}`}>
+                            {issueCategoryLabel(issue.category)}
+                          </span>
+                          <strong>{issue.label}</strong>
+                        </span>
+                        <span className="common-issue-count">
+                          {issue.count} 人 · {issue.ratio.toFixed(0)}%
+                        </span>
+                      </div>
+                      {issue.sample && (
+                        <p className="common-issue-sample">{issue.sample}</p>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <p className="analytics-scope-note">
@@ -276,25 +359,29 @@ export default function AssignmentAnalyticsSection({
                   <div>
                     <dt>平均 / 最高圈复杂度</dt>
                     <dd>
-                      {data.complexity.meanCyclomatic.toFixed(1)} /{" "}
-                      {data.complexity.maxCyclomatic}
+                      {data.complexity.meanCyclomatic.toFixed(1)}
+                      <small>/ {data.complexity.maxCyclomatic}</small>
                     </dd>
                   </div>
                   <div>
                     <dt>平均最大嵌套深度</dt>
-                    <dd>{data.complexity.meanNesting.toFixed(1)} 层</dd>
+                    <dd>
+                      {data.complexity.meanNesting.toFixed(1)}
+                      <small>层</small>
+                    </dd>
                   </div>
                   <div>
-                    <dt>含静态/编译提示提交</dt>
+                    <dt>含静态/编译提示</dt>
                     <dd>
-                      {data.complexity.warningSubmissions} /{" "}
-                      {data.complexity.analyzedCount} 份
+                      {data.complexity.warningSubmissions}
+                      <small>/ {data.complexity.analyzedCount} 份</small>
                     </dd>
                   </div>
                   <div>
                     <dt>语言与分析覆盖</dt>
                     <dd>
-                      {data.language} · {data.complexity.analyzedCount} 份
+                      {data.language}
+                      <small>· {data.complexity.analyzedCount} 份</small>
                     </dd>
                   </div>
                 </dl>

@@ -28,7 +28,7 @@ func (s *MySQLStore) AssignmentExportData(assignmentID, teacherID uint) (export.
 		Joins(`LEFT JOIN submission_records s ON s.id=(SELECT latest.id FROM submission_records latest WHERE latest.assignment_id=? AND latest.student_id=e.student_id ORDER BY latest.submitted_at DESC, latest.id DESC LIMIT 1)`, assignmentID).
 		Joins(`LEFT JOIN (SELECT student_id, COUNT(*) AS submission_count FROM submission_records WHERE assignment_id=? GROUP BY student_id) totals ON totals.student_id=e.student_id`, assignmentID).
 		Where("e.course_id = ?", rec.CourseID).
-		Order("u.display_name, u.id").Scan(&rows).Error
+		Order("u.username ASC, u.id ASC").Scan(&rows).Error
 	if err != nil {
 		return export.AssignmentExportData{}, err
 	}
@@ -97,7 +97,7 @@ func (s *MySQLStore) CourseExportData(courseID, teacherID uint) (export.CourseEx
 		Select("u.id, u.display_name AS name, u.username, e.created_at AS enrolled_at").
 		Joins("JOIN users u ON u.id=e.student_id").
 		Where("e.course_id = ?", courseID).
-		Order("u.display_name ASC, u.id ASC").Scan(&students).Error; err != nil {
+		Order("u.username ASC, u.id ASC").Scan(&students).Error; err != nil {
 		return export.CourseExportData{}, err
 	}
 

@@ -207,7 +207,7 @@ func BuildAssignmentSheets(data AssignmentExportData) []Sheet {
 					maxCell = IntCell(eval.MaxTotal)
 				}
 				if eval.DurationMS > 0 {
-					durCell = NumberCell(round2(float64(eval.DurationMS) / 1000.0))
+					durCell = DecimalCell(round2(float64(eval.DurationMS)/1000.0), 2)
 				}
 				if eval.Execution != nil {
 					if !eval.Execution.CompileOK {
@@ -295,14 +295,45 @@ func BuildAssignmentSheets(data AssignmentExportData) []Sheet {
 			nestCell,
 			warnCell,
 			durCell,
-			TextCell(summaryText),
-			TextCell(strengthsText),
-			TextCell(issuesText),
-			TextCell(improvementsText),
-			TextCell(reviewComment),
+			WrappedTextCell(summaryText),
+			WrappedTextCell(strengthsText),
+			WrappedTextCell(issuesText),
+			WrappedTextCell(improvementsText),
+			WrappedTextCell(reviewComment),
 		)
 		detailRows = append(detailRows, row)
 	}
+
+	// Build explicit column alignment & width caps for detail sheet.
+	detailAligns := []CellAlign{
+		AlignLeft,   // 学生姓名
+		AlignLeft,   // 学生账号
+		AlignCenter, // 提交状态
+		AlignCenter, // 提交次数
+		AlignCenter, // 最近提交时间
+		AlignCenter, // 评估状态
+		AlignCenter, // 成绩来源
+		AlignCenter, // 最终总分
+		AlignCenter, // 满分
+	}
+	detailMaxWidths := []float64{16, 18, 13, 13, 22, 13, 13, 12, 10}
+	for range rubric {
+		detailAligns = append(detailAligns, AlignCenter)
+		detailMaxWidths = append(detailMaxWidths, 18)
+	}
+	detailAligns = append(detailAligns,
+		AlignCenter, // 沙箱测试通过
+		AlignCenter, // 圈复杂度
+		AlignCenter, // 最大嵌套深度
+		AlignCenter, // 静态告警数
+		AlignCenter, // 评估耗时(秒)
+		AlignLeft,   // 总体评价
+		AlignLeft,   // 主要优点
+		AlignLeft,   // 主要问题
+		AlignLeft,   // 改进建议
+		AlignLeft,   // 教师复核理由
+	)
+	detailMaxWidths = append(detailMaxWidths, 15, 12, 14, 13, 14, 38, 34, 34, 38, 34)
 
 	// Sheet 2: Summary statistics
 	totalStudents := len(data.Rows)
@@ -339,9 +370,9 @@ func BuildAssignmentSheets(data AssignmentExportData) []Sheet {
 	}
 	if stats.Count > 0 {
 		summaryRows = append(summaryRows,
-			[]Cell{TextCell("总分均分"), NumberCell(stats.Mean), TextCell("完整成绩算术平均值")},
-			[]Cell{TextCell("总分标准差"), NumberCell(stats.StdDev), TextCell("反映班级成绩离散程度")},
-			[]Cell{TextCell("总分方差"), NumberCell(stats.Variance), TextCell("")},
+			[]Cell{TextCell("总分均分"), DecimalCell(stats.Mean, 1), TextCell("完整成绩算术平均值")},
+			[]Cell{TextCell("总分标准差"), DecimalCell(stats.StdDev, 2), TextCell("反映班级成绩离散程度")},
+			[]Cell{TextCell("总分方差"), DecimalCell(stats.Variance, 2), TextCell("")},
 			[]Cell{TextCell("最高分"), NumberCell(stats.Max), TextCell("")},
 			[]Cell{TextCell("最低分"), NumberCell(stats.Min), TextCell("")},
 			[]Cell{TextCell("及格率 (≥60%)"), TextCell(passRateText), TextCell("")},
@@ -371,16 +402,27 @@ func BuildAssignmentSheets(data AssignmentExportData) []Sheet {
 			TextCell(item.Name),
 			IntCell(item.Weight),
 			IntCell(ds.Count),
-			NumberCell(ds.Mean),
-			NumberCell(pct),
-			NumberCell(ds.StdDev),
-			NumberCell(ds.Variance),
+			DecimalCell(ds.Mean, 1),
+			DecimalCell(pct, 1),
+			DecimalCell(ds.StdDev, 2),
+			DecimalCell(ds.Variance, 2),
 		})
 	}
 
 	return []Sheet{
-		{Name: "成绩与反馈明细", Rows: detailRows},
-		{Name: "作业统计摘要", Rows: summaryRows},
+		{
+			Name:        "成绩与反馈明细",
+			Rows:        detailRows,
+			ColAligns:   detailAligns,
+			ColMaxWidth: detailMaxWidths,
+			AutoFilter:  true,
+		},
+		{
+			Name:        "作业统计摘要",
+			Rows:        summaryRows,
+			ColAligns:   []CellAlign{AlignLeft, AlignCenter, AlignCenter, AlignCenter, AlignCenter, AlignCenter, AlignCenter},
+			ColMaxWidth: []float64{22, 24, 28, 14, 14, 14, 14},
+		},
 	}
 }
 
@@ -439,7 +481,7 @@ func BuildCourseSheets(data CourseExportData) []Sheet {
 		avgCell := TextCell("")
 		if len(studentTotals) > 0 {
 			st := computeStats(studentTotals)
-			avgCell = NumberCell(st.Mean)
+			avgCell = DecimalCell(st.Mean, 1)
 		}
 		row = append(row,
 			TextCell(fmt.Sprintf("%d / %d", submittedCount, len(data.Assignments))),
@@ -448,6 +490,15 @@ func BuildCourseSheets(data CourseExportData) []Sheet {
 		)
 		matrixRows = append(matrixRows, row)
 	}
+
+	matrixAligns := []CellAlign{AlignLeft, AlignLeft, AlignCenter}
+	matrixMaxWidths := []float64{16, 18, 22}
+	for range data.Assignments {
+		matrixAligns = append(matrixAligns, AlignCenter)
+		matrixMaxWidths = append(matrixMaxWidths, 24)
+	}
+	matrixAligns = append(matrixAligns, AlignCenter, AlignCenter, AlignCenter)
+	matrixMaxWidths = append(matrixMaxWidths, 15, 15, 14)
 
 	trendRows := [][]Cell{
 		{
@@ -473,14 +524,14 @@ func BuildCourseSheets(data CourseExportData) []Sheet {
 		subCount := assignmentSubmitted[a.ID]
 		rateCell := TextCell("—")
 		if expected > 0 {
-			rateCell = NumberCell(round2(float64(subCount) * 100 / float64(expected)))
+			rateCell = DecimalCell(round2(float64(subCount)*100/float64(expected)), 1)
 		}
 		st := computeStats(assignmentScores[a.ID])
 		meanCell, stdCell, varCell, maxCell, minCell := TextCell("—"), TextCell("—"), TextCell("—"), TextCell("—"), TextCell("—")
 		if st.Count > 0 {
-			meanCell = NumberCell(st.Mean)
-			stdCell = NumberCell(st.StdDev)
-			varCell = NumberCell(st.Variance)
+			meanCell = DecimalCell(st.Mean, 1)
+			stdCell = DecimalCell(st.StdDev, 2)
+			varCell = DecimalCell(st.Variance, 2)
 			maxCell = NumberCell(st.Max)
 			minCell = NumberCell(st.Min)
 		}
@@ -502,7 +553,23 @@ func BuildCourseSheets(data CourseExportData) []Sheet {
 	}
 
 	return []Sheet{
-		{Name: "课程成绩汇总", Rows: matrixRows},
-		{Name: "各作业统计趋势", Rows: trendRows},
+		{
+			Name:        "课程成绩汇总",
+			Rows:        matrixRows,
+			ColAligns:   matrixAligns,
+			ColMaxWidth: matrixMaxWidths,
+			AutoFilter:  true,
+		},
+		{
+			Name: "各作业统计趋势",
+			Rows: trendRows,
+			ColAligns: []CellAlign{
+				AlignCenter, AlignLeft, AlignCenter, AlignCenter,
+				AlignCenter, AlignCenter, AlignCenter, AlignCenter,
+				AlignCenter, AlignCenter, AlignCenter, AlignCenter, AlignCenter,
+			},
+			ColMaxWidth: []float64{10, 32, 12, 22, 13, 13, 13, 13, 13, 13, 13, 12, 12},
+			AutoFilter:  true,
+		},
 	}
 }

@@ -77,6 +77,38 @@ func TestWriteXLSXProducesValidWorkbookWithFormulaSafety(t *testing.T) {
 	if !strings.Contains(sheet1, "结构清晰 &amp; 注释完整") {
 		t.Fatalf("XML special characters were not escaped in sheet1: %s", sheet1)
 	}
+
+	// Verify course sheet uses centered alignment style (s="2" header, s="5"/s="11" body) for mixed numeric & "未提交" columns.
+	courseSheets := BuildCourseSheets(CourseExportData{
+		Course:      domain.Course{ID: "1", Title: "C++"},
+		Students:    []domain.CourseStudent{{ID: "1", Name: "张三", Username: "student01"}, {ID: "2", Name: "李四", Username: "student02"}},
+		Assignments: []domain.Assignment{{ID: "1", Title: "两数之和", Language: "C++"}},
+		LatestByAssignment: map[string]map[string]domain.Submission{
+			"1": {"1": {Status: "graded", Evaluation: &domain.Evaluation{Total: 90, MaxTotal: 100, Dimensions: []domain.DimensionScore{{Key: "c", Score: 90, MaxScore: 100}}}}},
+		},
+	})
+	courseXLSX, err := WriteXLSX(courseSheets)
+	if err != nil {
+		t.Fatal(err)
+	}
+	czr, err := zip.NewReader(bytes.NewReader(courseXLSX), int64(len(courseXLSX)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range czr.File {
+		if f.Name == "xl/worksheets/sheet1.xml" {
+			rc, _ := f.Open()
+			data, _ := io.ReadAll(rc)
+			rc.Close()
+			text := string(data)
+			if !strings.Contains(text, `<c r="D1" s="2"`) || !strings.Contains(text, `<c r="D2" s="5"><v>90</v></c>`) || !strings.Contains(text, `<c r="D3" s="11" t="inlineStr">`) {
+				t.Fatalf("expected consistent center alignment across header, numeric, and text cells in column D: %s", text)
+			}
+			if !strings.Contains(text, `<autoFilter `) {
+				t.Fatalf("expected autoFilter in course sheet: %s", text)
+			}
+		}
+	}
 }
 
 func TestWriteCSVIncludesBOMAndNeutralizesFormulas(t *testing.T) {
