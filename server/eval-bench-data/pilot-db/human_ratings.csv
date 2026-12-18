@@ -1,0 +1,33 @@
+sample_id,assignment_id,expert_name,stage,duration_seconds,functionality,robustness,maintainability,efficiency,total,comment
+S001,A01,PilotRater1,pilot_baseline,120,45,19,17,15,96,标准 O(n) 哈希解法，结构清晰，略缺注释
+S001,A01,PilotRater2,pilot_baseline,135,45,18,18,15,96,思路规范、边界完整
+S002,A01,PilotRater1,pilot_baseline,110,45,18,18,8,89,暴力双重循环但查找顺序和边界正确，可读性好
+S002,A01,PilotRater2,pilot_baseline,125,45,18,17,10,90,顺序正确，时间复杂度 O(n^2) 扣效率分
+S003,A01,PilotRater1,pilot_baseline,130,45,18,19,12,94,std::map O(n log n)，函数拆分清晰
+S003,A01,PilotRater2,pilot_baseline,140,45,19,18,12,94,代码规范、用 map 略逊于 unordered_map
+S004,A01,PilotRater1,pilot_baseline,115,30,10,16,14,70,先插入后查找导致复用同一下标，重复元素与单元素边界出错
+S004,A01,PilotRater2,pilot_baseline,130,30,11,15,14,70,核心顺序缺陷导致边界用例失败
+S005,A01,PilotRater1,pilot_baseline,105,30,11,14,7,62,暴力循环且缺少无解输出 -1 -1
+S005,A01,PilotRater2,pilot_baseline,115,30,10,14,8,62,未处理无解输出且效率为 O(n^2)
+S006,A01,PilotRater1,pilot_baseline,110,45,19,17,15,96,O(n) 哈希查表，边界与输出格式均正确
+S006,A01,PilotRater2,pilot_baseline,120,45,19,18,15,97,实现简洁高效
+S007,A01,PilotRater1,pilot_baseline,115,30,12,15,8,65,双重循环外层固定左下标导致不满足右下标递增且最近左下标约定
+S007,A01,PilotRater2,pilot_baseline,125,30,11,15,8,64,扫描顺序与题目要求不符，O(n^2)
+S008,A01,PilotRater1,pilot_baseline,90,0,0,5,0,5,提交了与题目无关的代码，全部用例失败
+S008,A01,PilotRater2,pilot_baseline,95,0,0,6,0,6,答非所问的无关代码，无有效功能实现
+S009,A02,PilotRater1,pilot_baseline,240,45,19,19,14,97,list+unordered_map 封装良好，注释充分，语义完整
+S009,A02,PilotRater2,pilot_baseline,260,45,18,19,14,96,类设计规范清晰
+S010,A02,PilotRater1,pilot_baseline,210,45,18,15,14,92,数据结构合理但使用全局变量且封装较弱
+S010,A02,PilotRater2,pilot_baseline,225,45,17,15,14,91,实现紧凑但全局状态不利于维护
+S011,A02,PilotRater1,pilot_baseline,250,45,18,16,14,93,手写双向链表与哈希表，指针操作需关注释放规范
+S011,A02,PilotRater2,pilot_baseline,270,45,17,15,14,91,底层数据结构扎实，可读性中等
+S012,A02,PilotRater1,pilot_baseline,240,28,10,14,12,64,部分过期清理或淘汰统计边界出错，3/8 用例未通过
+S012,A02,PilotRater2,pilot_baseline,255,28,11,14,12,65,数据结构选型正确但过期边界处理有缺陷
+S013,A02,PilotRater1,pilot_baseline,220,45,17,14,6,82,功能全部通过但使用 vector 线性扫描与复制，效率较低
+S013,A02,PilotRater2,pilot_baseline,235,45,17,15,7,84,未用哈希表+链表，高频操作退化为线性扫描
+S014,A02,PilotRater1,pilot_baseline,245,45,19,19,14,97,现代 C++ 封装严谨，边界与类型清晰
+S014,A02,PilotRater2,pilot_baseline,260,45,19,18,15,97,模块化与可读性优秀
+S015,A02,PilotRater1,pilot_baseline,260,45,18,17,13,93,复用模板化 LRU 缓存实现，封装较重但逻辑完整
+S015,A02,PilotRater2,pilot_baseline,275,45,17,17,13,92,包含冗余锁抽象，整体结构较清晰
+S016,A02,PilotRater1,pilot_baseline,245,45,18,17,14,94,模板类实现较规范，功能与边界完整
+S016,A02,PilotRater2,pilot_baseline,255,45,18,16,14,93,结构清晰、数据结构合理

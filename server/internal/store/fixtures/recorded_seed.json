@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "capturedAt": "2026-10-24T10:11:54.792002Z",
+  "capturedAt": "2026-12-18T08:28:11.219772Z",
   "source": "CodeEval browser submissions + sandbox execution + model evaluation",
   "users": [
     {
@@ -37,6 +37,18 @@
       "username": "student06",
       "displayName": "孙同学",
       "role": "student"
+    },
+    {
+      "username": "student07",
+      "displayName": "周同学",
+      "role": "student"
+    }
+  ],
+  "extraUsers": [
+    {
+      "username": "student08",
+      "displayName": "吴同学",
+      "role": "student"
     }
   ],
   "assignment": {
@@ -49,8 +61,8 @@
     "knowledgeBase": "先查找补数再保存当前值，避免使用同一下标；重复值保存最近下标。unordered_map 平均 O(n)，map 为 O(n log n)，双重循环 O(n²)。区分功能正确、边界处理、可读性与效率。",
     "status": "open",
     "maxSubmissions": 3,
-    "dueAt": "2026-11-17T17:59:00Z",
-    "createdAt": "2026-10-17T23:50:47.057Z",
+    "dueAt": "2026-12-19T01:59:00Z",
+    "createdAt": "2026-10-18T07:50:47.057Z",
     "rubric": [
       {
         "key": "correctness",
@@ -131,10 +143,10 @@
   },
   "submissions": [
     {
-      "sourceId": 8,
+      "sourceId": 1,
       "student": "student01",
       "code": "#include \u003ciostream\u003e\n#include \u003cunordered_map\u003e\nusing namespace std;\n\nint main() {\n    int n, target;\n    if (!(cin \u003e\u003e n \u003e\u003e target)) return 0;\n    unordered_map\u003cint, int\u003e seen;\n    for (int i = 0; i \u003c n; ++i) {\n        int value;\n        cin \u003e\u003e value;\n        auto match = seen.find(target - value);\n        if (match != seen.end()) {\n            cout \u003c\u003c match-\u003esecond \u003c\u003c ' ' \u003c\u003c i \u003c\u003c '\\n';\n            return 0;\n        }\n        seen[value] = i;\n    }\n    cout \u003c\u003c -1 \u003c\u003c ' ' \u003c\u003c -1 \u003c\u003c '\\n';\n}\n",
-      "submittedAt": "2026-10-24T10:05:28.831Z",
+      "submittedAt": "2026-10-24T18:05:28.831Z",
       "evaluation": {
         "model": "deepseek-v4-flash",
         "total": 96,
@@ -326,10 +338,10 @@
       }
     },
     {
-      "sourceId": 9,
+      "sourceId": 2,
       "student": "student02",
       "code": "#include \u003ciostream\u003e\n#include \u003cvector\u003e\n\nint main() {\n    int count, sum;\n    std::cin \u003e\u003e count \u003e\u003e sum;\n    std::vector\u003cint\u003e numbers(count);\n    for (int \u0026number : numbers) std::cin \u003e\u003e number;\n\n    // 先固定右端点，再从近到远查找左端点。\n    for (int right = 1; right \u003c count; ++right) {\n        for (int left = right - 1; left \u003e= 0; --left) {\n            if (numbers[left] + numbers[right] != sum) continue;\n            std::cout \u003c\u003c left \u003c\u003c \" \" \u003c\u003c right \u003c\u003c std::endl;\n            return 0;\n        }\n    }\n    std::cout \u003c\u003c \"-1 -1\" \u003c\u003c std::endl;\n}\n",
-      "submittedAt": "2026-10-24T10:06:09.192Z",
+      "submittedAt": "2026-10-24T18:06:09.192Z",
       "evaluation": {
         "model": "deepseek-v4-flash",
         "total": 84,
@@ -522,10 +534,10 @@
       }
     },
     {
-      "sourceId": 10,
+      "sourceId": 3,
       "student": "student03",
       "code": "#include \u003ciostream\u003e\n#include \u003cmap\u003e\n#include \u003cutility\u003e\n#include \u003cvector\u003e\n\nstd::pair\u003cint, int\u003e locatePair(const std::vector\u003cint\u003e\u0026 data, int goal) {\n    std::map\u003cint, int\u003e positions;\n    for (int end = 0; end \u003c static_cast\u003cint\u003e(data.size()); ++end) {\n        const int missing = goal - data[end];\n        if (positions.count(missing) != 0) {\n            return {positions.at(missing), end};\n        }\n        positions[data[end]] = end;\n    }\n    return {-1, -1};\n}\n\nint main() {\n    int length, goal;\n    std::cin \u003e\u003e length \u003e\u003e goal;\n    std::vector\u003cint\u003e data(length);\n    for (auto\u0026 item : data) std::cin \u003e\u003e item;\n    const auto answer = locatePair(data, goal);\n    std::cout \u003c\u003c answer.first \u003c\u003c ' ' \u003c\u003c answer.second \u003c\u003c '\\n';\n}\n",
-      "submittedAt": "2026-10-24T10:06:45.142Z",
+      "submittedAt": "2026-10-24T18:06:45.142Z",
       "evaluation": {
         "model": "deepseek-v4-flash",
         "total": 92,
@@ -719,10 +731,10 @@
       }
     },
     {
-      "sourceId": 11,
+      "sourceId": 4,
       "student": "student04",
       "code": "#include \u003ciostream\u003e\n#include \u003cunordered_map\u003e\n\nint main() {\n    int size, goal;\n    std::cin \u003e\u003e size \u003e\u003e goal;\n    std::unordered_map\u003cint, int\u003e index;\n    for (int position = 0; position \u003c size; ++position) {\n        int current;\n        std::cin \u003e\u003e current;\n        index[current] = position;\n        const auto found = index.find(goal - current);\n        if (found != index.end()) {\n            std::cout \u003c\u003c found-\u003esecond \u003c\u003c ' ' \u003c\u003c position \u003c\u003c '\\n';\n            return 0;\n        }\n    }\n    std::cout \u003c\u003c \"-1 -1\\n\";\n}\n",
-      "submittedAt": "2026-10-24T10:07:42.952Z",
+      "submittedAt": "2026-10-24T18:07:42.952Z",
       "evaluation": {
         "model": "deepseek-v4-flash",
         "total": 73,
@@ -912,10 +924,10 @@
       }
     },
     {
-      "sourceId": 7,
+      "sourceId": 5,
       "student": "student05",
       "code": "#include \u003ciostream\u003e\n#include \u003cvector\u003e\n\nint main() {\n    int n, target;\n    std::cin \u003e\u003e n \u003e\u003e target;\n    std::vector\u003cint\u003e values(n);\n    for (int i = 0; i \u003c n; ++i) std::cin \u003e\u003e values[i];\n    for (int j = 1; j \u003c n; ++j) {\n        int i = j - 1;\n        while (i \u003e= 0) {\n            if (values[i] + values[j] == target) {\n                std::cout \u003c\u003c i \u003c\u003c \" \" \u003c\u003c j \u003c\u003c \"\\n\";\n                return 0;\n            }\n            --i;\n        }\n    }\n    return 0;\n}\n",
-      "submittedAt": "2026-10-24T10:00:58.200Z",
+      "submittedAt": "2026-10-24T18:00:58.2Z",
       "evaluation": {
         "model": "deepseek-v4-flash",
         "total": 64,
@@ -1111,10 +1123,10 @@
       }
     },
     {
-      "sourceId": 12,
+      "sourceId": 6,
       "student": "student06",
       "code": "#include \u003ciostream\u003e\n#include \u003cunordered_map\u003e\nusing namespace std;\n\nint main() {\n    int n, goal;\n    if (!(cin \u003e\u003e n \u003e\u003e goal)) return 0;\n    unordered_map\u003cint, int\u003e lookup;\n    for (int i = 0; i \u003c n; ++i) {\n        int number;\n        cin \u003e\u003e number;\n        auto found = lookup.find(goal - number);\n        if (found != lookup.end()) {\n            cout \u003c\u003c found-\u003esecond \u003c\u003c ' ' \u003c\u003c i \u003c\u003c '\\n';\n            return 0;\n        }\n        lookup[number] = i;\n    }\n    cout \u003c\u003c -1 \u003c\u003c ' ' \u003c\u003c -1 \u003c\u003c '\\n';\n}\n",
-      "submittedAt": "2026-10-24T10:08:17.452Z",
+      "submittedAt": "2026-10-24T18:08:17.452Z",
       "evaluation": {
         "model": "deepseek-v4-flash",
         "total": 96,
@@ -1306,6 +1318,2048 @@
         ],
         "evaluatorVersion": "2.1.0"
       }
+    },
+    {
+      "sourceId": 7,
+      "student": "student07",
+      "code": "#include \u003ciostream\u003e\n#include \u003cvector\u003e\nusing namespace std;\n\nint main() {\n    int n;\n    long long target;\n    if (!(cin \u003e\u003e n \u003e\u003e target)) return 0;\n    vector\u003clong long\u003e a(n);\n    for (int i = 0; i \u003c n; i++) cin \u003e\u003e a[i];\n    for (int i = 0; i \u003c n; i++) {\n        for (int j = i + 1; j \u003c n; j++) {\n            if (a[i] + a[j] == target) {\n                cout \u003c\u003c i \u003c\u003c \" \" \u003c\u003c j \u003c\u003c \"\\n\";\n                return 0;\n            }\n        }\n    }\n    cout \u003c\u003c \"-1 -1\\n\";\n    return 0;\n}",
+      "submittedAt": "2026-12-17T14:11:36.409Z",
+      "evaluation": {
+        "model": "deepseek-v4-flash",
+        "total": 70,
+        "issues": [
+          "外层固定左下标 i、内层递增右下标 j，找到的第一个解按左下标优先而非按右下标递增顺序，导致“负数与零”和“选择最近左下标”隐藏用例输出不匹配。",
+          "双重循环最坏比较次数约为 n(n-1)/2，n 最大为 10000 时约 5×10^7 次，时间复杂度为 O(n²)，未达到题目“尽量达到 O(n)”的要求。",
+          "全部逻辑集中在 main 中，变量名为 i、j、a 等单字母，缺少对查找顺序或算法思路的注释，可读性和后续修改便利性一般。"
+        ],
+        "status": "graded",
+        "summary": "代码可编译，基础用例、重复元素、无解和禁止复用同一下标等 4/6 用例通过；但查找顺序不符合“按右下标递增、同右下标取最近左下标”的要求，导致负数与零、选择最近左下标两个隐藏用例失败。实现采用双重循环，时间复杂度为 O(n²)，未达到尽量 O(n) 的目标。代码结构简单、无多余输出，但缺少注释和更清晰的语义命名。",
+        "analysis": [
+          {
+            "category": "functionality",
+            "evidence": "for (int i = 0; i \u003c n; i++) { for (int j = i + 1; j \u003c n; j++) { if (a[i] + a[j] == target) { cout \u003c\u003c i \u003c\u003c \" \" \u003c\u003c j \u003c\u003c \"\\n\"; return 0; } } }",
+            "location": "main 中双重循环",
+            "severity": "high",
+            "explanation": "外层固定左下标 i、内层递增右下标 j，找到的第一个解是按左下标优先而非按右下标递增顺序；题目要求按右下标递增查找，同一右下标有多个左下标时选择最近的左下标，因此可能输出与规定不同的下标对。"
+          },
+          {
+            "category": "efficiency",
+            "evidence": "for (int i = 0; i \u003c n; i++) { for (int j = i + 1; j \u003c n; j++) { ... } }",
+            "location": "main 中双重循环",
+            "severity": "medium",
+            "explanation": "最坏情况下比较次数约为 n(n-1)/2，n 最大为 10000 时约 5×10^7 次，时间复杂度为 O(n²)，未达到题目“尽量达到 O(n)”的要求；使用哈希表先查补数再保存当前值可平均 O(n)。"
+          },
+          {
+            "category": "maintainability",
+            "evidence": "int main() { ... for (int i = 0; i \u003c n; i++) { for (int j = i + 1; j \u003c n; j++) { ... } } }",
+            "location": "main 函数",
+            "severity": "low",
+            "explanation": "全部逻辑集中在 main 中，变量名为 i、j、a 等单字母，缺少对查找顺序或算法思路的注释，可读性和后续修改便利性一般。"
+          }
+        ],
+        "maxTotal": 100,
+        "provider": "deepseek-agent",
+        "verified": false,
+        "execution": {
+          "total": 6,
+          "passed": 4,
+          "results": [
+            {
+              "name": "基础用例",
+              "input": "4 9\n2 7 11 15\n",
+              "actual": "0 1",
+              "hidden": false,
+              "passed": true,
+              "exitCode": 0,
+              "expected": "0 1\n",
+              "durationMs": 3
+            },
+            {
+              "name": "重复元素",
+              "input": "3 6\n3 3 8\n",
+              "actual": "0 1",
+              "hidden": false,
+              "passed": true,
+              "exitCode": 0,
+              "expected": "0 1\n",
+              "durationMs": 0
+            },
+            {
+              "name": "负数与零",
+              "error": "output mismatch",
+              "hidden": true,
+              "passed": false,
+              "exitCode": 0,
+              "durationMs": 0
+            },
+            {
+              "name": "无解场景",
+              "hidden": true,
+              "passed": true,
+              "exitCode": 0,
+              "durationMs": 0
+            },
+            {
+              "name": "禁止复用同一位置",
+              "hidden": true,
+              "passed": true,
+              "exitCode": 0,
+              "durationMs": 0
+            },
+            {
+              "name": "选择最近左下标",
+              "error": "output mismatch",
+              "hidden": true,
+              "passed": false,
+              "exitCode": 0,
+              "durationMs": 0
+            }
+          ],
+          "language": "C++",
+          "compileOk": true,
+          "totalWeight": 14,
+          "passedWeight": 9
+        },
+        "strengths": [
+          "使用 long long 存储 target 和数组元素，可避免 a[i] + a[j] 在数值接近 1000000 时发生 int 溢出。",
+          "内层循环从 j = i + 1 开始，保证两个下标不同，不会复用同一下标。",
+          "无解时输出 \"-1 -1\"，符合题目规定的无解格式。",
+          "输入读取失败时直接返回，避免在无效输入下继续处理。",
+          "代码可编译，基础用例、重复元素、无解和禁止复用同一下标用例均通过。"
+        ],
+        "confidence": 0.945,
+        "dimensions": [
+          {
+            "key": "correctness",
+            "name": "功能正确性",
+            "score": 29,
+            "evidence": "沙箱测试通过 4/6，按测试权重通过 9/14",
+            "maxScore": 45,
+            "unscored": false,
+            "verified": true,
+            "criterion": "通过公开与隐藏用例，遵循输出下标顺序与无解格式",
+            "confidence": 1,
+            "suggestion": "改为按右下标递增遍历，并在哈希表中查找补数；找到后立即输出左下标和当前右下标，确保输出顺序符合题目要求。",
+            "evidenceType": "execution"
+          },
+          {
+            "key": "quality",
+            "name": "鲁棒性",
+            "score": 16,
+            "evidence": "使用 long long 避免溢出，内层从 j = i + 1 开始避免复用同一下标，无解输出 \"-1 -1\"，输入失败时返回；但查找顺序错误导致负数与零、最近左下标场景失败。",
+            "maxScore": 20,
+            "unscored": false,
+            "verified": true,
+            "criterion": "正确处理重复值、负数、零和最小输入，不复用同一下标",
+            "confidence": 0.93,
+            "suggestion": "在保留不同下标和无解格式处理的基础上，修正遍历顺序，并补充对重复值保存最近下标的处理。",
+            "evidenceType": "execution"
+          },
+          {
+            "key": "criterion_1792252114691",
+            "name": "代码质量",
+            "score": 15,
+            "evidence": "代码结构简单、无多余输出，输入失败有返回；但全部逻辑集中在 main，变量名为 i、j、a，缺少解释查找顺序或算法思路的注释。单字母循环变量属于常规写法，不因此扣分。",
+            "maxScore": 20,
+            "unscored": false,
+            "verified": false,
+            "criterion": "命名清晰、结构合理、注释准确、无多余输出",
+            "confidence": 0.9,
+            "suggestion": "为关键查找逻辑添加简短注释，说明先查补数再保存当前值以及重复值保存最近下标的意图；可适当使用更语义化的变量名。",
+            "evidenceType": "static"
+          },
+          {
+            "key": "criterion_1792252114957",
+            "name": "算法效率",
+            "score": 10,
+            "evidence": "代码采用双重循环枚举所有下标对，最坏时间复杂度为 O(n²)，未达到题目“尽量达到 O(n)”的要求；且功能测试未全部通过。",
+            "maxScore": 15,
+            "unscored": false,
+            "verified": true,
+            "criterion": "平均 O(n) 为优；O(n log n) 次之；O(n²) 酌情扣分",
+            "confidence": 0.95,
+            "suggestion": "使用 unordered_map 先查找补数再保存当前值，将平均时间复杂度降为 O(n)，同时满足查找顺序要求。",
+            "evidenceType": "execution"
+          }
+        ],
+        "durationMs": 10471,
+        "incomplete": false,
+        "modelCalls": 2,
+        "reviewedAt": "2026-12-17T14:11:47.510103+08:00",
+        "evidenceType": "execution_static_and_llm",
+        "improvements": [
+          "改为按右下标 j 从 0 到 n-1 递增遍历，在哈希表中查找 target - a[j]；找到后输出左下标和 j，并立即结束，以满足右下标递增和最近左下标要求。",
+          "使用 unordered_map\u003clong long, int\u003e 保存“值到最近下标”的映射：先查找补数，再保存当前值，避免复用同一下标，并达到平均 O(n) 时间复杂度。",
+          "为关键步骤添加简短注释，说明先查补数再保存当前值以及重复值保存最近下标的意图；可适当使用更语义化的变量名，但单字母循环变量本身不是扣分点。"
+        ],
+        "promptVersion": "teacher-context-v2",
+        "contextSources": [
+          "assignment_instructions",
+          "grading_rubric",
+          "course_knowledge_base",
+          "calibration_memory"
+        ],
+        "evaluatorVersion": "2.1.0",
+        "calibrationVersion": 1
+      }
+    }
+  ],
+  "extraAssignments": [
+    {
+      "assignment": {
+        "sourceId": 2,
+        "teacher": "teacher01",
+        "title": "带过期时间（TTL）的 LRU 缓存模拟器",
+        "language": "C++",
+        "description": "实现一个支持键级过期时间（TTL）与容量淘汰（LRU）的内存缓存模拟器。\n\n### 输入格式\n第一行包含两个整数 `C Q`（`1 \u003c= C \u003c= 1000`，`1 \u003c= Q \u003c= 5000`），分别表示缓存最大容量与操作总数。\n接下来 `Q` 行，每行一条指令，时间戳 `ts` 为非负整数且按非递减顺序给出（所有 `key`、`value` 均为不含空格的字符串）：\n\n1. `PUT ts key value ttl`：插入或更新键值对。`ttl == 0` 表示永不过期；`ttl \u003e 0` 表示在 `ts + ttl` 时刻过期（当当前时刻 `now \u003e= expireAt` 时视为已过期）。\n   - 若 `key` 已存在且未过期，更新其 `value` 与过期时间，并将其移至最近使用（MRU）。\n   - 若 `key` 已过期，先删除旧记录，再按新键插入逻辑处理。\n   - 插入新键且当前缓存数量已达上限 `C` 时，**必须先清理当前时刻 `ts` 下所有已过期的键**；若清理后仍满容量，则淘汰最久未使用（LRU）的未过期键，并使容量淘汰计数 `evicted` 加 1。\n   - 本指令无输出。\n2. `GET ts key`：若 `key` 存在且未过期，将其移至 MRU、`hits` 加 1，输出 `value`；否则（若过期则删除）`misses` 加 1，输出 `NULL`。\n3. `DEL ts key`：若 `key` 存在且未过期，删除并输出 `1`；否则（若过期则删除）输出 `0`。\n4. `TTL ts key`：若 `key` 存在且未过期，永不过期输出 `-1`，否则输出剩余生存时间 `expireAt - ts`；不存在或已过期（删除后）输出 `-2`。\n5. `TOUCH ts key`：若 `key` 存在且未过期，将其移至 MRU（不改变过期时间，不改变 `hits`/`misses`）并输出 `1`；否则（若过期则删除）输出 `0`。\n6. `STATS ts`：清理当前时刻 `ts` 下所有已过期键后，输出 `active_size hits misses evicted`（以单个空格分隔）。\n7. `DUMP ts`：清理当前时刻 `ts` 下所有已过期键后，按从最近使用（MRU）到最久未使用（LRU）的顺序以单个空格分隔输出所有键；若缓存为空则输出 `EMPTY`。\n\n### 输出格式\n按指令顺序逐行输出对应结果。",
+        "referenceSolution": "#include \u003ciostream\u003e\n#include \u003clist\u003e\n#include \u003cstring\u003e\n#include \u003cunordered_map\u003e\n\n// 缓存条目结构：保存键、值以及过期时间戳（-1 表示永不过期）\nstruct CacheEntry {\n    std::string key;\n    std::string value;\n    long long expireAt;\n};\n\n/**\n * 支持 TTL 过期机制与容量淘汰的 LRU 缓存实现\n * 使用 std::list 维护访问顺序（头部为最近使用，尾部为最久未使用），\n * 配合 std::unordered_map 实现 O(1) 定位。\n */\nclass TTLLRUCache {\npublic:\n    explicit TTLLRUCache(std::size_t capacity)\n        : capacity_(capacity), hits_(0), misses_(0), evicted_(0) {}\n\n    // 插入或更新键值对\n    void put(long long ts, const std::string\u0026 key, const std::string\u0026 value, long long ttl) {\n        long long expireAt = (ttl == 0) ? -1 : (ts + ttl);\n\n        auto it = index_.find(key);\n        if (it != index_.end()) {\n            // 若原键已过期，先将其移除，按新键插入逻辑处理\n            if (isExpired(*it-\u003esecond, ts)) {\n                eraseEntry(it);\n            } else {\n                // 更新已有未过期键的值和过期时间，并移动到链表头部\n                it-\u003esecond-\u003evalue = value;\n                it-\u003esecond-\u003eexpireAt = expireAt;\n                moveToFront(it-\u003esecond);\n                return;\n            }\n        }\n\n        // 容量已满时，优先清理当前时刻所有已过期的条目\n        if (order_.size() \u003e= capacity_) {\n            purgeExpired(ts);\n        }\n\n        // 清理后仍满容量，则淘汰链表尾部（最久未使用）的未过期条目\n        if (order_.size() \u003e= capacity_) {\n            const std::string\u0026 victimKey = order_.back().key;\n            index_.erase(victimKey);\n            order_.pop_back();\n            ++evicted_;\n        }\n\n        // 插入到链表头部并建立索引\n        order_.push_front(CacheEntry{key, value, expireAt});\n        index_[key] = order_.begin();\n    }\n\n    // 查询键对应的值，命中则刷新访问顺序\n    std::string get(long long ts, const std::string\u0026 key) {\n        auto it = index_.find(key);\n        if (it == index_.end()) {\n            ++misses_;\n            return \"NULL\";\n        }\n        if (isExpired(*it-\u003esecond, ts)) {\n            eraseEntry(it);\n            ++misses_;\n            return \"NULL\";\n        }\n        ++hits_;\n        moveToFront(it-\u003esecond);\n        return it-\u003esecond-\u003evalue;\n    }\n\n    // 删除指定键，返回是否成功删除有效键\n    int del(long long ts, const std::string\u0026 key) {\n        auto it = index_.find(key);\n        if (it == index_.end()) {\n            return 0;\n        }\n        if (isExpired(*it-\u003esecond, ts)) {\n            eraseEntry(it);\n            return 0;\n        }\n        eraseEntry(it);\n        return 1;\n    }\n\n    // 查询剩余生存时间：永不过期返回 -1，不存在或已过期返回 -2\n    long long ttl(long long ts, const std::string\u0026 key) {\n        auto it = index_.find(key);\n        if (it == index_.end()) {\n            return -2;\n        }\n        if (isExpired(*it-\u003esecond, ts)) {\n            eraseEntry(it);\n            return -2;\n        }\n        if (it-\u003esecond-\u003eexpireAt == -1) {\n            return -1;\n        }\n        return it-\u003esecond-\u003eexpireAt - ts;\n    }\n\n    // 仅刷新键的最近使用位置，不改变过期时间与命中统计\n    int touch(long long ts, const std::string\u0026 key) {\n        auto it = index_.find(key);\n        if (it == index_.end()) {\n            return 0;\n        }\n        if (isExpired(*it-\u003esecond, ts)) {\n            eraseEntry(it);\n            return 0;\n        }\n        moveToFront(it-\u003esecond);\n        return 1;\n    }\n\n    // 输出统计信息：当前有效键数、命中次数、未命中次数、容量淘汰次数\n    void stats(long long ts) {\n        purgeExpired(ts);\n        std::cout \u003c\u003c order_.size() \u003c\u003c ' ' \u003c\u003c hits_ \u003c\u003c ' ' \u003c\u003c misses_ \u003c\u003c ' ' \u003c\u003c evicted_ \u003c\u003c '\\n';\n    }\n\n    // 按从最近使用到最久未使用的顺序输出所有有效键\n    void dump(long long ts) {\n        purgeExpired(ts);\n        if (order_.empty()) {\n            std::cout \u003c\u003c \"EMPTY\\n\";\n            return;\n        }\n        bool first = true;\n        for (const auto\u0026 entry : order_) {\n            if (!first) {\n                std::cout \u003c\u003c ' ';\n            }\n            std::cout \u003c\u003c entry.key;\n            first = false;\n        }\n        std::cout \u003c\u003c '\\n';\n    }\n\nprivate:\n    using ListIter = std::list\u003cCacheEntry\u003e::iterator;\n\n    static bool isExpired(const CacheEntry\u0026 entry, long long ts) {\n        return entry.expireAt != -1 \u0026\u0026 ts \u003e= entry.expireAt;\n    }\n\n    void moveToFront(ListIter it) {\n        order_.splice(order_.begin(), order_, it);\n    }\n\n    void eraseEntry(std::unordered_map\u003cstd::string, ListIter\u003e::iterator mapIt) {\n        order_.erase(mapIt-\u003esecond);\n        index_.erase(mapIt);\n    }\n\n    void purgeExpired(long long ts) {\n        for (auto it = order_.begin(); it != order_.end();) {\n            if (isExpired(*it, ts)) {\n                index_.erase(it-\u003ekey);\n                it = order_.erase(it);\n            } else {\n                ++it;\n            }\n        }\n    }\n\n    std::size_t capacity_;\n    long long hits_;\n    long long misses_;\n    long long evicted_;\n    std::list\u003cCacheEntry\u003e order_;\n    std::unordered_map\u003cstd::string, ListIter\u003e index_;\n};\n\nint main() {\n    std::ios::sync_with_stdio(false);\n    std::cin.tie(nullptr);\n\n    std::size_t capacity = 0;\n    int queryCount = 0;\n    if (!(std::cin \u003e\u003e capacity \u003e\u003e queryCount)) {\n        return 0;\n    }\n\n    TTLLRUCache cache(capacity);\n    std::string command;\n    for (int i = 0; i \u003c queryCount; ++i) {\n        long long ts = 0;\n        std::cin \u003e\u003e command \u003e\u003e ts;\n        if (command == \"PUT\") {\n            std::string key, value;\n            long long ttl = 0;\n            std::cin \u003e\u003e key \u003e\u003e value \u003e\u003e ttl;\n            cache.put(ts, key, value, ttl);\n        } else if (command == \"GET\") {\n            std::string key;\n            std::cin \u003e\u003e key;\n            std::cout \u003c\u003c cache.get(ts, key) \u003c\u003c '\\n';\n        } else if (command == \"DEL\") {\n            std::string key;\n            std::cin \u003e\u003e key;\n            std::cout \u003c\u003c cache.del(ts, key) \u003c\u003c '\\n';\n        } else if (command == \"TTL\") {\n            std::string key;\n            std::cin \u003e\u003e key;\n            std::cout \u003c\u003c cache.ttl(ts, key) \u003c\u003c '\\n';\n        } else if (command == \"TOUCH\") {\n            std::string key;\n            std::cin \u003e\u003e key;\n            std::cout \u003c\u003c cache.touch(ts, key) \u003c\u003c '\\n';\n        } else if (command == \"STATS\") {\n            cache.stats(ts);\n        } else if (command == \"DUMP\") {\n            cache.dump(ts);\n        }\n    }\n    return 0;\n}\n",
+        "knowledgeBase": "本作业考察 C++ 数据结构综合设计与边界控制：\n1. LRU 缓存经典实现为双向链表（如 std::list 或手写双向链表节点）+ 哈希表（std::unordered_map），支持 O(1) 查找、删除与头插刷新。\n2. TTL 过期边界为半开区间 [ts, expireAt)，即 now \u003e= expireAt 即视为过期；ttl == 0 表示永不过期（通常记为 -1）。\n3. 满容量插入新键时，必须先清理已过期条目，避免误淘汰未过期有效键并导致 evicted 统计错误。\n4. 也可采用朴素 vector 扫描实现，在 C \u003c= 1000、Q \u003c= 5000 下可保证功能正确，但算法效率维度低于 O(1) 哈希链表方案。",
+        "status": "open",
+        "maxSubmissions": 5,
+        "dueAt": "2027-01-31T23:59:00Z",
+        "createdAt": "2026-12-17T15:00:43.362Z",
+        "rubric": [
+          {
+            "key": "correctness",
+            "name": "功能正确性",
+            "weight": 45,
+            "description": "准确实现 PUT/GET/DEL/TTL/TOUCH/STATS/DUMP 七类指令语义、LRU 顺序维护及 hits/misses/evicted 统计。"
+          },
+          {
+            "key": "robustness",
+            "name": "边界与异常处理",
+            "weight": 20,
+            "description": "正确处理满容量先清理过期键、ts == expireAt 精确过期边界、过期后重写、永不过期切换、空缓存与 C=1 场景。"
+          },
+          {
+            "key": "quality",
+            "name": "代码结构与可读性",
+            "weight": 20,
+            "description": "模块划分清晰、命名规范、无内存泄漏或悬空迭代器风险、逻辑简洁易维护。"
+          },
+          {
+            "key": "efficiency",
+            "name": "算法与数据结构效率",
+            "weight": 15,
+            "description": "合理选用哈希表与双向链表等数据结构，避免高频操作中的不必要线性扫描或排序开销。"
+          }
+        ],
+        "tests": [
+          {
+            "name": "基础读写与LRU淘汰",
+            "input": "2 9\nPUT 1 a 100 0\nPUT 2 b 200 0\nGET 3 a\nPUT 4 c 300 0\nGET 5 b\nGET 6 c\nDUMP 6\nSTATS 6\nGET 7 a\n",
+            "expected": "100\nNULL\n300\nc a\n2 2 1 1\n100",
+            "hidden": false,
+            "weight": 2,
+            "timeoutMs": 2000
+          },
+          {
+            "name": "TTL过期与边界判定",
+            "input": "3 10\nPUT 10 k1 v1 5\nPUT 11 k2 v2 10\nTTL 12 k1\nGET 14 k1\nTTL 15 k1\nGET 15 k1\nTTL 15 k2\nDUMP 15\nSTATS 15\nGET 21 k2\n",
+            "expected": "3\nv1\n-2\nNULL\n6\nk2\n1 1 1 0\nNULL",
+            "hidden": false,
+            "weight": 2,
+            "timeoutMs": 2000
+          },
+          {
+            "name": "更新、删除与TOUCH",
+            "input": "2 12\nPUT 0 x 1 10\nPUT 1 y 2 0\nTOUCH 2 x\nTTL 3 x\nTTL 3 y\nPUT 4 z 3 5\nDUMP 4\nDEL 5 x\nDEL 5 x\nPUT 6 x 99 0\nDUMP 6\nSTATS 6\n",
+            "expected": "1\n7\n-1\nz x\n1\n0\nx z\n2 0 0 1",
+            "hidden": false,
+            "weight": 2,
+            "timeoutMs": 2000
+          },
+          {
+            "name": "满容量优先清理过期键",
+            "input": "2 9\nPUT 0 a 1 5\nPUT 1 b 2 20\nPUT 6 c 3 10\nGET 7 b\nGET 7 c\nGET 7 a\nDUMP 7\nSTATS 7\nSTATS 30\n",
+            "expected": "2\n3\nNULL\nc b\n2 2 1 0\n0 2 1 0",
+            "hidden": true,
+            "weight": 3,
+            "timeoutMs": 2000
+          },
+          {
+            "name": "过期后重写与永不过期切换",
+            "input": "2 10\nPUT 1 k v1 4\nGET 5 k\nPUT 5 k v2 0\nTTL 10 k\nPUT 12 k v3 8\nTTL 15 k\nGET 19 k\nGET 20 k\nDUMP 20\nSTATS 20\n",
+            "expected": "NULL\n-1\n5\nv3\nNULL\nEMPTY\n0 1 2 0",
+            "hidden": true,
+            "weight": 2,
+            "timeoutMs": 2000
+          },
+          {
+            "name": "空缓存与重复删除边界",
+            "input": "3 8\nDUMP 0\nGET 1 missing\nDEL 2 missing\nTTL 3 missing\nTOUCH 4 missing\nSTATS 5\nPUT 6 only one 2\nDUMP 8\n",
+            "expected": "EMPTY\nNULL\n0\n-2\n0\n0 0 1 0\nEMPTY",
+            "hidden": true,
+            "weight": 2,
+            "timeoutMs": 2000
+          },
+          {
+            "name": "容量为1的高频替换",
+            "input": "1 11\nPUT 1 a 10 0\nTOUCH 2 a\nGET 3 a\nPUT 4 b 20 5\nGET 5 a\nGET 5 b\nPUT 10 c 30 0\nDUMP 10\nDEL 11 c\nDUMP 11\nSTATS 11\n",
+            "expected": "1\n10\nNULL\n20\nc\n1\nEMPTY\n0 2 1 1",
+            "hidden": true,
+            "weight": 2,
+            "timeoutMs": 2000
+          },
+          {
+            "name": "综合时序与多键淘汰",
+            "input": "3 22\nPUT 1 k1 v1 10\nPUT 2 k2 v2 5\nPUT 3 k3 v3 0\nTOUCH 4 k1\nDUMP 4\nPUT 5 k4 v4 10\nDUMP 5\nGET 6 k2\nGET 6 k3\nPUT 7 k5 v5 4\nDUMP 7\nTTL 8 k1\nTTL 8 k3\nTTL 8 k4\nTTL 8 k5\nTOUCH 9 k4\nPUT 11 k6 v6 0\nDUMP 11\nDEL 12 k3\nGET 12 k3\nDUMP 12\nSTATS 12\n",
+            "expected": "1\nk1 k3 k2\nk4 k1 k3\nNULL\nv3\nk5 k3 k4\n-2\n-1\n7\n3\n1\nk6 k4 k3\n1\nNULL\nk6 k4\n2 1 2 2",
+            "hidden": true,
+            "weight": 3,
+            "timeoutMs": 3000
+          }
+        ],
+        "llmEvaluationEnabled": true
+      },
+      "submissions": [
+        {
+          "sourceId": 8,
+          "student": "student01",
+          "code": "#include \u003ciostream\u003e\n#include \u003clist\u003e\n#include \u003cstring\u003e\n#include \u003cunordered_map\u003e\n\n// 缓存条目结构：保存键、值以及过期时间戳（-1 表示永不过期）\nstruct CacheEntry {\n    std::string key;\n    std::string value;\n    long long expireAt;\n};\n\n/**\n * 支持 TTL 过期机制与容量淘汰的 LRU 缓存实现\n * 使用 std::list 维护访问顺序（头部为最近使用，尾部为最久未使用），\n * 配合 std::unordered_map 实现 O(1) 定位。\n */\nclass TTLLRUCache {\npublic:\n    explicit TTLLRUCache(std::size_t capacity)\n        : capacity_(capacity), hits_(0), misses_(0), evicted_(0) {}\n\n    // 插入或更新键值对\n    void put(long long ts, const std::string\u0026 key, const std::string\u0026 value, long long ttl) {\n        long long expireAt = (ttl == 0) ? -1 : (ts + ttl);\n\n        auto it = index_.find(key);\n        if (it != index_.end()) {\n            // 若原键已过期，先将其移除，按新键插入逻辑处理\n            if (isExpired(*it-\u003esecond, ts)) {\n                eraseEntry(it);\n            } else {\n                // 更新已有未过期键的值和过期时间，并移动到链表头部\n                it-\u003esecond-\u003evalue = value;\n                it-\u003esecond-\u003eexpireAt = expireAt;\n                moveToFront(it-\u003esecond);\n                return;\n            }\n        }\n\n        // 容量已满时，优先清理当前时刻所有已过期的条目\n        if (order_.size() \u003e= capacity_) {\n            purgeExpired(ts);\n        }\n\n        // 清理后仍满容量，则淘汰链表尾部（最久未使用）的未过期条目\n        if (order_.size() \u003e= capacity_) {\n            const std::string\u0026 victimKey = order_.back().key;\n            index_.erase(victimKey);\n            order_.pop_back();\n            ++evicted_;\n        }\n\n        // 插入到链表头部并建立索引\n        order_.push_front(CacheEntry{key, value, expireAt});\n        index_[key] = order_.begin();\n    }\n\n    // 查询键对应的值，命中则刷新访问顺序\n    std::string get(long long ts, const std::string\u0026 key) {\n        auto it = index_.find(key);\n        if (it == index_.end()) {\n            ++misses_;\n            return \"NULL\";\n        }\n        if (isExpired(*it-\u003esecond, ts)) {\n            eraseEntry(it);\n            ++misses_;\n            return \"NULL\";\n        }\n        ++hits_;\n        moveToFront(it-\u003esecond);\n        return it-\u003esecond-\u003evalue;\n    }\n\n    // 删除指定键，返回是否成功删除有效键\n    int del(long long ts, const std::string\u0026 key) {\n        auto it = index_.find(key);\n        if (it == index_.end()) {\n            return 0;\n        }\n        if (isExpired(*it-\u003esecond, ts)) {\n            eraseEntry(it);\n            return 0;\n        }\n        eraseEntry(it);\n        return 1;\n    }\n\n    // 查询剩余生存时间：永不过期返回 -1，不存在或已过期返回 -2\n    long long ttl(long long ts, const std::string\u0026 key) {\n        auto it = index_.find(key);\n        if (it == index_.end()) {\n            return -2;\n        }\n        if (isExpired(*it-\u003esecond, ts)) {\n            eraseEntry(it);\n            return -2;\n        }\n        if (it-\u003esecond-\u003eexpireAt == -1) {\n            return -1;\n        }\n        return it-\u003esecond-\u003eexpireAt - ts;\n    }\n\n    // 仅刷新键的最近使用位置，不改变过期时间与命中统计\n    int touch(long long ts, const std::string\u0026 key) {\n        auto it = index_.find(key);\n        if (it == index_.end()) {\n            return 0;\n        }\n        if (isExpired(*it-\u003esecond, ts)) {\n            eraseEntry(it);\n            return 0;\n        }\n        moveToFront(it-\u003esecond);\n        return 1;\n    }\n\n    // 输出统计信息：当前有效键数、命中次数、未命中次数、容量淘汰次数\n    void stats(long long ts) {\n        purgeExpired(ts);\n        std::cout \u003c\u003c order_.size() \u003c\u003c ' ' \u003c\u003c hits_ \u003c\u003c ' ' \u003c\u003c misses_ \u003c\u003c ' ' \u003c\u003c evicted_ \u003c\u003c '\\n';\n    }\n\n    // 按从最近使用到最久未使用的顺序输出所有有效键\n    void dump(long long ts) {\n        purgeExpired(ts);\n        if (order_.empty()) {\n            std::cout \u003c\u003c \"EMPTY\\n\";\n            return;\n        }\n        bool first = true;\n        for (const auto\u0026 entry : order_) {\n            if (!first) {\n                std::cout \u003c\u003c ' ';\n            }\n            std::cout \u003c\u003c entry.key;\n            first = false;\n        }\n        std::cout \u003c\u003c '\\n';\n    }\n\nprivate:\n    using ListIter = std::list\u003cCacheEntry\u003e::iterator;\n\n    static bool isExpired(const CacheEntry\u0026 entry, long long ts) {\n        return entry.expireAt != -1 \u0026\u0026 ts \u003e= entry.expireAt;\n    }\n\n    void moveToFront(ListIter it) {\n        order_.splice(order_.begin(), order_, it);\n    }\n\n    void eraseEntry(std::unordered_map\u003cstd::string, ListIter\u003e::iterator mapIt) {\n        order_.erase(mapIt-\u003esecond);\n        index_.erase(mapIt);\n    }\n\n    void purgeExpired(long long ts) {\n        for (auto it = order_.begin(); it != order_.end();) {\n            if (isExpired(*it, ts)) {\n                index_.erase(it-\u003ekey);\n                it = order_.erase(it);\n            } else {\n                ++it;\n            }\n        }\n    }\n\n    std::size_t capacity_;\n    long long hits_;\n    long long misses_;\n    long long evicted_;\n    std::list\u003cCacheEntry\u003e order_;\n    std::unordered_map\u003cstd::string, ListIter\u003e index_;\n};\n\nint main() {\n    std::ios::sync_with_stdio(false);\n    std::cin.tie(nullptr);\n\n    std::size_t capacity = 0;\n    int queryCount = 0;\n    if (!(std::cin \u003e\u003e capacity \u003e\u003e queryCount)) {\n        return 0;\n    }\n\n    TTLLRUCache cache(capacity);\n    std::string command;\n    for (int i = 0; i \u003c queryCount; ++i) {\n        long long ts = 0;\n        std::cin \u003e\u003e command \u003e\u003e ts;\n        if (command == \"PUT\") {\n            std::string key, value;\n            long long ttl = 0;\n            std::cin \u003e\u003e key \u003e\u003e value \u003e\u003e ttl;\n            cache.put(ts, key, value, ttl);\n        } else if (command == \"GET\") {\n            std::string key;\n            std::cin \u003e\u003e key;\n            std::cout \u003c\u003c cache.get(ts, key) \u003c\u003c '\\n';\n        } else if (command == \"DEL\") {\n            std::string key;\n            std::cin \u003e\u003e key;\n            std::cout \u003c\u003c cache.del(ts, key) \u003c\u003c '\\n';\n        } else if (command == \"TTL\") {\n            std::string key;\n            std::cin \u003e\u003e key;\n            std::cout \u003c\u003c cache.ttl(ts, key) \u003c\u003c '\\n';\n        } else if (command == \"TOUCH\") {\n            std::string key;\n            std::cin \u003e\u003e key;\n            std::cout \u003c\u003c cache.touch(ts, key) \u003c\u003c '\\n';\n        } else if (command == \"STATS\") {\n            cache.stats(ts);\n        } else if (command == \"DUMP\") {\n            cache.dump(ts);\n        }\n    }\n    return 0;\n}\n",
+          "submittedAt": "2026-12-17T15:00:44.476Z",
+          "evaluation": {
+            "model": "deepseek-v4-flash",
+            "total": 92,
+            "issues": [
+              "purgeExpired 每次 PUT 满容量、STATS、DUMP 都全量扫描链表，最坏 O(C)，高频调用时存在不必要的线性开销",
+              "构造函数未防御 capacity == 0，若传入 0 会在 put 中淘汰空链表尾部导致未定义行为（题面约束 C\u003e=1，属健壮性细节）",
+              "expireAt = ts + ttl 在极端大值下可能溢出 long long，题面未给出上界",
+              "main 中指令分发为长 if-else 链且无未知指令处理，扩展性一般"
+            ],
+            "status": "graded",
+            "summary": "学生使用 std::list + std::unordered_map 实现了带 TTL 的 LRU 缓存，七类指令语义、半开区间过期边界、满容量先清理过期键、LRU 顺序维护与 hits/misses/evicted 统计均有正确实现；沙箱编译通过且 8/8 测试全部通过（含隐藏用例），功能与边界处理表现良好。主要可改进点为 purgeExpired 的全量线性扫描开销，以及容量为 0、ts+ttl 溢出等防御性细节。",
+            "analysis": [
+              {
+                "category": "efficiency",
+                "evidence": "for (auto it = order_.begin(); it != order_.end();) { if (isExpired(*it, ts)) ... }",
+                "location": "purgeExpired",
+                "severity": "medium",
+                "explanation": "每次 PUT 满容量、STATS、DUMP 都全量扫描链表，最坏 O(C)；在 Q=5000、C=1000 下可接受，但高频 STATS/DUMP 或满容量 PUT 会带来不必要的线性开销，可用按过期时间排序的辅助结构优化。"
+              },
+              {
+                "category": "robustness",
+                "evidence": "explicit TTLLRUCache(std::size_t capacity) ... if (order_.size() \u003e= capacity_)",
+                "location": "TTLLRUCache 构造函数 / put",
+                "severity": "low",
+                "explanation": "若 capacity 为 0（题面约束 C\u003e=1，但代码未防御），put 会先尝试淘汰空链表尾部导致未定义行为；当前题面下不触发，属健壮性细节。"
+              },
+              {
+                "category": "robustness",
+                "evidence": "long long expireAt = (ttl == 0) ? -1 : (ts + ttl);",
+                "location": "put",
+                "severity": "low",
+                "explanation": "ts 与 ttl 均为 long long，极端大值相加可能溢出；题面未给出上界，属潜在边界风险。"
+              },
+              {
+                "category": "maintainability",
+                "evidence": "if (command == \"PUT\") { ... } else if (command == \"GET\") { ... }",
+                "location": "main",
+                "severity": "info",
+                "explanation": "指令分发为长 if-else 链且无未知指令处理；当前七类指令覆盖完整，但扩展指令时需修改多处，可读性尚可。"
+              },
+              {
+                "category": "functionality",
+                "evidence": "if (order_.size() \u003e= capacity_) { const std::string\u0026 victimKey = order_.back().key; index_.erase(victimKey); order_.pop_back(); ++evicted_; }",
+                "location": "put",
+                "severity": "info",
+                "explanation": "victimKey 为对链表节点 key 的引用，在 index_.erase 之后、pop_back 之前仍有效，逻辑正确；但引用生命周期依赖调用顺序，稍显脆弱。"
+              }
+            ],
+            "maxTotal": 100,
+            "provider": "deepseek-agent",
+            "verified": false,
+            "execution": {
+              "total": 8,
+              "passed": 8,
+              "results": [
+                {
+                  "name": "基础读写与LRU淘汰",
+                  "input": "2 9\nPUT 1 a 100 0\nPUT 2 b 200 0\nGET 3 a\nPUT 4 c 300 0\nGET 5 b\nGET 6 c\nDUMP 6\nSTATS 6\nGET 7 a\n",
+                  "actual": "100\nNULL\n300\nc a\n2 2 1 1\n100",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "100\nNULL\n300\nc a\n2 2 1 1\n100",
+                  "durationMs": 1
+                },
+                {
+                  "name": "TTL过期与边界判定",
+                  "input": "3 10\nPUT 10 k1 v1 5\nPUT 11 k2 v2 10\nTTL 12 k1\nGET 14 k1\nTTL 15 k1\nGET 15 k1\nTTL 15 k2\nDUMP 15\nSTATS 15\nGET 21 k2\n",
+                  "actual": "3\nv1\n-2\nNULL\n6\nk2\n1 1 1 0\nNULL",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "3\nv1\n-2\nNULL\n6\nk2\n1 1 1 0\nNULL",
+                  "durationMs": 0
+                },
+                {
+                  "name": "更新、删除与TOUCH",
+                  "input": "2 12\nPUT 0 x 1 10\nPUT 1 y 2 0\nTOUCH 2 x\nTTL 3 x\nTTL 3 y\nPUT 4 z 3 5\nDUMP 4\nDEL 5 x\nDEL 5 x\nPUT 6 x 99 0\nDUMP 6\nSTATS 6\n",
+                  "actual": "1\n7\n-1\nz x\n1\n0\nx z\n2 0 0 1",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "1\n7\n-1\nz x\n1\n0\nx z\n2 0 0 1",
+                  "durationMs": 0
+                },
+                {
+                  "name": "满容量优先清理过期键",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "过期后重写与永不过期切换",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "空缓存与重复删除边界",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "容量为1的高频替换",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "综合时序与多键淘汰",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                }
+              ],
+              "language": "C++",
+              "compileOk": true,
+              "totalWeight": 18,
+              "passedWeight": 18
+            },
+            "strengths": [
+              "使用 std::list 维护 MRU→LRU 顺序、unordered_map 保存迭代器，GET/PUT/TOUCH 定位与刷新为 O(1)",
+              "isExpired 以 expireAt != -1 \u0026\u0026 ts \u003e= expireAt 精确实现半开区间过期边界，永不过期用 -1 表示",
+              "PUT 满容量时先 purgeExpired(ts) 再淘汰尾部，符合“先清理过期键再 LRU 淘汰”的要求，evicted 统计正确",
+              "过期键在 GET/DEL/TTL/TOUCH 中均先删除再返回对应结果，过期后重写走删除后按新键插入路径",
+              "moveToFront 使用 list::splice 实现 O(1) 移动，eraseEntry 同时清理链表与哈希表，无悬空迭代器风险",
+              "沙箱编译通过，8/8 测试（含满容量优先清理、过期后重写、C=1、空缓存等隐藏用例）全部通过"
+            ],
+            "confidence": 0.9075,
+            "dimensions": [
+              {
+                "key": "correctness",
+                "name": "功能正确性",
+                "score": 45,
+                "evidence": "沙箱测试通过 8/8，按测试权重通过 18/18",
+                "maxScore": 45,
+                "unscored": false,
+                "verified": true,
+                "criterion": "准确实现 PUT/GET/DEL/TTL/TOUCH/STATS/DUMP 七类指令语义、LRU 顺序维护及 hits/misses/evicted 统计。",
+                "confidence": 1,
+                "suggestion": "功能已正确，可补充针对超大 ts/ttl 与未知指令的防御性测试以进一步巩固",
+                "evidenceType": "execution"
+              },
+              {
+                "key": "robustness",
+                "name": "边界与异常处理",
+                "score": 18,
+                "evidence": "isExpired 使用 ts \u003e= expireAt 精确处理 ts == expireAt 边界；PUT 满容量先 purgeExpired 再淘汰；过期后重写与永不过期切换、空缓存 DUMP、C=1 场景均通过隐藏测试；仅 capacity==0 与 ts+ttl 溢出缺少防御",
+                "maxScore": 20,
+                "unscored": false,
+                "verified": true,
+                "criterion": "正确处理满容量先清理过期键、ts == expireAt 精确过期边界、过期后重写、永不过期切换、空缓存与 C=1 场景。",
+                "confidence": 0.9,
+                "suggestion": "增加 capacity==0 的防御处理与 ts+ttl 溢出检查，覆盖题面未约束的极端输入",
+                "evidenceType": "execution"
+              },
+              {
+                "key": "quality",
+                "name": "代码结构与可读性",
+                "score": 18,
+                "evidence": "类封装清晰，CacheEntry 与 TTLLRUCache 职责分明，命名规范；eraseEntry 同时清理链表与哈希表避免悬空迭代器；moveToFront 用 splice 简洁；注释适度；仅 main 的 if-else 链与 victimKey 引用生命周期依赖调用顺序略显脆弱",
+                "maxScore": 20,
+                "unscored": false,
+                "verified": false,
+                "criterion": "模块划分清晰、命名规范、无内存泄漏或悬空迭代器风险、逻辑简洁易维护。",
+                "confidence": 0.85,
+                "suggestion": "可将指令分发改为函数表，并在淘汰时先拷贝 victimKey 再 erase，降低对调用顺序的隐式依赖",
+                "evidenceType": "static"
+              },
+              {
+                "key": "efficiency",
+                "name": "算法与数据结构效率",
+                "score": 11,
+                "evidence": "GET/PUT/TOUCH/DEL/TTL 均为 O(1) 哈希+链表操作，moveToFront 用 splice 为 O(1)；但 purgeExpired 在每次满容量 PUT、STATS、DUMP 时全量扫描链表，最坏 O(C)，在 Q=5000、C=1000 下可接受但非最优",
+                "maxScore": 15,
+                "unscored": false,
+                "verified": false,
+                "criterion": "合理选用哈希表与双向链表等数据结构，避免高频操作中的不必要线性扫描或排序开销。",
+                "confidence": 0.88,
+                "suggestion": "引入按 expireAt 排序的辅助结构（小根堆或 std::set）实现惰性过期清理，避免每次全量扫描",
+                "evidenceType": "static"
+              }
+            ],
+            "durationMs": 18189,
+            "incomplete": false,
+            "modelCalls": 2,
+            "reviewedAt": "2026-12-17T15:01:03.291831+08:00",
+            "evidenceType": "execution_static_and_llm",
+            "improvements": [
+              "可引入按过期时间排序的辅助结构（如小根堆或 std::set\u003cpair\u003cexpireAt,key\u003e\u003e）实现惰性清理，将 purgeExpired 均摊复杂度降至 O(log C)",
+              "在构造函数或 put 中对 capacity == 0 做防御性处理（如直接返回或断言）",
+              "对 ts + ttl 使用饱和加法或 __int128 检查溢出，避免极端输入下过期时间错误",
+              "可将指令分发改为函数表或至少增加 else 分支处理未知指令，提升可维护性"
+            ],
+            "promptVersion": "teacher-context-v2",
+            "contextSources": [
+              "assignment_instructions",
+              "grading_rubric",
+              "course_knowledge_base"
+            ],
+            "evaluatorVersion": "2.1.0"
+          }
+        },
+        {
+          "sourceId": 9,
+          "student": "student02",
+          "code": "#include \u003ciostream\u003e\n#include \u003clist\u003e\n#include \u003cstring\u003e\n#include \u003cunordered_map\u003e\n\nusing namespace std;\n\nstruct Entry {\n    string k, v;\n    long long exp; // -1表示不过期\n};\n\nint cap;\nlist\u003cEntry\u003e lru;\nunordered_map\u003cstring, list\u003cEntry\u003e::iterator\u003e mp;\nlong long hit_cnt = 0, miss_cnt = 0, evict_cnt = 0;\n\nbool expired(const Entry\u0026 e, long long t) {\n    return e.exp != -1 \u0026\u0026 t \u003e= e.exp;\n}\n\n// 把当前时间已经过期的都清掉\nvoid clean_expired(long long t) {\n    for (auto it = lru.begin(); it != lru.end(); ) {\n        if (expired(*it, t)) {\n            mp.erase(it-\u003ek);\n            it = lru.erase(it);\n        } else {\n            ++it;\n        }\n    }\n}\n\nvoid remove_key(const string\u0026 k) {\n    auto it = mp.find(k);\n    if (it != mp.end()) {\n        lru.erase(it-\u003esecond);\n        mp.erase(it);\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int q;\n    if (!(cin \u003e\u003e cap \u003e\u003e q)) return 0;\n\n    while (q--) {\n        string op;\n        long long t;\n        cin \u003e\u003e op \u003e\u003e t;\n\n        if (op == \"PUT\") {\n            string k, v;\n            long long ttl;\n            cin \u003e\u003e k \u003e\u003e v \u003e\u003e ttl;\n            long long exp = (ttl == 0) ? -1 : (t + ttl);\n\n            auto it = mp.find(k);\n            if (it != mp.end()) {\n                if (expired(*it-\u003esecond, t)) {\n                    remove_key(k);\n                } else {\n                    it-\u003esecond-\u003ev = v;\n                    it-\u003esecond-\u003eexp = exp;\n                    lru.splice(lru.begin(), lru, it-\u003esecond);\n                    continue;\n                }\n            }\n\n            if ((int)lru.size() \u003e= cap) {\n                clean_expired(t);\n            }\n            // 还是满的就踢掉队尾\n            if ((int)lru.size() \u003e= cap) {\n                mp.erase(lru.back().k);\n                lru.pop_back();\n                evict_cnt++;\n            }\n            lru.push_front({k, v, exp});\n            mp[k] = lru.begin();\n        } else if (op == \"GET\") {\n            string k;\n            cin \u003e\u003e k;\n            auto it = mp.find(k);\n            if (it == mp.end() || expired(*it-\u003esecond, t)) {\n                if (it != mp.end()) remove_key(k);\n                miss_cnt++;\n                cout \u003c\u003c \"NULL\\n\";\n            } else {\n                hit_cnt++;\n                lru.splice(lru.begin(), lru, it-\u003esecond);\n                cout \u003c\u003c it-\u003esecond-\u003ev \u003c\u003c \"\\n\";\n            }\n        } else if (op == \"DEL\") {\n            string k;\n            cin \u003e\u003e k;\n            auto it = mp.find(k);\n            if (it == mp.end() || expired(*it-\u003esecond, t)) {\n                if (it != mp.end()) remove_key(k);\n                cout \u003c\u003c \"0\\n\";\n            } else {\n                remove_key(k);\n                cout \u003c\u003c \"1\\n\";\n            }\n        } else if (op == \"TTL\") {\n            string k;\n            cin \u003e\u003e k;\n            auto it = mp.find(k);\n            if (it == mp.end() || expired(*it-\u003esecond, t)) {\n                if (it != mp.end()) remove_key(k);\n                cout \u003c\u003c \"-2\\n\";\n            } else if (it-\u003esecond-\u003eexp == -1) {\n                cout \u003c\u003c \"-1\\n\";\n            } else {\n                cout \u003c\u003c (it-\u003esecond-\u003eexp - t) \u003c\u003c \"\\n\";\n            }\n        } else if (op == \"TOUCH\") {\n            string k;\n            cin \u003e\u003e k;\n            auto it = mp.find(k);\n            if (it == mp.end() || expired(*it-\u003esecond, t)) {\n                if (it != mp.end()) remove_key(k);\n                cout \u003c\u003c \"0\\n\";\n            } else {\n                lru.splice(lru.begin(), lru, it-\u003esecond);\n                cout \u003c\u003c \"1\\n\";\n            }\n        } else if (op == \"STATS\") {\n            clean_expired(t);\n            cout \u003c\u003c lru.size() \u003c\u003c \" \" \u003c\u003c hit_cnt \u003c\u003c \" \" \u003c\u003c miss_cnt \u003c\u003c \" \" \u003c\u003c evict_cnt \u003c\u003c \"\\n\";\n        } else if (op == \"DUMP\") {\n            clean_expired(t);\n            if (lru.empty()) {\n                cout \u003c\u003c \"EMPTY\\n\";\n            } else {\n                for (auto it = lru.begin(); it != lru.end(); ++it) {\n                    if (it != lru.begin()) cout \u003c\u003c \" \";\n                    cout \u003c\u003c it-\u003ek;\n                }\n                cout \u003c\u003c \"\\n\";\n            }\n        }\n    }\n    return 0;\n}\n",
+          "submittedAt": "2026-12-17T15:00:45.082Z",
+          "evaluation": {
+            "model": "deepseek-v4-flash",
+            "total": 90,
+            "issues": [
+              "clean_expired 每次遍历整个链表，PUT 满容量、STATS、DUMP 都会触发，最坏 O(C) 每次；在 Q=5000、C=1000 下可接受但非 O(1) 方案，且未利用过期时间单调性（ts 非递减）做提前终止或按过期时间排序的辅助结构。",
+              "main 指令分发 if/else 链末尾对未识别的指令 op 没有任何 else 分支处理，会静默忽略该行且不消费其参数，若输入含未知指令将导致后续解析错位。",
+              "未检查 cin 读取失败（如输入提前结束或格式异常），失败后 op/t 为未定义或旧值，循环仍继续执行 q 次，可能产生错误输出；仅在开头检查了 cap/q 的读取。",
+              "“查找并判定过期、过期则删除”的逻辑在 GET/DEL/TTL/TOUCH 四个分支中重复书写，可抽取为统一的 lookup 辅助函数以减少重复并降低后续修改遗漏的风险。",
+              "未评估 ttl 与 ts 相加是否可能溢出 long long（题面未给出 ttl 上界）。"
+            ],
+            "status": "graded",
+            "summary": "学生使用 std::list + unordered_map 实现了带 TTL 的 LRU 缓存，七类指令语义完整，过期边界、满容量先清理过期键、过期后重写、永不过期切换等关键逻辑均正确；沙箱编译通过且 8/8 测试全部通过。主要不足是 clean_expired 采用 O(C) 全表扫描，在 PUT/STATS/DUMP 高频调用时退化为线性开销，以及缺少未知指令与输入失败的兜底处理。",
+            "analysis": [
+              {
+                "category": "efficiency",
+                "evidence": "for (auto it = lru.begin(); it != lru.end(); ) { if (expired(*it, t)) {...} else ++it; }",
+                "location": "clean_expired / PUT、STATS、DUMP 分支",
+                "severity": "medium",
+                "explanation": "clean_expired 每次遍历整个链表，PUT 满容量、STATS、DUMP 都会触发，最坏 O(C) 每次；在 Q=5000、C=1000 下可接受但非 O(1) 方案，且未利用过期时间单调性（ts 非递减）做提前终止或按过期时间排序的辅助结构。"
+              },
+              {
+                "category": "robustness",
+                "evidence": "} else if (op == \"DUMP\") { ... } }",
+                "location": "main 指令分发 if/else 链末尾",
+                "severity": "low",
+                "explanation": "对未识别的指令 op 没有任何 else 分支处理，会静默忽略该行且不消费其参数，若输入含未知指令将导致后续解析错位；题面虽只列七类指令，但缺少兜底分支降低了健壮性。"
+              },
+              {
+                "category": "robustness",
+                "evidence": "cin \u003e\u003e op \u003e\u003e t; ... cin \u003e\u003e k \u003e\u003e v \u003e\u003e ttl;",
+                "location": "main 输入读取",
+                "severity": "low",
+                "explanation": "未检查 cin 读取失败（如输入提前结束或格式异常），失败后 op/t 为未定义或旧值，循环仍继续执行 q 次，可能产生错误输出；仅在开头检查了 cap/q 的读取。"
+              },
+              {
+                "category": "maintainability",
+                "evidence": "if (it == mp.end() || expired(*it-\u003esecond, t)) { if (it != mp.end()) remove_key(k); ... }",
+                "location": "main 中 GET/DEL/TTL/TOUCH 分支",
+                "severity": "low",
+                "explanation": "“查找并判定过期、过期则删除”的逻辑在四个分支中重复书写，可抽取为统一的 lookup 辅助函数以减少重复并降低后续修改遗漏的风险。"
+              },
+              {
+                "category": "functionality",
+                "evidence": "it-\u003esecond-\u003ev = v; it-\u003esecond-\u003eexp = exp; lru.splice(lru.begin(), lru, it-\u003esecond); continue;",
+                "location": "PUT 已存在且未过期分支",
+                "severity": "info",
+                "explanation": "更新已有键时同时覆盖 value 与过期时间并移至 MRU，符合题面；但该路径不检查容量也不触发 clean_expired，与题面“更新不涉及容量淘汰”一致，属正确行为。"
+              }
+            ],
+            "maxTotal": 100,
+            "provider": "deepseek-agent",
+            "verified": false,
+            "execution": {
+              "total": 8,
+              "passed": 8,
+              "results": [
+                {
+                  "name": "基础读写与LRU淘汰",
+                  "input": "2 9\nPUT 1 a 100 0\nPUT 2 b 200 0\nGET 3 a\nPUT 4 c 300 0\nGET 5 b\nGET 6 c\nDUMP 6\nSTATS 6\nGET 7 a\n",
+                  "actual": "100\nNULL\n300\nc a\n2 2 1 1\n100",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "100\nNULL\n300\nc a\n2 2 1 1\n100",
+                  "durationMs": 1
+                },
+                {
+                  "name": "TTL过期与边界判定",
+                  "input": "3 10\nPUT 10 k1 v1 5\nPUT 11 k2 v2 10\nTTL 12 k1\nGET 14 k1\nTTL 15 k1\nGET 15 k1\nTTL 15 k2\nDUMP 15\nSTATS 15\nGET 21 k2\n",
+                  "actual": "3\nv1\n-2\nNULL\n6\nk2\n1 1 1 0\nNULL",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "3\nv1\n-2\nNULL\n6\nk2\n1 1 1 0\nNULL",
+                  "durationMs": 2
+                },
+                {
+                  "name": "更新、删除与TOUCH",
+                  "input": "2 12\nPUT 0 x 1 10\nPUT 1 y 2 0\nTOUCH 2 x\nTTL 3 x\nTTL 3 y\nPUT 4 z 3 5\nDUMP 4\nDEL 5 x\nDEL 5 x\nPUT 6 x 99 0\nDUMP 6\nSTATS 6\n",
+                  "actual": "1\n7\n-1\nz x\n1\n0\nx z\n2 0 0 1",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "1\n7\n-1\nz x\n1\n0\nx z\n2 0 0 1",
+                  "durationMs": 0
+                },
+                {
+                  "name": "满容量优先清理过期键",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "过期后重写与永不过期切换",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "空缓存与重复删除边界",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "容量为1的高频替换",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "综合时序与多键淘汰",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                }
+              ],
+              "language": "C++",
+              "compileOk": true,
+              "totalWeight": 18,
+              "passedWeight": 18
+            },
+            "strengths": [
+              "采用 list\u003cEntry\u003e 维护 MRU→LRU 顺序、unordered_map\u003cstring, list\u003cEntry\u003e::iterator\u003e 做索引，PUT 更新与 GET/TOUCH 刷新均用 lru.splice(lru.begin(), ...) 实现 O(1) 移至 MRU，且不破坏迭代器。",
+              "expired() 实现为 e.exp != -1 \u0026\u0026 t \u003e= e.exp，与题面 now \u003e= expireAt 即过期的半开区间边界一致，ttl==0 映射为 -1 表示永不过期。",
+              "PUT 新键路径在 lru.size() \u003e= cap 时先调用 clean_expired(t)，再判断是否仍满才 pop_back 并 evict_cnt++，符合“先清理过期键再淘汰 LRU”的要求。",
+              "GET/DEL/TTL/TOUCH 在命中过期键时均调用 remove_key(k) 删除后再输出 NULL/0/-2/0，避免过期条目残留。",
+              "remove_key 与 clean_expired 中均先 mp.erase 再 lru.erase，且 clean_expired 使用 it = lru.erase(it) 接续迭代器，未见悬空迭代器或重复删除风险。",
+              "STATS 与 DUMP 均先 clean_expired(t)，DUMP 按 list 头到尾输出即 MRU→LRU，空表输出 EMPTY，格式与题面一致。"
+            ],
+            "confidence": 0.8875000000000001,
+            "dimensions": [
+              {
+                "key": "correctness",
+                "name": "功能正确性",
+                "score": 45,
+                "evidence": "沙箱测试通过 8/8，按测试权重通过 18/18",
+                "maxScore": 45,
+                "unscored": false,
+                "verified": true,
+                "criterion": "准确实现 PUT/GET/DEL/TTL/TOUCH/STATS/DUMP 七类指令语义、LRU 顺序维护及 hits/misses/evicted 统计。",
+                "confidence": 1,
+                "suggestion": "保持现有语义实现；可补充对 ttl 极大值的溢出保护以增强正确性。",
+                "evidenceType": "execution"
+              },
+              {
+                "key": "robustness",
+                "name": "边界与异常处理",
+                "score": 18,
+                "evidence": "满容量先 clean_expired 再淘汰、ts == expireAt 精确过期（t \u003e= e.exp）、过期后重写、永不过期切换、空缓存与 C=1 场景均通过隐藏测试。扣分点：指令分发缺少未知指令的 else 兜底，cin 读取失败未检查，可能导致解析错位。",
+                "maxScore": 20,
+                "unscored": false,
+                "verified": true,
+                "criterion": "正确处理满容量先清理过期键、ts == expireAt 精确过期边界、过期后重写、永不过期切换、空缓存与 C=1 场景。",
+                "confidence": 0.85,
+                "suggestion": "在指令分发链末尾增加 else 分支处理未知指令，并在每次读取后检查 cin 状态，失败时提前退出。",
+                "evidenceType": "execution"
+              },
+              {
+                "key": "quality",
+                "name": "代码结构与可读性",
+                "score": 17,
+                "evidence": "模块划分清晰（Entry 结构、expired、clean_expired、remove_key），命名规范，remove_key 与 clean_expired 中先 mp.erase 再 lru.erase 且用 it = lru.erase(it) 接续迭代器，未见悬空迭代器或内存泄漏风险。扣分点：GET/DEL/TTL/TOUCH 中“查找并判定过期、过期则删除”的逻辑重复书写，可抽取为统一辅助函数。",
+                "maxScore": 20,
+                "unscored": false,
+                "verified": false,
+                "criterion": "模块划分清晰、命名规范、无内存泄漏或悬空迭代器风险、逻辑简洁易维护。",
+                "confidence": 0.85,
+                "suggestion": "抽取统一的 lookup(key, t) 辅助函数返回有效迭代器或 nullptr 并自动删除过期条目，减少四个分支的重复代码。",
+                "evidenceType": "static"
+              },
+              {
+                "key": "efficiency",
+                "name": "算法与数据结构效率",
+                "score": 10,
+                "evidence": "采用 list + unordered_map 实现 O(1) 查找、删除与 splice 移至 MRU，符合课程知识库推荐的经典方案。但 clean_expired 每次遍历整个链表，PUT 满容量、STATS、DUMP 都会触发，最坏 O(C) 每次；未利用 ts 非递减的单调性做提前终止或按过期时间排序的辅助结构。",
+                "maxScore": 15,
+                "unscored": false,
+                "verified": false,
+                "criterion": "合理选用哈希表与双向链表等数据结构，避免高频操作中的不必要线性扫描或排序开销。",
+                "confidence": 0.85,
+                "suggestion": "引入按过期时间排序的辅助结构（如 std::set\u003cpair\u003clong long, string\u003e\u003e 或最小堆），使 clean_expired 只处理真正过期的条目，将均摊开销降至 O(log C) 或 O(1)。",
+                "evidenceType": "static"
+              }
+            ],
+            "durationMs": 11461,
+            "incomplete": false,
+            "modelCalls": 2,
+            "reviewedAt": "2026-12-17T15:01:15.423274+08:00",
+            "evidenceType": "execution_static_and_llm",
+            "improvements": [
+              "引入按过期时间排序的辅助结构（如 std::set\u003cpair\u003clong long, string\u003e\u003e 或最小堆），使 clean_expired 只处理真正过期的条目，将均摊开销降至 O(log C) 或 O(1)。",
+              "在指令分发链末尾增加 else 分支，读取并丢弃该行剩余参数或输出错误提示，避免解析错位。",
+              "在每次 cin \u003e\u003e 之后检查流状态，读取失败时提前 break 退出循环。",
+              "抽取统一的 lookup(key, t) 辅助函数，返回有效迭代器或 nullptr，并在过期时自动删除，供 GET/DEL/TTL/TOUCH 复用。",
+              "对 t + ttl 使用 long long 并考虑溢出保护（如 ttl 极大时饱和处理）。"
+            ],
+            "promptVersion": "teacher-context-v2",
+            "contextSources": [
+              "assignment_instructions",
+              "grading_rubric",
+              "course_knowledge_base"
+            ],
+            "evaluatorVersion": "2.1.0"
+          }
+        },
+        {
+          "sourceId": 10,
+          "student": "student03",
+          "code": "#include \u003ciostream\u003e\n#include \u003cstring\u003e\n#include \u003cunordered_map\u003e\n#include \u003cvector\u003e\n\nusing namespace std;\n\nstruct Node {\n    string k, v;\n    long long ex;\n    Node *pr, *nx;\n    Node() : ex(-1), pr(nullptr), nx(nullptr) {}\n    Node(const string\u0026 kk, const string\u0026 vv, long long e)\n        : k(kk), v(vv), ex(e), pr(nullptr), nx(nullptr) {}\n};\n\nNode *hd, *tl;\nunordered_map\u003cstring, Node*\u003e pos;\nint cap, sz = 0;\nlong long hit = 0, miss = 0, evc = 0;\n\ninline bool isExp(Node* p, long long t) {\n    return p-\u003eex != -1 \u0026\u0026 t \u003e= p-\u003eex;\n}\n\ninline void unlinkNode(Node* p) {\n    p-\u003epr-\u003enx = p-\u003enx;\n    p-\u003enx-\u003epr = p-\u003epr;\n}\n\ninline void pushHead(Node* p) {\n    p-\u003enx = hd-\u003enx;\n    p-\u003epr = hd;\n    hd-\u003enx-\u003epr = p;\n    hd-\u003enx = p;\n}\n\ninline void delNode(Node* p) {\n    unlinkNode(p);\n    pos.erase(p-\u003ek);\n    delete p;\n    --sz;\n}\n\nvoid sweep(long long t) {\n    Node* cur = hd-\u003enx;\n    while (cur != tl) {\n        Node* nxt = cur-\u003enx;\n        if (isExp(cur, t)) {\n            delNode(cur);\n        }\n        cur = nxt;\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int q;\n    if (!(cin \u003e\u003e cap \u003e\u003e q)) return 0;\n\n    hd = new Node();\n    tl = new Node();\n    hd-\u003enx = tl;\n    tl-\u003epr = hd;\n\n    string op, k, v;\n    long long t, ttl;\n    while (q--) {\n        cin \u003e\u003e op \u003e\u003e t;\n        if (op == \"PUT\") {\n            cin \u003e\u003e k \u003e\u003e v \u003e\u003e ttl;\n            long long ex = ttl == 0 ? -1 : t + ttl;\n            auto it = pos.find(k);\n            if (it != pos.end()) {\n                Node* p = it-\u003esecond;\n                if (isExp(p, t)) {\n                    delNode(p);\n                } else {\n                    p-\u003ev = v;\n                    p-\u003eex = ex;\n                    unlinkNode(p);\n                    pushHead(p);\n                    continue;\n                }\n            }\n            if (sz \u003e= cap) sweep(t);\n            if (sz \u003e= cap \u0026\u0026 tl-\u003epr != hd) {\n                delNode(tl-\u003epr);\n                ++evc;\n            }\n            Node* np = new Node(k, v, ex);\n            pushHead(np);\n            pos[k] = np;\n            ++sz;\n        } else if (op == \"GET\") {\n            cin \u003e\u003e k;\n            auto it = pos.find(k);\n            if (it == pos.end()) {\n                ++miss;\n                cout \u003c\u003c \"NULL\\n\";\n            } else if (isExp(it-\u003esecond, t)) {\n                delNode(it-\u003esecond);\n                ++miss;\n                cout \u003c\u003c \"NULL\\n\";\n            } else {\n                Node* p = it-\u003esecond;\n                unlinkNode(p);\n                pushHead(p);\n                ++hit;\n                cout \u003c\u003c p-\u003ev \u003c\u003c '\\n';\n            }\n        } else if (op == \"DEL\") {\n            cin \u003e\u003e k;\n            auto it = pos.find(k);\n            if (it == pos.end()) {\n                cout \u003c\u003c 0 \u003c\u003c '\\n';\n            } else if (isExp(it-\u003esecond, t)) {\n                delNode(it-\u003esecond);\n                cout \u003c\u003c 0 \u003c\u003c '\\n';\n            } else {\n                delNode(it-\u003esecond);\n                cout \u003c\u003c 1 \u003c\u003c '\\n';\n            }\n        } else if (op == \"TTL\") {\n            cin \u003e\u003e k;\n            auto it = pos.find(k);\n            if (it == pos.end()) {\n                cout \u003c\u003c -2 \u003c\u003c '\\n';\n            } else if (isExp(it-\u003esecond, t)) {\n                delNode(it-\u003esecond);\n                cout \u003c\u003c -2 \u003c\u003c '\\n';\n            } else {\n                Node* p = it-\u003esecond;\n                if (p-\u003eex == -1) cout \u003c\u003c -1 \u003c\u003c '\\n';\n                else cout \u003c\u003c (p-\u003eex - t) \u003c\u003c '\\n';\n            }\n        } else if (op == \"TOUCH\") {\n            cin \u003e\u003e k;\n            auto it = pos.find(k);\n            if (it == pos.end()) {\n                cout \u003c\u003c 0 \u003c\u003c '\\n';\n            } else if (isExp(it-\u003esecond, t)) {\n                delNode(it-\u003esecond);\n                cout \u003c\u003c 0 \u003c\u003c '\\n';\n            } else {\n                Node* p = it-\u003esecond;\n                unlinkNode(p);\n                pushHead(p);\n                cout \u003c\u003c 1 \u003c\u003c '\\n';\n            }\n        } else if (op == \"STATS\") {\n            sweep(t);\n            cout \u003c\u003c sz \u003c\u003c ' ' \u003c\u003c hit \u003c\u003c ' ' \u003c\u003c miss \u003c\u003c ' ' \u003c\u003c evc \u003c\u003c '\\n';\n        } else if (op == \"DUMP\") {\n            sweep(t);\n            if (sz == 0) {\n                cout \u003c\u003c \"EMPTY\\n\";\n            } else {\n                Node* cur = hd-\u003enx;\n                while (cur != tl) {\n                    if (cur != hd-\u003enx) cout \u003c\u003c ' ';\n                    cout \u003c\u003c cur-\u003ek;\n                    cur = cur-\u003enx;\n                }\n                cout \u003c\u003c '\\n';\n            }\n        }\n    }\n\n    Node* cur = hd;\n    while (cur) {\n        Node* nxt = cur-\u003enx;\n        delete cur;\n        cur = nxt;\n    }\n    return 0;\n}\n",
+          "submittedAt": "2026-12-17T15:00:45.652Z",
+          "evaluation": {
+            "model": "deepseek-v4-flash",
+            "total": 90,
+            "issues": [
+              "sweep 每次遍历整条链表，PUT 满容量、STATS、DUMP 均触发，最坏 O(Q*C)（约 5e6 次，可接受但非最优）",
+              "缓存状态（hd/tl/pos/cap/sz/hit/miss/evc）全部为文件级全局变量，main 中内联七类指令分支，缺少 Cache 类封装，不利于复用与测试",
+              "指令分发 if/else if 链缺少 else 兜底，未知指令会静默忽略且不消耗该行剩余参数",
+              "unlinkNode/pushHead 依赖哨兵保证指针非空，函数本身无空指针防护；节点使用裸指针 new/delete，异常路径（如输入流失败提前退出）下不会执行清理"
+            ],
+            "status": "graded",
+            "summary": "学生使用手写双向链表（哨兵头尾节点）配合 unordered_map 实现了完整的 LRU+TTL 缓存，七类指令语义、过期边界（now \u003e= expireAt）、满容量先清理过期再淘汰、过期后重写、永不过期切换、空缓存与 C=1 等边界均处理正确；沙箱编译通过且 8/8 测试全部通过。主要不足是 sweep 采用 O(n) 全表扫描、状态全部为全局变量且指令分发内联在 main 中、缺少未知指令兜底与裸指针异常路径清理。",
+            "analysis": [
+              {
+                "category": "efficiency",
+                "evidence": "Node* cur = hd-\u003enx; while (cur != tl) { ... if (isExp(cur, t)) delNode(cur); cur = nxt; }",
+                "location": "sweep 函数",
+                "severity": "medium",
+                "explanation": "sweep 每次遍历整条链表，PUT 满容量、STATS、DUMP 均会触发，最坏 O(Q*C)（C\u003c=1000、Q\u003c=5000 约 5e6 次，可接受但非最优）；若维护按过期时间排序的辅助结构可避免全表扫描。"
+              },
+              {
+                "category": "maintainability",
+                "evidence": "Node *hd, *tl; unordered_map\u003cstring, Node*\u003e pos; int cap, sz = 0; long long hit = 0, miss = 0, evc = 0;",
+                "location": "全局变量 hd, tl, pos, cap, sz, hit, miss, evc",
+                "severity": "low",
+                "explanation": "缓存状态全部为文件级全局变量，且 main 中直接内联七类指令分支，缺少封装为 Cache 类/函数，不利于复用与单元测试，也增加了状态被意外修改的风险。"
+              },
+              {
+                "category": "robustness",
+                "evidence": "if (op == \"PUT\") { ... } else if (op == \"GET\") { ... } ... else if (op == \"DUMP\") { ... }",
+                "location": "main 指令分发 if/else if 链",
+                "severity": "low",
+                "explanation": "没有 else 兜底分支处理未知指令；若输入出现未预期指令，会静默忽略且不消耗该行剩余参数，可能导致后续解析错位。题面保证指令合法，故风险较低。"
+              },
+              {
+                "category": "robustness",
+                "evidence": "p-\u003epr-\u003enx = p-\u003enx; p-\u003enx-\u003epr = p-\u003epr;",
+                "location": "unlinkNode / pushHead",
+                "severity": "low",
+                "explanation": "依赖哨兵节点保证 p-\u003epr 与 p-\u003enx 非空；当前所有调用点（delNode、PUT 更新、GET/TOUCH 刷新）均针对已插入链表的节点，逻辑成立，但函数本身无空指针防护，若未来被误用于未入链节点会崩溃。"
+              },
+              {
+                "category": "maintainability",
+                "evidence": "struct Node { string k, v; long long ex; Node *pr, *nx; ... }; ... delete p;",
+                "location": "Node 结构体与 delNode",
+                "severity": "info",
+                "explanation": "节点使用裸指针 new/delete 手动管理，虽在结尾统一释放，但异常路径（如输入流失败提前退出）下不会执行清理；改用 std::list 或智能指针可消除此类风险。"
+              },
+              {
+                "category": "functionality",
+                "evidence": "if (sz \u003e= cap) sweep(t); if (sz \u003e= cap \u0026\u0026 tl-\u003epr != hd) { delNode(tl-\u003epr); ++evc; }",
+                "location": "PUT 分支",
+                "severity": "info",
+                "explanation": "淘汰条件 tl-\u003epr != hd 保证链表非空时才淘汰，避免 C 边界下访问哨兵；evicted 仅在容量淘汰时累加，过期清理不计入，符合题面定义。"
+              }
+            ],
+            "maxTotal": 100,
+            "provider": "deepseek-agent",
+            "verified": false,
+            "execution": {
+              "total": 8,
+              "passed": 8,
+              "results": [
+                {
+                  "name": "基础读写与LRU淘汰",
+                  "input": "2 9\nPUT 1 a 100 0\nPUT 2 b 200 0\nGET 3 a\nPUT 4 c 300 0\nGET 5 b\nGET 6 c\nDUMP 6\nSTATS 6\nGET 7 a\n",
+                  "actual": "100\nNULL\n300\nc a\n2 2 1 1\n100",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "100\nNULL\n300\nc a\n2 2 1 1\n100",
+                  "durationMs": 1
+                },
+                {
+                  "name": "TTL过期与边界判定",
+                  "input": "3 10\nPUT 10 k1 v1 5\nPUT 11 k2 v2 10\nTTL 12 k1\nGET 14 k1\nTTL 15 k1\nGET 15 k1\nTTL 15 k2\nDUMP 15\nSTATS 15\nGET 21 k2\n",
+                  "actual": "3\nv1\n-2\nNULL\n6\nk2\n1 1 1 0\nNULL",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "3\nv1\n-2\nNULL\n6\nk2\n1 1 1 0\nNULL",
+                  "durationMs": 0
+                },
+                {
+                  "name": "更新、删除与TOUCH",
+                  "input": "2 12\nPUT 0 x 1 10\nPUT 1 y 2 0\nTOUCH 2 x\nTTL 3 x\nTTL 3 y\nPUT 4 z 3 5\nDUMP 4\nDEL 5 x\nDEL 5 x\nPUT 6 x 99 0\nDUMP 6\nSTATS 6\n",
+                  "actual": "1\n7\n-1\nz x\n1\n0\nx z\n2 0 0 1",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "1\n7\n-1\nz x\n1\n0\nx z\n2 0 0 1",
+                  "durationMs": 0
+                },
+                {
+                  "name": "满容量优先清理过期键",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "过期后重写与永不过期切换",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "空缓存与重复删除边界",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "容量为1的高频替换",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "综合时序与多键淘汰",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                }
+              ],
+              "language": "C++",
+              "compileOk": true,
+              "totalWeight": 18,
+              "passedWeight": 18
+            },
+            "strengths": [
+              "使用哨兵头尾节点的双向链表配合 unordered_map\u003cstring,Node*\u003e，GET/TOUCH/PUT 更新等操作通过 unlinkNode/pushHead 实现 O(1) 查找与 MRU 刷新",
+              "过期判定 isExp 采用 p-\u003eex != -1 \u0026\u0026 t \u003e= p-\u003eex，与题面 now \u003e= expireAt 的半开区间语义一致，ttl==0 映射为 -1 表示永不过期",
+              "PUT 在 sz \u003e= cap 时先 sweep(t) 清理当前时刻过期键，再在仍满时淘汰 tl-\u003epr（LRU）并 ++evc，符合“先清理过期再淘汰”的规则",
+              "GET/DEL/TTL/TOUCH 对已过期键均先 delNode 删除再返回 NULL/0/-2/0，过期后重写路径处理完整",
+              "DUMP 从 hd-\u003enx 到 tl 遍历输出 MRU 到 LRU 顺序，空缓存输出 EMPTY；程序结束前遍历链表释放所有节点",
+              "沙箱编译通过，8/8 测试（含隐藏用例：满容量优先清理过期、过期后重写与永不过期切换、空缓存与重复删除、C=1 高频替换、综合时序）全部通过"
+            ],
+            "confidence": 0.9,
+            "dimensions": [
+              {
+                "key": "correctness",
+                "name": "功能正确性",
+                "score": 45,
+                "evidence": "沙箱测试通过 8/8，按测试权重通过 18/18",
+                "maxScore": 45,
+                "unscored": false,
+                "verified": true,
+                "criterion": "准确实现 PUT/GET/DEL/TTL/TOUCH/STATS/DUMP 七类指令语义、LRU 顺序维护及 hits/misses/evicted 统计。",
+                "confidence": 1,
+                "suggestion": "保持现有语义实现；可补充针对 ttl 与 ts 相加溢出、超长 key/value 的自测用例",
+                "evidenceType": "execution"
+              },
+              {
+                "key": "robustness",
+                "name": "边界与异常处理",
+                "score": 19,
+                "evidence": "隐藏用例“满容量优先清理过期键”“过期后重写与永不过期切换”“空缓存与重复删除边界”“容量为1的高频替换”均通过；PUT 满容量先 sweep 再淘汰、isExp 精确边界、ttl==0 映射 -1 均正确；仅缺少未知指令兜底与裸指针异常路径清理",
+                "maxScore": 20,
+                "unscored": false,
+                "verified": true,
+                "criterion": "正确处理满容量先清理过期键、ts == expireAt 精确过期边界、过期后重写、永不过期切换、空缓存与 C=1 场景。",
+                "confidence": 0.9,
+                "suggestion": "增加指令分发 else 兜底分支；为 unlinkNode/pushHead 增加空指针防护或断言；考虑 RAII 管理节点释放",
+                "evidenceType": "execution"
+              },
+              {
+                "key": "quality",
+                "name": "代码结构与可读性",
+                "score": 15,
+                "evidence": "模块划分以函数（isExp/unlinkNode/pushHead/delNode/sweep）体现，命名简洁，结尾统一释放节点无明显泄漏；但状态全部为全局变量、指令分发内联在 main 中、缺少 Cache 类封装，且裸指针无异常路径清理",
+                "maxScore": 20,
+                "unscored": false,
+                "verified": false,
+                "criterion": "模块划分清晰、命名规范、无内存泄漏或悬空迭代器风险、逻辑简洁易维护。",
+                "confidence": 0.85,
+                "suggestion": "将缓存状态与操作封装为 Cache 类，提供成员函数接口；使用 std::list 或智能指针管理节点生命周期",
+                "evidenceType": "static"
+              },
+              {
+                "key": "efficiency",
+                "name": "算法与数据结构效率",
+                "score": 11,
+                "evidence": "核心操作 GET/TOUCH/PUT 更新通过 unordered_map + 双向链表实现 O(1) 查找与 MRU 刷新；但 sweep 为 O(n) 全表扫描，在 PUT 满容量、STATS、DUMP 时触发，最坏 O(Q*C)",
+                "maxScore": 15,
+                "unscored": false,
+                "verified": false,
+                "criterion": "合理选用哈希表与双向链表等数据结构，避免高频操作中的不必要线性扫描或排序开销。",
+                "confidence": 0.85,
+                "suggestion": "维护按 expireAt 排序的辅助结构（如最小堆）以 O(log n) 清理过期键，避免每次全表扫描",
+                "evidenceType": "static"
+              }
+            ],
+            "durationMs": 15781,
+            "incomplete": false,
+            "modelCalls": 2,
+            "reviewedAt": "2026-12-17T15:01:31.913454+08:00",
+            "evidenceType": "execution_static_and_llm",
+            "improvements": [
+              "可维护按过期时间排序的辅助结构（如最小堆或按 expireAt 排序的容器）以替代全表 sweep，或至少在 STATS/DUMP 时按需清理，降低最坏复杂度",
+              "将链表、哈希表与统计量封装为 Cache 类，提供 put/get/del/ttl/touch/stats/dump 成员函数，消除全局状态",
+              "在指令分发末尾增加 else 分支读取并丢弃该行剩余参数，避免解析错位",
+              "考虑使用 std::list 或智能指针管理节点，或在 main 中采用 RAII 包装确保异常路径也能释放内存；为 unlinkNode/pushHead 增加断言或空指针检查"
+            ],
+            "promptVersion": "teacher-context-v2",
+            "contextSources": [
+              "assignment_instructions",
+              "grading_rubric",
+              "course_knowledge_base"
+            ],
+            "evaluatorVersion": "2.1.0"
+          }
+        },
+        {
+          "sourceId": 11,
+          "student": "student04",
+          "code": "#include \u003ciostream\u003e\n#include \u003clist\u003e\n#include \u003cstring\u003e\n#include \u003cunordered_map\u003e\n\nusing namespace std;\n\n// Cache node storing key, value, and expiration timestamp\nstruct CacheNode {\n    string key;\n    string value;\n    long long expireAt;\n};\n\nclass LRUCache {\nprivate:\n    size_t capacity;\n    list\u003cCacheNode\u003e cacheList;\n    unordered_map\u003cstring, list\u003cCacheNode\u003e::iterator\u003e cacheMap;\n\npublic:\n    long long hits = 0;\n    long long misses = 0;\n    long long evicted = 0;\n\n    explicit LRUCache(size_t cap) : capacity(cap) {}\n\n    bool isExpired(const CacheNode\u0026 node, long long now) const {\n        return node.expireAt != -1 \u0026\u0026 now \u003e= node.expireAt;\n    }\n\n    // Insert or update a key-value pair in the LRU cache\n    void put(long long now, const string\u0026 key, const string\u0026 value, long long ttl) {\n        long long exp = (ttl == 0) ? -1 : (now + ttl);\n        auto it = cacheMap.find(key);\n        if (it != cacheMap.end()) {\n            if (!isExpired(*it-\u003esecond, now)) {\n                it-\u003esecond-\u003evalue = value;\n                it-\u003esecond-\u003eexpireAt = exp;\n                cacheList.splice(cacheList.begin(), cacheList, it-\u003esecond);\n                return;\n            } else {\n                cacheList.erase(it-\u003esecond);\n                cacheMap.erase(it);\n            }\n        }\n        // Bug: 满了直接踢队尾，没有先清理过期键\n        if (cacheList.size() \u003e= capacity) {\n            auto last = cacheList.back();\n            cacheMap.erase(last.key);\n            cacheList.pop_back();\n            evicted++;\n        }\n        cacheList.push_front({key, value, exp});\n        cacheMap[key] = cacheList.begin();\n    }\n\n    // Retrieve value by key and update recency\n    string get(long long now, const string\u0026 key) {\n        auto it = cacheMap.find(key);\n        if (it == cacheMap.end()) {\n            misses++;\n            return \"NULL\";\n        }\n        if (isExpired(*it-\u003esecond, now)) {\n            cacheList.erase(it-\u003esecond);\n            cacheMap.erase(it);\n            misses++;\n            return \"NULL\";\n        }\n        hits++;\n        cacheList.splice(cacheList.begin(), cacheList, it-\u003esecond);\n        return it-\u003esecond-\u003evalue;\n    }\n\n    // 下面的几个操作我自己补的\n    int doDel(long long t, string k) {\n        if (cacheMap.count(k) == 0) return 0;\n        auto it = cacheMap[k];\n        if (isExpired(*it, t)) {\n            cacheList.erase(it);\n            cacheMap.erase(k);\n            return 0;\n        }\n        cacheList.erase(it);\n        cacheMap.erase(k);\n        return 1;\n    }\n\n    long long getTtl(long long t, string k) {\n        if (cacheMap.find(k) == cacheMap.end()) return -2;\n        auto it = cacheMap[k];\n        if (isExpired(*it, t)) {\n            cacheList.erase(it);\n            cacheMap.erase(k);\n            return -2;\n        }\n        if (it-\u003eexpireAt == -1) return -1;\n        return it-\u003eexpireAt - t;\n    }\n\n    int doTouch(long long t, string k) {\n        // cout \u003c\u003c \"debug touch \" \u003c\u003c k \u003c\u003c endl;\n        auto it = cacheMap.find(k);\n        if (it == cacheMap.end()) return 0;\n        if (isExpired(*it-\u003esecond, t)) {\n            cacheList.erase(it-\u003esecond);\n            cacheMap.erase(it);\n            return 0;\n        }\n        cacheList.splice(cacheList.begin(), cacheList, it-\u003esecond);\n        return 1;\n    }\n\n    void clearAllExp(long long t) {\n        auto it = cacheList.begin();\n        while (it != cacheList.end()) {\n            if (isExpired(*it, t)) {\n                cacheMap.erase(it-\u003ekey);\n                it = cacheList.erase(it);\n            } else {\n                it++;\n            }\n        }\n    }\n\n    void printStats(long long t) {\n        clearAllExp(t);\n        cout \u003c\u003c cacheList.size() \u003c\u003c \" \" \u003c\u003c hits \u003c\u003c \" \" \u003c\u003c misses \u003c\u003c \" \" \u003c\u003c evicted \u003c\u003c \"\\n\";\n    }\n\n    void printDump(long long t) {\n        clearAllExp(t);\n        if (cacheList.size() == 0) {\n            cout \u003c\u003c \"EMPTY\" \u003c\u003c \"\\n\";\n            return;\n        }\n        int cnt = 0;\n        for (auto\u0026 x : cacheList) {\n            if (cnt \u003e 0) cout \u003c\u003c \" \";\n            cout \u003c\u003c x.key;\n            cnt++;\n        }\n        cout \u003c\u003c \"\\n\";\n    }\n};\n\nint main() {\n    int c, q;\n    cin \u003e\u003e c \u003e\u003e q;\n    LRUCache lru(c);\n    for (int i = 0; i \u003c q; i++) {\n        string cmd;\n        long long ts;\n        cin \u003e\u003e cmd \u003e\u003e ts;\n        if (cmd == \"PUT\") {\n            string k, v;\n            long long ttl_val;\n            cin \u003e\u003e k \u003e\u003e v \u003e\u003e ttl_val;\n            lru.put(ts, k, v, ttl_val);\n        } else if (cmd == \"GET\") {\n            string k;\n            cin \u003e\u003e k;\n            cout \u003c\u003c lru.get(ts, k) \u003c\u003c \"\\n\";\n        } else if (cmd == \"DEL\") {\n            string k;\n            cin \u003e\u003e k;\n            cout \u003c\u003c lru.doDel(ts, k) \u003c\u003c \"\\n\";\n        } else if (cmd == \"TTL\") {\n            string k;\n            cin \u003e\u003e k;\n            cout \u003c\u003c lru.getTtl(ts, k) \u003c\u003c \"\\n\";\n        } else if (cmd == \"TOUCH\") {\n            string k;\n            cin \u003e\u003e k;\n            cout \u003c\u003c lru.doTouch(ts, k) \u003c\u003c \"\\n\";\n        } else if (cmd == \"STATS\") {\n            lru.printStats(ts);\n        } else if (cmd == \"DUMP\") {\n            lru.printDump(ts);\n        }\n    }\n    return 0;\n}\n",
+          "submittedAt": "2026-12-17T15:00:46.272Z",
+          "evaluation": {
+            "model": "deepseek-v4-flash",
+            "total": 62,
+            "issues": [
+              "LRUCache::put 满容量分支未先清理当前时刻已过期键，直接淘汰队尾并累加 evicted，违反题面“先清理过期键，清理后仍满才淘汰 LRU”的要求，导致 evicted 统计错误并可能淘汰未过期有效键",
+              "clearAllExp 每次 STATS/DUMP 全量线性扫描链表，复杂度 O(n)，在 C\u003c=1000、Q\u003c=5000 下可接受但非最优",
+              "代码中残留被注释掉的调试输出与自述 Bug 注释，降低代码整洁度",
+              "doDel/getTtl/doTouch 键参数按值传递 string，与 put/get 使用 const string\u0026 不一致，产生不必要拷贝；命名风格不统一",
+              "put 中使用 cacheList.size() \u003e= capacity 而非 ==，对不变量依赖较脆弱，未对空链表做保护"
+            ],
+            "status": "graded",
+            "summary": "学生使用 std::list + unordered_map 实现了 LRU 缓存，七类指令均有对应处理，过期判定采用 now \u003e= expireAt 且 ttl==0 记为 -1，GET/DEL/TTL/TOUCH 对过期键均执行删除并返回规定值，STATS/DUMP 先清理过期键。主要缺陷在 PUT 满容量路径：未先清理当前时刻已过期键就直接淘汰队尾并累加 evicted，与题面明确要求相违背；此外 clearAllExp 为 O(n) 线性扫描，且代码中残留调试注释与自述 Bug 注释。",
+            "analysis": [
+              {
+                "category": "functionality",
+                "evidence": "// Bug: 满了直接踢队尾，没有先清理过期键\nif (cacheList.size() \u003e= capacity) { auto last = cacheList.back(); cacheMap.erase(last.key); cacheList.pop_back(); evicted++; }",
+                "location": "LRUCache::put 中 `if (cacheList.size() \u003e= capacity)` 分支",
+                "severity": "high",
+                "explanation": "题面要求插入新键且缓存已满时必须先清理当前时刻 ts 下所有已过期键，清理后仍满才淘汰 LRU 并累加 evicted。当前实现直接淘汰队尾，可能淘汰未过期有效键、错误增加 evicted 计数，并可能使本应被清理的过期键继续占用容量，属于核心语义错误。"
+              },
+              {
+                "category": "robustness",
+                "evidence": "auto last = cacheList.back(); cacheMap.erase(last.key); cacheList.pop_back();",
+                "location": "LRUCache::put 满容量分支",
+                "severity": "medium",
+                "explanation": "被淘汰的队尾节点可能是已过期条目，此时按题面不应计入 evicted；同时若队尾恰为过期键而其他位置存在未过期键，淘汰顺序与题面“先清过期再按 LRU 淘汰”不一致，影响 evicted 统计与缓存内容。"
+              },
+              {
+                "category": "efficiency",
+                "evidence": "auto it = cacheList.begin(); while (it != cacheList.end()) { if (isExpired(*it, t)) { ... } else { it++; } }",
+                "location": "LRUCache::clearAllExp",
+                "severity": "low",
+                "explanation": "每次 STATS/DUMP 都全量线性扫描链表，复杂度 O(n)；在 C\u003c=1000、Q\u003c=5000 约束下可接受，但若按过期时间维护辅助结构（如按 expireAt 排序的集合）可避免重复扫描，属于效率上的可改进点。"
+              },
+              {
+                "category": "maintainability",
+                "evidence": "// cout \u003c\u003c \"debug touch \" \u003c\u003c k \u003c\u003c endl; 与 // Bug: 满了直接踢队尾，没有先清理过期键",
+                "location": "LRUCache::doTouch 与 put 中的注释",
+                "severity": "low",
+                "explanation": "残留被注释掉的调试输出与自述缺陷注释，降低代码整洁度；且 put 中已知缺陷未修复，说明提交前未完成自检。"
+              },
+              {
+                "category": "maintainability",
+                "evidence": "int doDel(long long t, string k) / long long getTtl(long long t, string k) / int doTouch(long long t, string k)",
+                "location": "LRUCache::doDel / getTtl / doTouch 参数",
+                "severity": "low",
+                "explanation": "键参数按值传递 string，与 put/get 使用 const string\u0026 不一致，产生不必要的拷贝；命名风格（doDel/doTouch/getTtl 与 put/get）不统一，影响可读性。"
+              },
+              {
+                "category": "robustness",
+                "evidence": "if (cacheList.size() \u003e= capacity)",
+                "location": "LRUCache::put 中 `cacheList.size() \u003e= capacity`",
+                "severity": "low",
+                "explanation": "使用 \u003e= 而非 ==，在容量为 0 或异常状态下会尝试 pop_back 空链表；虽然题面保证 C\u003e=1，但该写法对不变量依赖较脆弱，且未对空链表做保护。"
+              }
+            ],
+            "maxTotal": 100,
+            "provider": "deepseek-agent",
+            "verified": false,
+            "execution": {
+              "total": 8,
+              "passed": 5,
+              "results": [
+                {
+                  "name": "基础读写与LRU淘汰",
+                  "input": "2 9\nPUT 1 a 100 0\nPUT 2 b 200 0\nGET 3 a\nPUT 4 c 300 0\nGET 5 b\nGET 6 c\nDUMP 6\nSTATS 6\nGET 7 a\n",
+                  "actual": "100\nNULL\n300\nc a\n2 2 1 1\n100",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "100\nNULL\n300\nc a\n2 2 1 1\n100",
+                  "durationMs": 0
+                },
+                {
+                  "name": "TTL过期与边界判定",
+                  "input": "3 10\nPUT 10 k1 v1 5\nPUT 11 k2 v2 10\nTTL 12 k1\nGET 14 k1\nTTL 15 k1\nGET 15 k1\nTTL 15 k2\nDUMP 15\nSTATS 15\nGET 21 k2\n",
+                  "actual": "3\nv1\n-2\nNULL\n6\nk2\n1 1 1 0\nNULL",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "3\nv1\n-2\nNULL\n6\nk2\n1 1 1 0\nNULL",
+                  "durationMs": 0
+                },
+                {
+                  "name": "更新、删除与TOUCH",
+                  "input": "2 12\nPUT 0 x 1 10\nPUT 1 y 2 0\nTOUCH 2 x\nTTL 3 x\nTTL 3 y\nPUT 4 z 3 5\nDUMP 4\nDEL 5 x\nDEL 5 x\nPUT 6 x 99 0\nDUMP 6\nSTATS 6\n",
+                  "actual": "1\n7\n-1\nz x\n1\n0\nx z\n2 0 0 1",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "1\n7\n-1\nz x\n1\n0\nx z\n2 0 0 1",
+                  "durationMs": 0
+                },
+                {
+                  "name": "满容量优先清理过期键",
+                  "error": "output mismatch",
+                  "hidden": true,
+                  "passed": false,
+                  "exitCode": 0,
+                  "durationMs": 2
+                },
+                {
+                  "name": "过期后重写与永不过期切换",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "空缓存与重复删除边界",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 1
+                },
+                {
+                  "name": "容量为1的高频替换",
+                  "error": "output mismatch",
+                  "hidden": true,
+                  "passed": false,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "综合时序与多键淘汰",
+                  "error": "output mismatch",
+                  "hidden": true,
+                  "passed": false,
+                  "exitCode": 0,
+                  "durationMs": 0
+                }
+              ],
+              "language": "C++",
+              "compileOk": true,
+              "totalWeight": 18,
+              "passedWeight": 10
+            },
+            "strengths": [
+              "使用 list\u003cCacheNode\u003e 与 unordered_map\u003cstring, list\u003cCacheNode\u003e::iterator\u003e 组合，GET/TOUCH 通过 splice 将节点移至表头，查找、刷新与删除均为 O(1)",
+              "isExpired 实现为 node.expireAt != -1 \u0026\u0026 now \u003e= node.expireAt，符合半开区间 [ts, expireAt) 的过期边界语义",
+              "put 中 ttl == 0 映射为 expireAt = -1，并在键已存在且未过期时更新 value/expireAt 并 splice 至 MRU，符合更新语义",
+              "GET、doDel、getTtl、doTouch 在发现键已过期时均执行 cacheList.erase 与 cacheMap.erase 后再返回 NULL/0/-2，避免过期条目残留",
+              "printDump 在清理后按 list 从头到尾输出，list 头部为 MRU，顺序与题面要求一致；空缓存输出 EMPTY",
+              "main 中按 cmd 字符串分派七类指令，输入读取与输出格式（空格分隔、换行）与题面一致"
+            ],
+            "confidence": 0.9,
+            "dimensions": [
+              {
+                "key": "correctness",
+                "name": "功能正确性",
+                "score": 25,
+                "evidence": "沙箱测试通过 5/8，按测试权重通过 10/18",
+                "maxScore": 45,
+                "unscored": false,
+                "verified": true,
+                "criterion": "准确实现 PUT/GET/DEL/TTL/TOUCH/STATS/DUMP 七类指令语义、LRU 顺序维护及 hits/misses/evicted 统计。",
+                "confidence": 1,
+                "suggestion": "在 put 满容量分支前调用 clearAllExp(now)，清理后再判断是否仍满容量才淘汰 LRU 并累加 evicted。",
+                "evidenceType": "execution"
+              },
+              {
+                "key": "robustness",
+                "name": "边界与异常处理",
+                "score": 12,
+                "evidence": "isExpired 使用 now \u003e= expireAt 符合半开区间边界，过期后重写与永不过期切换测试通过；但满容量先清理过期键的边界测试失败，且 put 使用 \u003e= capacity 未对空链表保护。",
+                "maxScore": 20,
+                "unscored": false,
+                "verified": true,
+                "criterion": "正确处理满容量先清理过期键、ts == expireAt 精确过期边界、过期后重写、永不过期切换、空缓存与 C=1 场景。",
+                "confidence": 0.9,
+                "suggestion": "修复满容量路径先清理过期键的逻辑，并将容量判断改为 == capacity 并增加空链表保护。",
+                "evidenceType": "execution"
+              },
+              {
+                "key": "quality",
+                "name": "代码结构与可读性",
+                "score": 14,
+                "evidence": "模块划分清晰，使用 list+unordered_map 结构合理，splice/erase 用法基本安全；但残留调试注释与自述 Bug 注释，doDel/getTtl/doTouch 键参数按值传递 string，命名风格不统一。",
+                "maxScore": 20,
+                "unscored": false,
+                "verified": false,
+                "criterion": "模块划分清晰、命名规范、无内存泄漏或悬空迭代器风险、逻辑简洁易维护。",
+                "confidence": 0.85,
+                "suggestion": "删除残留调试与 Bug 注释，统一键参数为 const string\u0026，统一方法命名风格。",
+                "evidenceType": "static"
+              },
+              {
+                "key": "efficiency",
+                "name": "算法与数据结构效率",
+                "score": 11,
+                "evidence": "GET/TOUCH/PUT 更新通过 splice 实现 O(1) 刷新，查找删除为 O(1)；但 clearAllExp 每次 STATS/DUMP 全量线性扫描链表，复杂度 O(n)。",
+                "maxScore": 15,
+                "unscored": false,
+                "verified": false,
+                "criterion": "合理选用哈希表与双向链表等数据结构，避免高频操作中的不必要线性扫描或排序开销。",
+                "confidence": 0.85,
+                "suggestion": "可维护按 expireAt 排序的辅助结构（如 set）以在清理时避免全量扫描，或至少在满容量路径复用清理逻辑。",
+                "evidenceType": "static"
+              }
+            ],
+            "durationMs": 11763,
+            "incomplete": false,
+            "modelCalls": 2,
+            "reviewedAt": "2026-12-17T15:01:45.653508+08:00",
+            "evidenceType": "execution_static_and_llm",
+            "improvements": [
+              "在 put 的满容量分支前调用 clearAllExp(now)，清理后再判断 cacheList.size() \u003e= capacity 才淘汰队尾并累加 evicted",
+              "删除残留的调试注释与自述 Bug 注释，提交前完成自检",
+              "将 doDel/getTtl/doTouch 的键参数改为 const string\u0026，统一命名风格（如 del/ttl/touch）",
+              "可考虑按 expireAt 维护辅助结构（如有序集合）以避免 STATS/DUMP 的重复全量扫描",
+              "将满容量判断改为 == capacity 并增加空链表保护，提升健壮性"
+            ],
+            "promptVersion": "teacher-context-v2",
+            "contextSources": [
+              "assignment_instructions",
+              "grading_rubric",
+              "course_knowledge_base"
+            ],
+            "evaluatorVersion": "2.1.0"
+          }
+        },
+        {
+          "sourceId": 12,
+          "student": "student05",
+          "code": "#include \u003ciostream\u003e\n#include \u003cvector\u003e\n#include \u003cstring\u003e\n#include \u003calgorithm\u003e\nusing namespace std;\n\nstruct Item {\n    string key;\n    string val;\n    long long expire;\n    int last_used;\n};\n\nvector\u003cItem\u003e arr;\nint C, Q;\nint timer_cnt = 0;\nint hits = 0, misses = 0, evicted = 0;\n\n// 清理过期元素\nvoid clean_all(long long now) {\n    vector\u003cItem\u003e tmp;\n    for (int i = 0; i \u003c (int)arr.size(); i++) {\n        if (arr[i].expire != -1 \u0026\u0026 now \u003e= arr[i].expire) {\n            continue;\n        }\n        tmp.push_back(arr[i]);\n    }\n    arr = tmp;\n}\n\n// 找一下key在数组里的下标\nint find_key(string k) {\n    for (int i = 0; i \u003c (int)arr.size(); i++) {\n        if (arr[i].key == k) {\n            return i;\n        }\n    }\n    return -1;\n}\n\nbool cmp_item(const Item\u0026 a, const Item\u0026 b) {\n    return a.last_used \u003e b.last_used;\n}\n\nint main() {\n    cin \u003e\u003e C \u003e\u003e Q;\n    for (int step = 0; step \u003c Q; step++) {\n        string op;\n        long long ts;\n        cin \u003e\u003e op \u003e\u003e ts;\n\n        if (op == \"PUT\") {\n            string k, v;\n            long long ttl;\n            cin \u003e\u003e k \u003e\u003e v \u003e\u003e ttl;\n            long long exp = -1;\n            if (ttl \u003e 0) {\n                exp = ts + ttl;\n            }\n\n            int idx = find_key(k);\n            if (idx != -1) {\n                if (arr[idx].expire != -1 \u0026\u0026 ts \u003e= arr[idx].expire) {\n                    arr.erase(arr.begin() + idx);\n                    idx = -1;\n                }\n            }\n\n            if (idx != -1) {\n                arr[idx].val = v;\n                arr[idx].expire = exp;\n                arr[idx].last_used = ++timer_cnt;\n            } else {\n                if ((int)arr.size() \u003e= C) {\n                    clean_all(ts);\n                }\n                if ((int)arr.size() \u003e= C) {\n                    // 找最久没用的踢掉\n                    int min_i = 0;\n                    for (int i = 1; i \u003c (int)arr.size(); i++) {\n                        if (arr[i].last_used \u003c arr[min_i].last_used) {\n                            min_i = i;\n                        }\n                    }\n                    arr.erase(arr.begin() + min_i);\n                    evicted++;\n                }\n                Item it;\n                it.key = k;\n                it.val = v;\n                it.expire = exp;\n                it.last_used = ++timer_cnt;\n                arr.push_back(it);\n            }\n        } else if (op == \"GET\") {\n            string k;\n            cin \u003e\u003e k;\n            int idx = find_key(k);\n            if (idx == -1) {\n                misses++;\n                cout \u003c\u003c \"NULL\" \u003c\u003c endl;\n            } else if (arr[idx].expire != -1 \u0026\u0026 ts \u003e= arr[idx].expire) {\n                arr.erase(arr.begin() + idx);\n                misses++;\n                cout \u003c\u003c \"NULL\" \u003c\u003c endl;\n            } else {\n                hits++;\n                arr[idx].last_used = ++timer_cnt;\n                cout \u003c\u003c arr[idx].val \u003c\u003c endl;\n            }\n        } else if (op == \"DEL\") {\n            string k;\n            cin \u003e\u003e k;\n            int idx = find_key(k);\n            if (idx == -1) {\n                cout \u003c\u003c 0 \u003c\u003c endl;\n            } else if (arr[idx].expire != -1 \u0026\u0026 ts \u003e= arr[idx].expire) {\n                arr.erase(arr.begin() + idx);\n                cout \u003c\u003c 0 \u003c\u003c endl;\n            } else {\n                arr.erase(arr.begin() + idx);\n                cout \u003c\u003c 1 \u003c\u003c endl;\n            }\n        } else if (op == \"TTL\") {\n            string k;\n            cin \u003e\u003e k;\n            int idx = find_key(k);\n            if (idx == -1) {\n                cout \u003c\u003c -2 \u003c\u003c endl;\n            } else if (arr[idx].expire != -1 \u0026\u0026 ts \u003e= arr[idx].expire) {\n                arr.erase(arr.begin() + idx);\n                cout \u003c\u003c -2 \u003c\u003c endl;\n            } else {\n                if (arr[idx].expire == -1) {\n                    cout \u003c\u003c -1 \u003c\u003c endl;\n                } else {\n                    cout \u003c\u003c arr[idx].expire - ts \u003c\u003c endl;\n                }\n            }\n        } else if (op == \"TOUCH\") {\n            string k;\n            cin \u003e\u003e k;\n            int idx = find_key(k);\n            if (idx == -1) {\n                cout \u003c\u003c 0 \u003c\u003c endl;\n            } else if (arr[idx].expire != -1 \u0026\u0026 ts \u003e= arr[idx].expire) {\n                arr.erase(arr.begin() + idx);\n                cout \u003c\u003c 0 \u003c\u003c endl;\n            } else {\n                arr[idx].last_used = ++timer_cnt;\n                cout \u003c\u003c 1 \u003c\u003c endl;\n            }\n        } else if (op == \"STATS\") {\n            clean_all(ts);\n            cout \u003c\u003c arr.size() \u003c\u003c \" \" \u003c\u003c hits \u003c\u003c \" \" \u003c\u003c misses \u003c\u003c \" \" \u003c\u003c evicted \u003c\u003c endl;\n        } else if (op == \"DUMP\") {\n            clean_all(ts);\n            if (arr.empty()) {\n                cout \u003c\u003c \"EMPTY\" \u003c\u003c endl;\n            } else {\n                // 按最近使用时间排个序输出\n                vector\u003cItem\u003e cp = arr;\n                sort(cp.begin(), cp.end(), cmp_item);\n                for (int i = 0; i \u003c (int)cp.size(); i++) {\n                    if (i \u003e 0) cout \u003c\u003c \" \";\n                    cout \u003c\u003c cp[i].key;\n                }\n                cout \u003c\u003c endl;\n            }\n        }\n    }\n    return 0;\n}\n",
+          "submittedAt": "2026-12-17T15:00:46.994Z",
+          "evaluation": {
+            "model": "deepseek-v4-flash",
+            "total": 84,
+            "issues": [
+              "find_key、clean_all 与淘汰分支均为 O(n) 线性扫描，erase 伴随元素搬移，未采用哈希表+双向链表的 O(1) 方案。",
+              "DUMP 每次复制整个缓存并 O(n log n) 排序，存在不必要的排序开销。",
+              "七类指令全部以 if/else if 链写在 main 中，过期判断片段在多个分支重复出现，缺少函数拆分与统一辅助函数。",
+              "输入读取未检查流状态，异常输入下可能读取未初始化值（题面保证合法时影响有限）。"
+            ],
+            "status": "graded",
+            "summary": "学生实现完整覆盖七类指令语义，沙箱编译通过且 8/8 测试全部通过（含隐藏用例），功能正确性与边界处理表现良好。主要不足在于采用 vector 线性扫描与 DUMP 排序，未使用哈希表+双向链表的 O(1) 方案，效率维度明显低于理想实现；代码集中在 main 中、过期判断逻辑重复，可维护性一般。",
+            "analysis": [
+              {
+                "category": "efficiency",
+                "evidence": "find_key 使用 for 循环线性比较 arr[i].key == k；clean_all 每次构造 tmp 并整体赋值 arr = tmp；淘汰时遍历寻找最小 last_used 后 arr.erase(arr.begin() + min_i)",
+                "location": "find_key / clean_all / PUT 淘汰分支",
+                "severity": "medium",
+                "explanation": "每条指令查找为 O(n)，清理与淘汰为 O(n) 且 erase 伴随元素搬移，Q=5000、C=1000 时最坏约数百万次字符串比较与搬移，未采用哈希表+双向链表的 O(1) 方案。"
+              },
+              {
+                "category": "efficiency",
+                "evidence": "vector\u003cItem\u003e cp = arr; sort(cp.begin(), cp.end(), cmp_item);",
+                "location": "DUMP 分支",
+                "severity": "low",
+                "explanation": "DUMP 每次复制整个缓存并 O(n log n) 排序，而维护有序链表可在 O(n) 内直接输出，存在不必要的排序开销。"
+              },
+              {
+                "category": "maintainability",
+                "evidence": "七类指令全部以 if (op == \"PUT\") ... else if (op == \"GET\") ... 链式写在 main 中，过期判断片段在 PUT/GET/DEL/TTL/TOUCH 中重复出现",
+                "location": "main 函数",
+                "severity": "low",
+                "explanation": "缺少按指令拆分的函数与统一的过期检查辅助函数，重复逻辑增加修改时遗漏的风险，可读性与可维护性一般。"
+              },
+              {
+                "category": "robustness",
+                "evidence": "cin \u003e\u003e C \u003e\u003e Q; 与 cin \u003e\u003e op \u003e\u003e ts; 未检查输入流状态",
+                "location": "main 输入读取",
+                "severity": "low",
+                "explanation": "若输入格式异常或提前结束，程序可能读取未初始化值；在题面保证输入合法的前提下影响有限。"
+              },
+              {
+                "category": "functionality",
+                "evidence": "arr[idx].val = v; arr[idx].expire = exp; arr[idx].last_used = ++timer_cnt;",
+                "location": "PUT 更新分支",
+                "severity": "info",
+                "explanation": "更新已存在未过期键时同时刷新 value、过期时间与最近使用时间，支持永不过期与有限 TTL 之间切换，符合题面。"
+              }
+            ],
+            "maxTotal": 100,
+            "provider": "deepseek-agent",
+            "verified": false,
+            "execution": {
+              "total": 8,
+              "passed": 8,
+              "results": [
+                {
+                  "name": "基础读写与LRU淘汰",
+                  "input": "2 9\nPUT 1 a 100 0\nPUT 2 b 200 0\nGET 3 a\nPUT 4 c 300 0\nGET 5 b\nGET 6 c\nDUMP 6\nSTATS 6\nGET 7 a\n",
+                  "actual": "100\nNULL\n300\nc a\n2 2 1 1\n100",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "100\nNULL\n300\nc a\n2 2 1 1\n100",
+                  "durationMs": 0
+                },
+                {
+                  "name": "TTL过期与边界判定",
+                  "input": "3 10\nPUT 10 k1 v1 5\nPUT 11 k2 v2 10\nTTL 12 k1\nGET 14 k1\nTTL 15 k1\nGET 15 k1\nTTL 15 k2\nDUMP 15\nSTATS 15\nGET 21 k2\n",
+                  "actual": "3\nv1\n-2\nNULL\n6\nk2\n1 1 1 0\nNULL",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "3\nv1\n-2\nNULL\n6\nk2\n1 1 1 0\nNULL",
+                  "durationMs": 0
+                },
+                {
+                  "name": "更新、删除与TOUCH",
+                  "input": "2 12\nPUT 0 x 1 10\nPUT 1 y 2 0\nTOUCH 2 x\nTTL 3 x\nTTL 3 y\nPUT 4 z 3 5\nDUMP 4\nDEL 5 x\nDEL 5 x\nPUT 6 x 99 0\nDUMP 6\nSTATS 6\n",
+                  "actual": "1\n7\n-1\nz x\n1\n0\nx z\n2 0 0 1",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "1\n7\n-1\nz x\n1\n0\nx z\n2 0 0 1",
+                  "durationMs": 0
+                },
+                {
+                  "name": "满容量优先清理过期键",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "过期后重写与永不过期切换",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "空缓存与重复删除边界",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "容量为1的高频替换",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "综合时序与多键淘汰",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                }
+              ],
+              "language": "C++",
+              "compileOk": true,
+              "totalWeight": 18,
+              "passedWeight": 18
+            },
+            "strengths": [
+              "过期判断统一采用 now \u003e= expire 且 expire != -1 表示永不过期，符合半开区间 [ts, expireAt) 语义。",
+              "PUT 新键满容量时先调用 clean_all(ts) 清理过期键，再判断是否仍需淘汰并递增 evicted，符合题面要求。",
+              "PUT 遇到已过期旧键先 erase 再按新键插入，GET/DEL/TTL/TOUCH 遇过期键均删除并返回对应结果，过期后重写与删除语义完整。",
+              "使用单调递增 last_used 时间戳维护访问顺序，GET/TOUCH/PUT 更新时均刷新，DUMP 按降序排序得到 MRU 到 LRU 顺序。",
+              "STATS 与 DUMP 均先清理当前时刻过期键，空缓存输出 EMPTY，输出格式与题面一致；沙箱 8/8 用例全部通过。"
+            ],
+            "confidence": 0.9125,
+            "dimensions": [
+              {
+                "key": "correctness",
+                "name": "功能正确性",
+                "score": 45,
+                "evidence": "沙箱测试通过 8/8，按测试权重通过 18/18",
+                "maxScore": 45,
+                "unscored": false,
+                "verified": true,
+                "criterion": "准确实现 PUT/GET/DEL/TTL/TOUCH/STATS/DUMP 七类指令语义、LRU 顺序维护及 hits/misses/evicted 统计。",
+                "confidence": 1,
+                "suggestion": "保持现有语义实现，可补充针对 ttl 极大值溢出与重复 PUT 同键的额外自测用例。",
+                "evidenceType": "execution"
+              },
+              {
+                "key": "robustness",
+                "name": "边界与异常处理",
+                "score": 18,
+                "evidence": "满容量先 clean_all(ts) 再淘汰、ts \u003e= expire 精确过期边界、过期后重写、永不过期切换（expire=-1）、空缓存输出 EMPTY 与 C=1 场景均通过隐藏测试；仅输入流状态未检查。",
+                "maxScore": 20,
+                "unscored": false,
+                "verified": true,
+                "criterion": "正确处理满容量先清理过期键、ts == expireAt 精确过期边界、过期后重写、永不过期切换、空缓存与 C=1 场景。",
+                "confidence": 0.9,
+                "suggestion": "增加 cin 状态检查与对 ttl 极大值（ts+ttl 溢出）的防护，如使用 long long 并考虑上限。",
+                "evidenceType": "execution"
+              },
+              {
+                "key": "quality",
+                "name": "代码结构与可读性",
+                "score": 14,
+                "evidence": "代码集中在 main 的 if/else if 链中，过期判断片段在 PUT/GET/DEL/TTL/TOUCH 中重复；clean_all 每次构造 tmp 并整体赋值；无内存泄漏或悬空迭代器风险，命名基本清晰。",
+                "maxScore": 20,
+                "unscored": false,
+                "verified": false,
+                "criterion": "模块划分清晰、命名规范、无内存泄漏或悬空迭代器风险、逻辑简洁易维护。",
+                "confidence": 0.85,
+                "suggestion": "按指令拆分函数并抽取 isExpired 辅助函数，clean_all 可改为原地 erase-remove 或链表遍历删除。",
+                "evidenceType": "static"
+              },
+              {
+                "key": "efficiency",
+                "name": "算法与数据结构效率",
+                "score": 7,
+                "evidence": "find_key、clean_all、淘汰均为 O(n) 线性扫描，erase 伴随元素搬移；DUMP 复制并 O(n log n) 排序；未使用哈希表+双向链表。",
+                "maxScore": 15,
+                "unscored": false,
+                "verified": false,
+                "criterion": "合理选用哈希表与双向链表等数据结构，避免高频操作中的不必要线性扫描或排序开销。",
+                "confidence": 0.9,
+                "suggestion": "改用 std::list + std::unordered_map 实现 O(1) 查找、刷新与淘汰，DUMP 直接遍历链表输出。",
+                "evidenceType": "static"
+              }
+            ],
+            "durationMs": 17770,
+            "incomplete": false,
+            "modelCalls": 2,
+            "reviewedAt": "2026-12-17T15:02:04.071154+08:00",
+            "evidenceType": "execution_static_and_llm",
+            "improvements": [
+              "改用 std::list\u003cItem\u003e 维护 LRU 顺序（头为 MRU、尾为 LRU）配合 std::unordered_map\u003cstring, list\u003cItem\u003e::iterator\u003e，实现 O(1) 查找、刷新与淘汰。",
+              "DUMP 直接遍历链表从头到尾输出键，避免复制与排序。",
+              "将 PUT/GET/DEL/TTL/TOUCH/STATS/DUMP 拆分为独立函数，并抽取统一的过期检查辅助函数（如 isExpired(item, now)）减少重复逻辑。",
+              "在读取 C、Q 与指令时检查 cin 状态，增强健壮性。"
+            ],
+            "promptVersion": "teacher-context-v2",
+            "contextSources": [
+              "assignment_instructions",
+              "grading_rubric",
+              "course_knowledge_base"
+            ],
+            "evaluatorVersion": "2.1.0"
+          }
+        },
+        {
+          "sourceId": 13,
+          "student": "student06",
+          "code": "#include \u003ccstdint\u003e\n#include \u003ciostream\u003e\n#include \u003clist\u003e\n#include \u003coptional\u003e\n#include \u003cstring\u003e\n#include \u003cunordered_map\u003e\n#include \u003cvector\u003e\n\nnamespace cache {\n\nconstexpr std::int64_t kNeverExpire = -1;\n\nstruct StatsSnapshot {\n    std::size_t activeCount = 0;\n    std::int64_t hits = 0;\n    std::int64_t misses = 0;\n    std::int64_t evicted = 0;\n};\n\n/// @brief LRU cache with per-entry TTL expiration and deterministic eviction order.\nclass ExpiringLruCache {\npublic:\n    explicit ExpiringLruCache(std::size_t capacity) : capacity_(capacity) {}\n\n    void put(std::int64_t timestamp, const std::string\u0026 key, const std::string\u0026 value, std::int64_t ttl) {\n        const std::int64_t expireAt = (ttl == 0) ? kNeverExpire : (timestamp + ttl);\n\n        if (auto it = lookup_.find(key); it != lookup_.end()) {\n            if (isExpired(*it-\u003esecond, timestamp)) {\n                removeByIterator(it);\n            } else {\n                it-\u003esecond-\u003evalue = value;\n                it-\u003esecond-\u003eexpireAt = expireAt;\n                promote(it-\u003esecond);\n                return;\n            }\n        }\n\n        if (entries_.size() \u003e= capacity_) {\n            purgeExpired(timestamp);\n        }\n        if (entries_.size() \u003e= capacity_) {\n            evictLeastRecentlyUsed();\n        }\n\n        entries_.push_front(Record{key, value, expireAt});\n        lookup_.emplace(key, entries_.begin());\n    }\n\n    [[nodiscard]] std::optional\u003cstd::string\u003e get(std::int64_t timestamp, const std::string\u0026 key) {\n        auto it = findActive(timestamp, key);\n        if (!it.has_value()) {\n            ++misses_;\n            return std::nullopt;\n        }\n        ++hits_;\n        promote(*it);\n        return (*it)-\u003evalue;\n    }\n\n    [[nodiscard]] bool erase(std::int64_t timestamp, const std::string\u0026 key) {\n        auto mapIt = lookup_.find(key);\n        if (mapIt == lookup_.end()) {\n            return false;\n        }\n        if (isExpired(*mapIt-\u003esecond, timestamp)) {\n            removeByIterator(mapIt);\n            return false;\n        }\n        removeByIterator(mapIt);\n        return true;\n    }\n\n    [[nodiscard]] std::int64_t remainingTtl(std::int64_t timestamp, const std::string\u0026 key) {\n        auto it = findActive(timestamp, key);\n        if (!it.has_value()) {\n            return -2;\n        }\n        const std::int64_t expireAt = (*it)-\u003eexpireAt;\n        return (expireAt == kNeverExpire) ? -1 : (expireAt - timestamp);\n    }\n\n    [[nodiscard]] bool touch(std::int64_t timestamp, const std::string\u0026 key) {\n        auto it = findActive(timestamp, key);\n        if (!it.has_value()) {\n            return false;\n        }\n        promote(*it);\n        return true;\n    }\n\n    [[nodiscard]] StatsSnapshot stats(std::int64_t timestamp) {\n        purgeExpired(timestamp);\n        return StatsSnapshot{entries_.size(), hits_, misses_, evicted_};\n    }\n\n    [[nodiscard]] std::vector\u003cstd::string\u003e dumpKeys(std::int64_t timestamp) {\n        purgeExpired(timestamp);\n        std::vector\u003cstd::string\u003e keys;\n        keys.reserve(entries_.size());\n        for (const auto\u0026 record : entries_) {\n            keys.push_back(record.key);\n        }\n        return keys;\n    }\n\nprivate:\n    struct Record {\n        std::string key;\n        std::string value;\n        std::int64_t expireAt;\n    };\n\n    using RecordList = std::list\u003cRecord\u003e;\n    using RecordIter = RecordList::iterator;\n    using LookupMap = std::unordered_map\u003cstd::string, RecordIter\u003e;\n\n    static bool isExpired(const Record\u0026 record, std::int64_t timestamp) noexcept {\n        return record.expireAt != kNeverExpire \u0026\u0026 timestamp \u003e= record.expireAt;\n    }\n\n    void promote(RecordIter iter) {\n        entries_.splice(entries_.begin(), entries_, iter);\n    }\n\n    void removeByIterator(LookupMap::iterator mapIt) {\n        entries_.erase(mapIt-\u003esecond);\n        lookup_.erase(mapIt);\n    }\n\n    std::optional\u003cRecordIter\u003e findActive(std::int64_t timestamp, const std::string\u0026 key) {\n        auto mapIt = lookup_.find(key);\n        if (mapIt == lookup_.end()) {\n            return std::nullopt;\n        }\n        if (isExpired(*mapIt-\u003esecond, timestamp)) {\n            removeByIterator(mapIt);\n            return std::nullopt;\n        }\n        return mapIt-\u003esecond;\n    }\n\n    void purgeExpired(std::int64_t timestamp) {\n        for (auto it = entries_.begin(); it != entries_.end();) {\n            if (isExpired(*it, timestamp)) {\n                lookup_.erase(it-\u003ekey);\n                it = entries_.erase(it);\n            } else {\n                ++it;\n            }\n        }\n    }\n\n    void evictLeastRecentlyUsed() {\n        if (entries_.empty()) {\n            return;\n        }\n        lookup_.erase(entries_.back().key);\n        entries_.pop_back();\n        ++evicted_;\n    }\n\n    std::size_t capacity_;\n    std::int64_t hits_ = 0;\n    std::int64_t misses_ = 0;\n    std::int64_t evicted_ = 0;\n    RecordList entries_;\n    LookupMap lookup_;\n};\n\n} // namespace cache\n\nint main() {\n    std::ios::sync_with_stdio(false);\n    std::cin.tie(nullptr);\n\n    std::size_t capacity = 0;\n    int operationCount = 0;\n    if (!(std::cin \u003e\u003e capacity \u003e\u003e operationCount)) {\n        return 0;\n    }\n\n    cache::ExpiringLruCache store(capacity);\n    for (int i = 0; i \u003c operationCount; ++i) {\n        std::string op;\n        std::int64_t timestamp = 0;\n        std::cin \u003e\u003e op \u003e\u003e timestamp;\n\n        if (op == \"PUT\") {\n            std::string key, value;\n            std::int64_t ttl = 0;\n            std::cin \u003e\u003e key \u003e\u003e value \u003e\u003e ttl;\n            store.put(timestamp, key, value, ttl);\n        } else if (op == \"GET\") {\n            std::string key;\n            std::cin \u003e\u003e key;\n            auto result = store.get(timestamp, key);\n            std::cout \u003c\u003c (result.has_value() ? *result : \"NULL\") \u003c\u003c '\\n';\n        } else if (op == \"DEL\") {\n            std::string key;\n            std::cin \u003e\u003e key;\n            std::cout \u003c\u003c (store.erase(timestamp, key) ? 1 : 0) \u003c\u003c '\\n';\n        } else if (op == \"TTL\") {\n            std::string key;\n            std::cin \u003e\u003e key;\n            std::cout \u003c\u003c store.remainingTtl(timestamp, key) \u003c\u003c '\\n';\n        } else if (op == \"TOUCH\") {\n            std::string key;\n            std::cin \u003e\u003e key;\n            std::cout \u003c\u003c (store.touch(timestamp, key) ? 1 : 0) \u003c\u003c '\\n';\n        } else if (op == \"STATS\") {\n            const auto snap = store.stats(timestamp);\n            std::cout \u003c\u003c snap.activeCount \u003c\u003c ' ' \u003c\u003c snap.hits \u003c\u003c ' ' \u003c\u003c snap.misses \u003c\u003c ' ' \u003c\u003c snap.evicted \u003c\u003c '\\n';\n        } else if (op == \"DUMP\") {\n            const auto keys = store.dumpKeys(timestamp);\n            if (keys.empty()) {\n                std::cout \u003c\u003c \"EMPTY\\n\";\n            } else {\n                for (std::size_t j = 0; j \u003c keys.size(); ++j) {\n                    if (j \u003e 0) std::cout \u003c\u003c ' ';\n                    std::cout \u003c\u003c keys[j];\n                }\n                std::cout \u003c\u003c '\\n';\n            }\n        }\n    }\n    return 0;\n}\n",
+          "submittedAt": "2026-12-17T15:00:47.612Z",
+          "evaluation": {
+            "model": "deepseek-v4-flash",
+            "total": 95,
+            "issues": [
+              "purgeExpired 每次全量扫描链表，在 STATS/DUMP/满容量 PUT 时均为 O(n)；在 C\u003c=1000、Q\u003c=5000 约束下可接受，但规模增大时效率下降。",
+              "timestamp + ttl 未做溢出保护；题面未限定 ttl 上界，极端大值可能溢出为负数并被误判为永不过期（kNeverExpire=-1）。",
+              "main 中仅处理首行读取失败，后续指令读取未检查流状态；输入格式合法时无影响，但异常输入下可能产生未定义行为。",
+              "removeByIterator 先 erase 链表节点再 erase map 迭代器，逻辑安全但缺少注释说明顺序依赖，易被后续维护者误改。"
+            ],
+            "status": "graded",
+            "summary": "学生使用 std::list + std::unordered_map 实现了带 TTL 的 LRU 缓存，七类指令语义、过期边界、满容量先清理过期键、LRU 淘汰与统计计数均正确；沙箱编译通过且 8/8 测试全部通过（含隐藏用例）。代码结构清晰、复杂度合理，仅存在 purgeExpired 全量扫描、timestamp+ttl 溢出保护缺失等轻微可改进点。",
+            "analysis": [
+              {
+                "category": "functionality",
+                "evidence": "if (auto it = lookup_.find(key); it != lookup_.end()) { ... promote(it-\u003esecond); return; }",
+                "location": "ExpiringLruCache::put",
+                "severity": "info",
+                "explanation": "更新已存在且未过期的键时直接返回，不触发容量检查；由于键已存在不会增加条目数，此行为与题面一致，但若未来扩展为“更新也需清理过期”需注意。"
+              },
+              {
+                "category": "efficiency",
+                "evidence": "for (auto it = entries_.begin(); it != entries_.end();) { if (isExpired(*it, timestamp)) ... }",
+                "location": "ExpiringLruCache::purgeExpired",
+                "severity": "low",
+                "explanation": "purgeExpired 每次全量扫描链表，在 STATS/DUMP/满容量 PUT 时均为 O(n)；在 C\u003c=1000、Q\u003c=5000 约束下可接受，但若规模增大可考虑按过期时间维护辅助结构。"
+              },
+              {
+                "category": "robustness",
+                "evidence": "const std::int64_t expireAt = (ttl == 0) ? kNeverExpire : (timestamp + ttl);",
+                "location": "ExpiringLruCache::put",
+                "severity": "low",
+                "explanation": "timestamp + ttl 未做溢出保护；题面未限定 ttl 上界，极端大值可能溢出为负数并被误判为永不过期（kNeverExpire=-1），属潜在边界风险。"
+              },
+              {
+                "category": "robustness",
+                "evidence": "if (!(std::cin \u003e\u003e capacity \u003e\u003e operationCount)) { return 0; }",
+                "location": "main",
+                "severity": "low",
+                "explanation": "仅处理首行读取失败，后续指令读取未检查流状态；输入格式合法时无影响，但异常输入下可能产生未定义行为。"
+              },
+              {
+                "category": "maintainability",
+                "evidence": "void removeByIterator(LookupMap::iterator mapIt) { entries_.erase(mapIt-\u003esecond); lookup_.erase(mapIt); }",
+                "location": "ExpiringLruCache",
+                "severity": "info",
+                "explanation": "删除顺序为先 erase 链表节点再 erase map 迭代器，mapIt 本身未被链表操作失效，逻辑安全；但若顺序颠倒会留下悬空迭代器，建议注释说明。"
+              }
+            ],
+            "maxTotal": 100,
+            "provider": "deepseek-agent",
+            "verified": false,
+            "execution": {
+              "total": 8,
+              "passed": 8,
+              "results": [
+                {
+                  "name": "基础读写与LRU淘汰",
+                  "input": "2 9\nPUT 1 a 100 0\nPUT 2 b 200 0\nGET 3 a\nPUT 4 c 300 0\nGET 5 b\nGET 6 c\nDUMP 6\nSTATS 6\nGET 7 a\n",
+                  "actual": "100\nNULL\n300\nc a\n2 2 1 1\n100",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "100\nNULL\n300\nc a\n2 2 1 1\n100",
+                  "durationMs": 0
+                },
+                {
+                  "name": "TTL过期与边界判定",
+                  "input": "3 10\nPUT 10 k1 v1 5\nPUT 11 k2 v2 10\nTTL 12 k1\nGET 14 k1\nTTL 15 k1\nGET 15 k1\nTTL 15 k2\nDUMP 15\nSTATS 15\nGET 21 k2\n",
+                  "actual": "3\nv1\n-2\nNULL\n6\nk2\n1 1 1 0\nNULL",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "3\nv1\n-2\nNULL\n6\nk2\n1 1 1 0\nNULL",
+                  "durationMs": 2
+                },
+                {
+                  "name": "更新、删除与TOUCH",
+                  "input": "2 12\nPUT 0 x 1 10\nPUT 1 y 2 0\nTOUCH 2 x\nTTL 3 x\nTTL 3 y\nPUT 4 z 3 5\nDUMP 4\nDEL 5 x\nDEL 5 x\nPUT 6 x 99 0\nDUMP 6\nSTATS 6\n",
+                  "actual": "1\n7\n-1\nz x\n1\n0\nx z\n2 0 0 1",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "1\n7\n-1\nz x\n1\n0\nx z\n2 0 0 1",
+                  "durationMs": 0
+                },
+                {
+                  "name": "满容量优先清理过期键",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "过期后重写与永不过期切换",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 2
+                },
+                {
+                  "name": "空缓存与重复删除边界",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "容量为1的高频替换",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "综合时序与多键淘汰",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                }
+              ],
+              "language": "C++",
+              "compileOk": true,
+              "totalWeight": 18,
+              "passedWeight": 18
+            },
+            "strengths": [
+              "采用 std::list\u003cRecord\u003e 与 std::unordered_map\u003cstd::string, RecordIter\u003e 组合，查找、提升、删除均为 O(1)，符合 LRU 经典实现。",
+              "isExpired 使用 timestamp \u003e= expireAt 且排除 kNeverExpire，正确实现半开区间 [ts, expireAt) 的过期边界。",
+              "PUT 在容量已满时先调用 purgeExpired(timestamp) 再决定是否 evictLeastRecentlyUsed()，符合“先清理过期键再淘汰”的要求。",
+              "PUT 对已存在且已过期的键先 removeByIterator 再走新键插入逻辑，正确处理过期后重写。",
+              "GET/TTL/TOUCH 通过 findActive 统一处理过期删除，GET 仅在命中时递增 hits、未命中递增 misses，TOUCH 不改变统计。",
+              "STATS 与 DUMP 均先 purgeExpired 再输出，DUMP 按 entries_ 从 begin 到 end 输出即 MRU→LRU 顺序，空时输出 EMPTY。",
+              "沙箱编译通过，8/8 测试（含满容量优先清理过期键、过期后重写、C=1 高频替换等隐藏用例）全部通过。"
+            ],
+            "confidence": 0.9075,
+            "dimensions": [
+              {
+                "key": "correctness",
+                "name": "功能正确性",
+                "score": 45,
+                "evidence": "沙箱测试通过 8/8，按测试权重通过 18/18",
+                "maxScore": 45,
+                "unscored": false,
+                "verified": true,
+                "criterion": "准确实现 PUT/GET/DEL/TTL/TOUCH/STATS/DUMP 七类指令语义、LRU 顺序维护及 hits/misses/evicted 统计。",
+                "confidence": 1,
+                "suggestion": "功能已完整正确，可保持现有实现；如需进一步加固，可补充针对极端 ttl 与异常输入的防御性处理。",
+                "evidenceType": "execution"
+              },
+              {
+                "key": "robustness",
+                "name": "边界与异常处理",
+                "score": 19,
+                "evidence": "isExpired 使用 timestamp \u003e= expireAt 且排除 kNeverExpire，正确实现 ts == expireAt 精确过期边界；PUT 满容量时先 purgeExpired 再淘汰，符合“先清理过期键”要求；过期后重写、永不过期切换、空缓存 DUMP 输出 EMPTY、C=1 场景均通过隐藏测试。轻微不足：timestamp + ttl 未做溢出保护，main 后续指令读取未检查流状态。",
+                "maxScore": 20,
+                "unscored": false,
+                "verified": true,
+                "criterion": "正确处理满容量先清理过期键、ts == expireAt 精确过期边界、过期后重写、永不过期切换、空缓存与 C=1 场景。",
+                "confidence": 0.9,
+                "suggestion": "对 timestamp + ttl 增加溢出检查（饱和加法或 __int128），并在指令读取处检查流状态以提升异常输入健壮性。",
+                "evidenceType": "execution"
+              },
+              {
+                "key": "quality",
+                "name": "代码结构与可读性",
+                "score": 18,
+                "evidence": "代码按 namespace cache 与 ExpiringLruCache 类划分，私有辅助函数（isExpired/promote/removeByIterator/findActive/purgeExpired/evictLeastRecentlyUsed）职责清晰、命名规范；使用 std::optional 与 [[nodiscard]] 提升可读性；removeByIterator 先删链表节点再删 map 迭代器，无悬空迭代器风险。轻微不足：removeByIterator 顺序依赖缺少注释说明。",
+                "maxScore": 20,
+                "unscored": false,
+                "verified": false,
+                "criterion": "模块划分清晰、命名规范、无内存泄漏或悬空迭代器风险、逻辑简洁易维护。",
+                "confidence": 0.88,
+                "suggestion": "为 removeByIterator 添加注释说明删除顺序的原因，防止后续维护者误改导致悬空迭代器。",
+                "evidenceType": "static"
+              },
+              {
+                "key": "efficiency",
+                "name": "算法与数据结构效率",
+                "score": 13,
+                "evidence": "采用 std::list + std::unordered_map 组合，查找、提升（splice）、删除均为 O(1)，符合 LRU 经典实现；但 purgeExpired 每次全量扫描链表，在 STATS/DUMP/满容量 PUT 时为 O(n)，在 C\u003c=1000、Q\u003c=5000 约束下可接受但非最优。",
+                "maxScore": 15,
+                "unscored": false,
+                "verified": false,
+                "criterion": "合理选用哈希表与双向链表等数据结构，避免高频操作中的不必要线性扫描或排序开销。",
+                "confidence": 0.85,
+                "suggestion": "可考虑按过期时间维护辅助结构（如最小堆或按 expireAt 排序的索引），将 purgeExpired 从 O(n) 降为按需清理，提升大规模输入下的性能。",
+                "evidenceType": "static"
+              }
+            ],
+            "durationMs": 11561,
+            "incomplete": false,
+            "modelCalls": 2,
+            "reviewedAt": "2026-12-17T15:02:16.311222+08:00",
+            "evidenceType": "execution_static_and_llm",
+            "improvements": [
+              "可考虑按过期时间维护辅助结构（如最小堆或按 expireAt 排序的索引），将 purgeExpired 从 O(n) 降为按需清理，提升大规模输入下的性能。",
+              "对 timestamp + ttl 使用饱和加法或 __int128 检查溢出，避免极端 ttl 被误判为永不过期。",
+              "在 main 的指令读取处增加流状态检查（如 if (!(std::cin \u003e\u003e op \u003e\u003e timestamp)) break;），提升异常输入健壮性。",
+              "为 removeByIterator 添加注释说明“先删链表节点再删 map 迭代器”的顺序原因，防止悬空迭代器风险。"
+            ],
+            "promptVersion": "teacher-context-v2",
+            "contextSources": [
+              "assignment_instructions",
+              "grading_rubric",
+              "course_knowledge_base"
+            ],
+            "evaluatorVersion": "2.1.0"
+          }
+        },
+        {
+          "sourceId": 14,
+          "student": "student07",
+          "code": "/*\n * LRUCache11 - a templated C++11 based LRU cache class that allows\n * specification of\n * key, value and optionally the map container type (defaults to\n * std::unordered_map)\n * By using the std::unordered_map and a linked list of keys it allows O(1) insert, delete\n * and\n * refresh operations.\n *\n * Adapted from https://github.com/mohaps/lrucache11 (Copyright 2012-22 SAURAV MOHAPATRA)\n */\n#include \u003calgorithm\u003e\n#include \u003ccstdint\u003e\n#include \u003ciostream\u003e\n#include \u003clist\u003e\n#include \u003cmutex\u003e\n#include \u003cstdexcept\u003e\n#include \u003cstring\u003e\n#include \u003cunordered_map\u003e\n#include \u003cvector\u003e\n\nnamespace lru11 {\n/*\n * a noop lockable concept that can be used in place of std::mutex\n */\nclass NullLock {\n public:\n  void lock() {}\n  void unlock() {}\n  bool try_lock() { return true; }\n};\n\n/**\n * error raised when a key not in cache is passed to get()\n */\nclass KeyNotFound : public std::invalid_argument {\n public:\n  KeyNotFound() : std::invalid_argument(\"key_not_found\") {}\n};\n\ntemplate \u003ctypename K, typename V\u003e\nstruct KeyValuePair {\n public:\n  K key;\n  V value;\n\n  KeyValuePair(K k, V v) : key(std::move(k)), value(std::move(v)) {}\n};\n\n/**\n *\tThe LRU Cache class templated by\n *\t\tKey - key type\n *\t\tValue - value type\n *\t\tMapType - an associative container like std::unordered_map\n *\t\tLockType - a lock type derived from the Lock class (default:\n *NullLock = no synchronization)\n *\n *\tThe default NullLock based template is not thread-safe, however passing\n *Lock=std::mutex will make it\n *\tthread-safe\n */\ntemplate \u003cclass Key, class Value, class Lock = NullLock,\n          class Map = std::unordered_map\u003c\n              Key, typename std::list\u003cKeyValuePair\u003cKey, Value\u003e\u003e::iterator\u003e\u003e\nclass Cache {\n public:\n  typedef KeyValuePair\u003cKey, Value\u003e node_type;\n  typedef std::list\u003cKeyValuePair\u003cKey, Value\u003e\u003e list_type;\n  typedef Map map_type;\n  typedef Lock lock_type;\n  using Guard = std::lock_guard\u003clock_type\u003e;\n  /**\n   * the maxSize is the soft limit of keys and (maxSize + elasticity) is the\n   * hard limit\n   * the cache is allowed to grow till (maxSize + elasticity) and is pruned back\n   * to maxSize keys\n   * set maxSize = 0 for an unbounded cache (but in that case, you're better off\n   * using a std::unordered_map\n   * directly anyway! :)\n   */\n  explicit Cache(size_t maxSize = 64, size_t elasticity = 0)\n      : maxSize_(maxSize), elasticity_(elasticity), prunedCount_(0) {}\n  virtual ~Cache() = default;\n  size_t size() const {\n    Guard g(lock_);\n    return cache_.size();\n  }\n  bool empty() const {\n    Guard g(lock_);\n    return cache_.empty();\n  }\n  void clear() {\n    Guard g(lock_);\n    cache_.clear();\n    keys_.clear();\n  }\n  size_t insert(const Key\u0026 k, Value v) {\n    Guard g(lock_);\n    const auto iter = cache_.find(k);\n    if (iter != cache_.end()) {\n      iter-\u003esecond-\u003evalue = v;\n      keys_.splice(keys_.begin(), keys_, iter-\u003esecond);\n      return 0;\n    }\n\n    keys_.emplace_front(k, std::move(v));\n    cache_[k] = keys_.begin();\n    return prune();\n  }\n  /**\n    for backward compatibity. redirects to tryGetCopy()\n   */\n  bool tryGet(const Key\u0026 kIn, Value\u0026 vOut) {\n    return tryGetCopy(kIn, vOut);\n  }\n\n  bool tryGetCopy(const Key\u0026 kIn, Value\u0026 vOut) {\n    Guard g(lock_);\n    Value tmp;\n    if (!tryGetRef_nolock(kIn, tmp)) { return false; }\n    vOut = tmp;\n    return true;\n  }\n\n  bool tryGetRef(const Key\u0026 kIn, Value\u0026 vOut) {\n    Guard g(lock_);\n    return tryGetRef_nolock(kIn, vOut);\n  }\n\n  bool peekCopy(const Key\u0026 kIn, Value\u0026 vOut) const {\n    Guard g(lock_);\n    const auto iter = cache_.find(kIn);\n    if (iter == cache_.end()) {\n      return false;\n    }\n    vOut = iter-\u003esecond-\u003evalue;\n    return true;\n  }\n\n  bool remove(const Key\u0026 k) {\n    Guard g(lock_);\n    auto iter = cache_.find(k);\n    if (iter == cache_.end()) {\n      return false;\n    }\n    keys_.erase(iter-\u003esecond);\n    cache_.erase(iter);\n    return true;\n  }\n  bool contains(const Key\u0026 k) const {\n    Guard g(lock_);\n    return cache_.find(k) != cache_.end();\n  }\n\n  size_t getMaxSize() const { return maxSize_; }\n  size_t getElasticity() const { return elasticity_; }\n  size_t getPrunedCount() const { return prunedCount_; }\n  template \u003ctypename F\u003e\n  void cwalk(F\u0026 f) const {\n    Guard g(lock_);\n    std::for_each(keys_.begin(), keys_.end(), f);\n  }\n\n protected:\n  bool tryGetRef_nolock(const Key\u0026 kIn, Value\u0026 vOut) {\n    const auto iter = cache_.find(kIn);\n    if (iter == cache_.end()) {\n      return false;\n    }\n    keys_.splice(keys_.begin(), keys_, iter-\u003esecond);\n    vOut = iter-\u003esecond-\u003evalue;\n    return true;\n  }\n  size_t prune() {\n    size_t maxAllowed = maxSize_ + elasticity_;\n    if (maxSize_ == 0 || cache_.size() \u003c= maxAllowed) {\n      return 0;\n    }\n    size_t count = 0;\n    while (cache_.size() \u003e maxSize_) {\n      cache_.erase(keys_.back().key);\n      keys_.pop_back();\n      ++count;\n    }\n    prunedCount_ += count;\n    return count;\n  }\n\n private:\n  // Disallow copying.\n  Cache(const Cache\u0026) = delete;\n  Cache\u0026 operator=(const Cache\u0026) = delete;\n\n  mutable Lock lock_;\n  Map cache_;\n  list_type keys_;\n  size_t maxSize_;\n  size_t elasticity_;\n  size_t prunedCount_;\n};\n\n}  // namespace lru11\n\nstruct TimedVal {\n  std::string data;\n  long long exp;\n};\n\nstatic bool is_exp(const TimedVal\u0026 tv, long long ts) {\n  return tv.exp != -1 \u0026\u0026 ts \u003e= tv.exp;\n}\n\nstatic void purge_expired(lru11::Cache\u003cstd::string, TimedVal\u003e\u0026 c, long long ts) {\n  std::vector\u003cstd::string\u003e dead;\n  auto collector = [\u0026](const lru11::KeyValuePair\u003cstd::string, TimedVal\u003e\u0026 kv) {\n    if (is_exp(kv.value, ts)) dead.push_back(kv.key);\n  };\n  c.cwalk(collector);\n  for (const auto\u0026 k : dead) c.remove(k);\n}\n\nint main() {\n  size_t cap;\n  int q;\n  if (!(std::cin \u003e\u003e cap \u003e\u003e q)) return 0;\n\n  lru11::Cache\u003cstd::string, TimedVal\u003e cache(cap, 0);\n  long long hits = 0, misses = 0;\n\n  while (q--) {\n    std::string cmd;\n    long long ts;\n    std::cin \u003e\u003e cmd \u003e\u003e ts;\n    if (cmd == \"PUT\") {\n      std::string k, v;\n      long long ttl;\n      std::cin \u003e\u003e k \u003e\u003e v \u003e\u003e ttl;\n      long long exp = (ttl == 0) ? -1 : ts + ttl;\n      TimedVal cur;\n      if (cache.peekCopy(k, cur)) {\n        if (is_exp(cur, ts)) {\n          cache.remove(k);\n        } else {\n          cache.insert(k, TimedVal{v, exp});\n          continue;\n        }\n      }\n      if (cache.size() \u003e= cap) purge_expired(cache, ts);\n      cache.insert(k, TimedVal{v, exp});\n    } else if (cmd == \"GET\") {\n      std::string k;\n      std::cin \u003e\u003e k;\n      TimedVal cur;\n      if (!cache.peekCopy(k, cur)) {\n        misses++;\n        std::cout \u003c\u003c \"NULL\\n\";\n      } else if (is_exp(cur, ts)) {\n        cache.remove(k);\n        misses++;\n        std::cout \u003c\u003c \"NULL\\n\";\n      } else {\n        cache.tryGet(k, cur);\n        hits++;\n        std::cout \u003c\u003c cur.data \u003c\u003c \"\\n\";\n      }\n    } else if (cmd == \"DEL\") {\n      std::string k;\n      std::cin \u003e\u003e k;\n      TimedVal cur;\n      if (!cache.peekCopy(k, cur)) {\n        std::cout \u003c\u003c \"0\\n\";\n      } else if (is_exp(cur, ts)) {\n        cache.remove(k);\n        std::cout \u003c\u003c \"0\\n\";\n      } else {\n        cache.remove(k);\n        std::cout \u003c\u003c \"1\\n\";\n      }\n    } else if (cmd == \"TTL\") {\n      std::string k;\n      std::cin \u003e\u003e k;\n      TimedVal cur;\n      if (!cache.peekCopy(k, cur)) {\n        std::cout \u003c\u003c \"-2\\n\";\n      } else if (is_exp(cur, ts)) {\n        cache.remove(k);\n        std::cout \u003c\u003c \"-2\\n\";\n      } else {\n        std::cout \u003c\u003c (cur.exp == -1 ? -1 : cur.exp - ts) \u003c\u003c \"\\n\";\n      }\n    } else if (cmd == \"TOUCH\") {\n      std::string k;\n      std::cin \u003e\u003e k;\n      TimedVal cur;\n      if (!cache.peekCopy(k, cur)) {\n        std::cout \u003c\u003c \"0\\n\";\n      } else if (is_exp(cur, ts)) {\n        cache.remove(k);\n        std::cout \u003c\u003c \"0\\n\";\n      } else {\n        cache.tryGet(k, cur);\n        std::cout \u003c\u003c \"1\\n\";\n      }\n    } else if (cmd == \"STATS\") {\n      purge_expired(cache, ts);\n      std::cout \u003c\u003c cache.size() \u003c\u003c \" \" \u003c\u003c hits \u003c\u003c \" \" \u003c\u003c misses \u003c\u003c \" \"\n                \u003c\u003c cache.getPrunedCount() \u003c\u003c \"\\n\";\n    } else if (cmd == \"DUMP\") {\n      purge_expired(cache, ts);\n      if (cache.empty()) {\n        std::cout \u003c\u003c \"EMPTY\\n\";\n      } else {\n        bool first = true;\n        auto printer = [\u0026](const lru11::KeyValuePair\u003cstd::string, TimedVal\u003e\u0026 kv) {\n          if (!first) std::cout \u003c\u003c \" \";\n          std::cout \u003c\u003c kv.key;\n          first = false;\n        };\n        cache.cwalk(printer);\n        std::cout \u003c\u003c \"\\n\";\n      }\n    }\n  }\n  return 0;\n}\n",
+          "submittedAt": "2026-12-17T19:33:36.045Z",
+          "evaluation": {
+            "model": "deepseek-v4-flash",
+            "total": 91,
+            "issues": [
+              "purge_expired 每次全量遍历链表收集过期键再逐个哈希删除，PUT 满容量、STATS、DUMP 均触发，最坏 O(n) 扫描，未利用过期时间有序性。",
+              "直接引入 lru11 外部模板库，其中 mutex/Guard/elasticity 等设施在单线程模拟器中未使用，增加约 300 行阅读负担。",
+              "PUT 更新已存在未过期键时直接 insert 并 continue，依赖 Cache::insert 内部 splice 刷新 MRU，语义正确但可读性略隐晦。",
+              "未对未知指令或输入失败做兜底处理（题面保证输入合法，风险较低）。"
+            ],
+            "status": "graded",
+            "summary": "学生基于哈希表+双向链表实现了带 TTL 的 LRU 缓存模拟器，七类指令语义、半开区间过期判定、满容量先清理过期键、MRU 刷新与统计计数均符合题面；沙箱 8/8 测试全部通过。主要可改进点是过期清理采用全量遍历收集再逐个删除（O(n)），以及引入外部模板库带来的冗余线程安全设施与可读性负担。",
+            "analysis": [
+              {
+                "category": "efficiency",
+                "evidence": "c.cwalk(collector); for (const auto\u0026 k : dead) c.remove(k);",
+                "location": "purge_expired 函数",
+                "severity": "medium",
+                "explanation": "每次清理都全量遍历链表并收集键名再逐个哈希删除，PUT 满容量、STATS、DUMP 均触发，最坏 O(n) 扫描；在 C\u003c=1000、Q\u003c=5000 下可接受，但未利用过期时间有序性，属于可优化点。"
+              },
+              {
+                "category": "functionality",
+                "evidence": "if (cache.size() \u003e= cap) purge_expired(cache, ts); cache.insert(k, TimedVal{v, exp});",
+                "location": "main 中 PUT 分支",
+                "severity": "low",
+                "explanation": "容量判断在清理前进行，若清理后仍满则由 Cache::prune 淘汰 LRU 并累加 prunedCount_，逻辑正确；但若 key 已过期被 remove 后 size 已减一，仍会执行 purge_expired，属多余但无害的遍历。"
+              },
+              {
+                "category": "functionality",
+                "evidence": "cache.insert(k, TimedVal{v, exp}); continue;",
+                "location": "main 中 PUT 更新分支",
+                "severity": "low",
+                "explanation": "更新已存在未过期键时直接 insert 并 continue，跳过容量检查；由于键已存在不会增加 size，语义正确，但依赖 Cache::insert 内部 splice 刷新 MRU，可读性上略隐晦。"
+              },
+              {
+                "category": "robustness",
+                "evidence": "std::cin \u003e\u003e cmd \u003e\u003e ts; ... else if (cmd == \"DUMP\")",
+                "location": "main 指令分发",
+                "severity": "low",
+                "explanation": "未对未知指令或输入失败做兜底处理，若输入格式异常（如缺少参数）会静默继续；题面保证输入合法，风险较低。"
+              },
+              {
+                "category": "maintainability",
+                "evidence": "Adapted from https://github.com/mohaps/lrucache11 (Copyright 2012-22 SAURAV MOHAPATRA)",
+                "location": "文件头部与 lru11 命名空间",
+                "severity": "info",
+                "explanation": "直接引入外部模板库并保留版权注释，代码量较大（约 300 行），其中 mutex/Guard 等线程安全设施在单线程模拟器中未被使用，增加阅读负担。"
+              },
+              {
+                "category": "robustness",
+                "evidence": "long long exp = (ttl == 0) ? -1 : ts + ttl;",
+                "location": "TimedVal 与 exp 计算",
+                "severity": "low",
+                "explanation": "使用 long long 存储时间戳与过期时刻，避免 int 溢出；但未对 ttl 为负或 ts+ttl 溢出做校验，题面约束下可接受。"
+              }
+            ],
+            "maxTotal": 100,
+            "provider": "deepseek-agent",
+            "verified": false,
+            "execution": {
+              "total": 8,
+              "passed": 8,
+              "results": [
+                {
+                  "name": "基础读写与LRU淘汰",
+                  "input": "2 9\nPUT 1 a 100 0\nPUT 2 b 200 0\nGET 3 a\nPUT 4 c 300 0\nGET 5 b\nGET 6 c\nDUMP 6\nSTATS 6\nGET 7 a\n",
+                  "actual": "100\nNULL\n300\nc a\n2 2 1 1\n100",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "100\nNULL\n300\nc a\n2 2 1 1\n100",
+                  "durationMs": 1
+                },
+                {
+                  "name": "TTL过期与边界判定",
+                  "input": "3 10\nPUT 10 k1 v1 5\nPUT 11 k2 v2 10\nTTL 12 k1\nGET 14 k1\nTTL 15 k1\nGET 15 k1\nTTL 15 k2\nDUMP 15\nSTATS 15\nGET 21 k2\n",
+                  "actual": "3\nv1\n-2\nNULL\n6\nk2\n1 1 1 0\nNULL",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "3\nv1\n-2\nNULL\n6\nk2\n1 1 1 0\nNULL",
+                  "durationMs": 0
+                },
+                {
+                  "name": "更新、删除与TOUCH",
+                  "input": "2 12\nPUT 0 x 1 10\nPUT 1 y 2 0\nTOUCH 2 x\nTTL 3 x\nTTL 3 y\nPUT 4 z 3 5\nDUMP 4\nDEL 5 x\nDEL 5 x\nPUT 6 x 99 0\nDUMP 6\nSTATS 6\n",
+                  "actual": "1\n7\n-1\nz x\n1\n0\nx z\n2 0 0 1",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "1\n7\n-1\nz x\n1\n0\nx z\n2 0 0 1",
+                  "durationMs": 0
+                },
+                {
+                  "name": "满容量优先清理过期键",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "过期后重写与永不过期切换",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "空缓存与重复删除边界",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "容量为1的高频替换",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                },
+                {
+                  "name": "综合时序与多键淘汰",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 0
+                }
+              ],
+              "language": "C++",
+              "compileOk": true,
+              "totalWeight": 18,
+              "passedWeight": 18
+            },
+            "strengths": [
+              "使用 std::unordered_map 与 std::list 组合，查找、删除、MRU 刷新均为 O(1)，符合课程推荐方案。",
+              "is_exp 采用 exp != -1 \u0026\u0026 ts \u003e= exp，正确实现 [ts, expireAt) 半开区间与 ttl==0 永不过期语义。",
+              "PUT 新键且容量已满时先 purge_expired 再插入，避免误淘汰未过期键并保证 evicted 统计正确。",
+              "GET/TOUCH 命中时刷新 MRU，TOUCH 不改变 hits/misses；过期键在 GET/DEL/TTL/TOUCH 中均先删除再返回对应结果。",
+              "STATS/DUMP 先清理过期键，DUMP 按 MRU→LRU 输出且空缓存输出 EMPTY；沙箱 8/8 用例（含隐藏边界用例）全部通过。"
+            ],
+            "confidence": 0.9,
+            "dimensions": [
+              {
+                "key": "correctness",
+                "name": "功能正确性",
+                "score": 45,
+                "evidence": "沙箱测试通过 8/8，按测试权重通过 18/18",
+                "maxScore": 45,
+                "unscored": false,
+                "verified": true,
+                "criterion": "准确实现 PUT/GET/DEL/TTL/TOUCH/STATS/DUMP 七类指令语义、LRU 顺序维护及 hits/misses/evicted 统计。",
+                "confidence": 1,
+                "suggestion": "保持现有语义实现，可补充针对连续过期与更新后 TTL 变化的额外自测用例。",
+                "evidenceType": "execution"
+              },
+              {
+                "key": "robustness",
+                "name": "边界与异常处理",
+                "score": 19,
+                "evidence": "is_exp 正确实现 ts \u003e= expireAt 精确边界；满容量先 purge_expired 再淘汰；过期后重写、永不过期切换、空缓存与 C=1 场景均通过隐藏测试；仅缺少未知指令/输入失败的兜底处理。",
+                "maxScore": 20,
+                "unscored": false,
+                "verified": true,
+                "criterion": "正确处理满容量先清理过期键、ts == expireAt 精确过期边界、过期后重写、永不过期切换、空缓存与 C=1 场景。",
+                "confidence": 0.9,
+                "suggestion": "增加指令分发 else 分支与输入失败检查，防止异常输入导致静默错误。",
+                "evidenceType": "execution"
+              },
+              {
+                "key": "quality",
+                "name": "代码结构与可读性",
+                "score": 16,
+                "evidence": "模块划分清晰（Cache 模板 + TimedVal + purge_expired + main 分发），命名规范，无悬空迭代器风险（先收集键名再删除）；但引入外部 lru11 库带来未使用的 mutex/Guard/elasticity 等冗余代码，PUT 更新分支依赖内部 splice 刷新 MRU 略隐晦。",
+                "maxScore": 20,
+                "unscored": false,
+                "verified": false,
+                "criterion": "模块划分清晰、命名规范、无内存泄漏或悬空迭代器风险、逻辑简洁易维护。",
+                "confidence": 0.85,
+                "suggestion": "精简未使用的线程安全与 elasticity 设施，或在 PUT 更新分支显式刷新 MRU 并加注释。",
+                "evidenceType": "static"
+              },
+              {
+                "key": "efficiency",
+                "name": "算法与数据结构效率",
+                "score": 11,
+                "evidence": "核心操作基于 unordered_map + list 实现 O(1) 查找/删除/刷新；但 purge_expired 每次全量遍历链表收集再逐个删除，PUT 满容量、STATS、DUMP 均触发 O(n) 扫描，未利用过期时间有序性。",
+                "maxScore": 15,
+                "unscored": false,
+                "verified": false,
+                "criterion": "合理选用哈希表与双向链表等数据结构，避免高频操作中的不必要线性扫描或排序开销。",
+                "confidence": 0.85,
+                "suggestion": "引入按 expireAt 排序的辅助结构（set 或最小堆）实现增量过期清理，避免全量扫描。",
+                "evidenceType": "static"
+              }
+            ],
+            "durationMs": 8931,
+            "incomplete": false,
+            "modelCalls": 2,
+            "reviewedAt": "2026-12-17T19:33:45.704304+08:00",
+            "evidenceType": "execution_static_and_llm",
+            "improvements": [
+              "可维护一个按过期时间排序的辅助结构（如 std::set\u003cpair\u003cexpireAt,key\u003e\u003e 或最小堆），使清理过期键接近 O(k log n) 而非全量扫描。",
+              "精简或自写轻量 LRU 容器，去除未使用的锁与 elasticity 逻辑，使代码更聚焦于题目语义。",
+              "在 PUT 更新分支显式调用刷新 MRU 的接口或加注释说明，提升可读性。",
+              "为指令分发增加 else 兜底与输入失败检查，增强健壮性。"
+            ],
+            "promptVersion": "teacher-context-v2",
+            "contextSources": [
+              "assignment_instructions",
+              "grading_rubric",
+              "course_knowledge_base"
+            ],
+            "evaluatorVersion": "2.1.0"
+          }
+        },
+        {
+          "sourceId": 15,
+          "student": "student08",
+          "code": "/* \n * File:   lrucache.hpp\n * Author: Alexander Ponomarev\n *\n * Created on June 20, 2013, 5:09 PM\n * Adapted with TTL support for CLI cache simulator\n */\n\n#include \u003cunordered_map\u003e\n#include \u003clist\u003e\n#include \u003ccstddef\u003e\n#include \u003cstdexcept\u003e\n#include \u003ciostream\u003e\n#include \u003cstring\u003e\n\nnamespace cache {\n\nstruct ttl_val_t {\n\tstd::string val;\n\tlong long expire_at;\n};\n\ntemplate\u003ctypename key_t, typename value_t\u003e\nclass lru_cache {\npublic:\n\ttypedef typename std::pair\u003ckey_t, value_t\u003e key_value_pair_t;\n\ttypedef typename std::list\u003ckey_value_pair_t\u003e::iterator list_iterator_t;\n\n\tlru_cache(size_t max_size) :\n\t\t_max_size(max_size), _evicted(0) {\n\t}\n\t\n\tvoid put(const key_t\u0026 key, const value_t\u0026 value, long long now) {\n\t\tauto it = _cache_items_map.find(key);\n\t\tif (it != _cache_items_map.end()) {\n\t\t\tbool exp = (it-\u003esecond-\u003esecond.expire_at != -1 \u0026\u0026 now \u003e= it-\u003esecond-\u003esecond.expire_at);\n\t\t\t_cache_items_list.erase(it-\u003esecond);\n\t\t\t_cache_items_map.erase(it);\n\t\t\tif (!exp) {\n\t\t\t\t_cache_items_list.push_front(key_value_pair_t(key, value));\n\t\t\t\t_cache_items_map[key] = _cache_items_list.begin();\n\t\t\t\treturn;\n\t\t\t}\n\t\t}\n\n\t\tif (_cache_items_map.size() \u003e= _max_size) {\n\t\t\tpurge_expired(now);\n\t\t}\n\n\t\t_cache_items_list.push_front(key_value_pair_t(key, value));\n\t\t_cache_items_map[key] = _cache_items_list.begin();\n\t\t\n\t\tif (_cache_items_map.size() \u003e _max_size) {\n\t\t\tauto last = _cache_items_list.end();\n\t\t\tlast--;\n\t\t\t_cache_items_map.erase(last-\u003efirst);\n\t\t\t_cache_items_list.pop_back();\n\t\t\t_evicted++;\n\t\t}\n\t}\n\t\n\tconst value_t\u0026 get(const key_t\u0026 key, long long now) {\n\t\tauto it = _cache_items_map.find(key);\n\t\tif (it == _cache_items_map.end()) {\n\t\t\tthrow std::range_error(\"There is no such key in cache\");\n\t\t}\n\t\tif (it-\u003esecond-\u003esecond.expire_at != -1 \u0026\u0026 now \u003e= it-\u003esecond-\u003esecond.expire_at) {\n\t\t\t_cache_items_list.erase(it-\u003esecond);\n\t\t\t_cache_items_map.erase(it);\n\t\t\tthrow std::range_error(\"Key expired\");\n\t\t}\n\t\t_cache_items_list.splice(_cache_items_list.begin(), _cache_items_list, it-\u003esecond);\n\t\treturn it-\u003esecond-\u003esecond;\n\t}\n\n\tbool erase_key(const key_t\u0026 key, long long now) {\n\t\tauto it = _cache_items_map.find(key);\n\t\tif (it == _cache_items_map.end()) {\n\t\t\treturn false;\n\t\t}\n\t\tbool exp = (it-\u003esecond-\u003esecond.expire_at != -1 \u0026\u0026 now \u003e= it-\u003esecond-\u003esecond.expire_at);\n\t\t_cache_items_list.erase(it-\u003esecond);\n\t\t_cache_items_map.erase(it);\n\t\treturn !exp;\n\t}\n\n\tlong long get_ttl(const key_t\u0026 key, long long now) {\n\t\tauto it = _cache_items_map.find(key);\n\t\tif (it == _cache_items_map.end()) {\n\t\t\treturn -2;\n\t\t}\n\t\tif (it-\u003esecond-\u003esecond.expire_at != -1 \u0026\u0026 now \u003e= it-\u003esecond-\u003esecond.expire_at) {\n\t\t\t_cache_items_list.erase(it-\u003esecond);\n\t\t\t_cache_items_map.erase(it);\n\t\t\treturn -2;\n\t\t}\n\t\tif (it-\u003esecond-\u003esecond.expire_at == -1) {\n\t\t\treturn -1;\n\t\t}\n\t\treturn it-\u003esecond-\u003esecond.expire_at - now;\n\t}\n\n\tbool touch(const key_t\u0026 key, long long now) {\n\t\tauto it = _cache_items_map.find(key);\n\t\tif (it == _cache_items_map.end()) {\n\t\t\treturn false;\n\t\t}\n\t\tif (it-\u003esecond-\u003esecond.expire_at != -1 \u0026\u0026 now \u003e= it-\u003esecond-\u003esecond.expire_at) {\n\t\t\t_cache_items_list.erase(it-\u003esecond);\n\t\t\t_cache_items_map.erase(it);\n\t\t\treturn false;\n\t\t}\n\t\t_cache_items_list.splice(_cache_items_list.begin(), _cache_items_list, it-\u003esecond);\n\t\treturn true;\n\t}\n\n\tvoid purge_expired(long long now) {\n\t\tauto it = _cache_items_list.begin();\n\t\twhile (it != _cache_items_list.end()) {\n\t\t\tif (it-\u003esecond.expire_at != -1 \u0026\u0026 now \u003e= it-\u003esecond.expire_at) {\n\t\t\t\t_cache_items_map.erase(it-\u003efirst);\n\t\t\t\tit = _cache_items_list.erase(it);\n\t\t\t} else {\n\t\t\t\t++it;\n\t\t\t}\n\t\t}\n\t}\n\n\tvoid dump(long long now) {\n\t\tpurge_expired(now);\n\t\tif (_cache_items_list.empty()) {\n\t\t\tstd::cout \u003c\u003c \"EMPTY\\n\";\n\t\t\treturn;\n\t\t}\n\t\tfor (auto it = _cache_items_list.begin(); it != _cache_items_list.end(); ++it) {\n\t\t\tif (it != _cache_items_list.begin()) {\n\t\t\t\tstd::cout \u003c\u003c \" \";\n\t\t\t}\n\t\t\tstd::cout \u003c\u003c it-\u003efirst;\n\t\t}\n\t\tstd::cout \u003c\u003c \"\\n\";\n\t}\n\t\n\tbool exists(const key_t\u0026 key) const {\n\t\treturn _cache_items_map.find(key) != _cache_items_map.end();\n\t}\n\t\n\tsize_t size() const {\n\t\treturn _cache_items_map.size();\n\t}\n\n\tsize_t evicted() const {\n\t\treturn _evicted;\n\t}\n\t\nprivate:\n\tstd::list\u003ckey_value_pair_t\u003e _cache_items_list;\n\tstd::unordered_map\u003ckey_t, list_iterator_t\u003e _cache_items_map;\n\tsize_t _max_size;\n\tsize_t _evicted;\n};\n\n} // namespace cache\n\nint main() {\n\tsize_t c;\n\tint q;\n\tif (!(std::cin \u003e\u003e c \u003e\u003e q)) {\n\t\treturn 0;\n\t}\n\tcache::lru_cache\u003cstd::string, cache::ttl_val_t\u003e lru(c);\n\tlong long hits = 0, misses = 0;\n\n\tfor (int i = 0; i \u003c q; ++i) {\n\t\tstd::string op;\n\t\tlong long ts;\n\t\tstd::cin \u003e\u003e op \u003e\u003e ts;\n\t\tif (op == \"PUT\") {\n\t\t\tstd::string k, v;\n\t\t\tlong long ttl;\n\t\t\tstd::cin \u003e\u003e k \u003e\u003e v \u003e\u003e ttl;\n\t\t\tcache::ttl_val_t tv;\n\t\t\ttv.val = v;\n\t\t\ttv.expire_at = (ttl == 0) ? -1 : (ts + ttl);\n\t\t\tlru.put(k, tv, ts);\n\t\t} else if (op == \"GET\") {\n\t\t\tstd::string k;\n\t\t\tstd::cin \u003e\u003e k;\n\t\t\ttry {\n\t\t\t\tconst auto\u0026 r = lru.get(k, ts);\n\t\t\t\thits++;\n\t\t\t\tstd::cout \u003c\u003c r.val \u003c\u003c \"\\n\";\n\t\t\t} catch (const std::range_error\u0026) {\n\t\t\t\tmisses++;\n\t\t\t\tstd::cout \u003c\u003c \"NULL\\n\";\n\t\t\t}\n\t\t} else if (op == \"DEL\") {\n\t\t\tstd::string k;\n\t\t\tstd::cin \u003e\u003e k;\n\t\t\tstd::cout \u003c\u003c (lru.erase_key(k, ts) ? 1 : 0) \u003c\u003c \"\\n\";\n\t\t} else if (op == \"TTL\") {\n\t\t\tstd::string k;\n\t\t\tstd::cin \u003e\u003e k;\n\t\t\tstd::cout \u003c\u003c lru.get_ttl(k, ts) \u003c\u003c \"\\n\";\n\t\t} else if (op == \"TOUCH\") {\n\t\t\tstd::string k;\n\t\t\tstd::cin \u003e\u003e k;\n\t\t\tstd::cout \u003c\u003c (lru.touch(k, ts) ? 1 : 0) \u003c\u003c \"\\n\";\n\t\t} else if (op == \"STATS\") {\n\t\t\tlru.purge_expired(ts);\n\t\t\tstd::cout \u003c\u003c lru.size() \u003c\u003c \" \" \u003c\u003c hits \u003c\u003c \" \" \u003c\u003c misses \u003c\u003c \" \" \u003c\u003c lru.evicted() \u003c\u003c \"\\n\";\n\t\t} else if (op == \"DUMP\") {\n\t\t\tlru.dump(ts);\n\t\t}\n\t}\n\treturn 0;\n}\n",
+          "submittedAt": "2026-12-17T19:33:36.741Z",
+          "evaluation": {
+            "model": "deepseek-v4-flash",
+            "total": 91,
+            "issues": [
+              "purge_expired 每次满容量 PUT、STATS、DUMP 都线性扫描整个链表，最坏 O(C)，未利用过期时间有序性。",
+              "PUT 更新已存在未过期键时先 erase 再 push_front 重新插入，分支嵌套较深且该路径绕过容量检查，阅读时需额外推理。",
+              "GET 用 throw std::range_error 表示未命中/已过期这一常规控制流，main 中需 try/catch 区分，增加开销与阅读负担。",
+              "main 输入解析未校验流状态或未知指令，异常输入下可能静默跳过（题面保证输入合法，风险较低）。"
+            ],
+            "status": "graded",
+            "summary": "学生使用 std::list + std::unordered_map 实现了带 TTL 的 LRU 缓存模拟器，七类指令语义、过期边界、满容量先清理过期键、LRU 顺序与统计计数均正确；沙箱编译通过且 8/8 测试全部通过。主要可改进点为 purge_expired 的 O(n) 线性扫描、PUT 更新路径的冗余删除重插、以及用异常控制 GET 未命中流程。",
+            "analysis": [
+              {
+                "category": "efficiency",
+                "evidence": "while (it != _cache_items_list.end()) { if (it-\u003esecond.expire_at != -1 \u0026\u0026 now \u003e= it-\u003esecond.expire_at) ... }",
+                "location": "purge_expired",
+                "severity": "medium",
+                "explanation": "每次满容量 PUT、STATS、DUMP 都线性扫描整个链表清理过期键，最坏 O(C)；在 Q=5000、C=1000 下可接受，但未利用过期时间有序性，属于可优化点。"
+              },
+              {
+                "category": "maintainability",
+                "evidence": "if (it != _cache_items_map.end()) { ... _cache_items_list.erase(it-\u003esecond); _cache_items_map.erase(it); if (!exp) { ... return; } }",
+                "location": "put",
+                "severity": "low",
+                "explanation": "更新已存在未过期键时先删除再重新插入，逻辑正确但分支嵌套较深；且该路径未经过容量检查，虽因键已存在不会超容，但阅读时需额外推理，可简化为直接更新 value/expire_at 并 splice 到头部。"
+              },
+              {
+                "category": "maintainability",
+                "evidence": "throw std::range_error(\"There is no such key in cache\"); ... throw std::range_error(\"Key expired\");",
+                "location": "get",
+                "severity": "low",
+                "explanation": "用异常表示“未命中/已过期”这一常规控制流，main 中需 try/catch 捕获并区分，增加开销与阅读负担；返回 bool/optional 更贴合缓存语义。"
+              },
+              {
+                "category": "robustness",
+                "evidence": "std::cin \u003e\u003e op \u003e\u003e ts; ... std::cin \u003e\u003e k \u003e\u003e v \u003e\u003e ttl;",
+                "location": "main 输入解析",
+                "severity": "low",
+                "explanation": "未校验输入流状态或未知指令，若输入格式异常或出现未列出的指令，循环会静默跳过或产生未定义行为；题面保证输入合法，故风险较低。"
+              },
+              {
+                "category": "functionality",
+                "evidence": "tv.expire_at = (ttl == 0) ? -1 : (ts + ttl);",
+                "location": "main PUT 分支",
+                "severity": "info",
+                "explanation": "ttl 为 long long，ts 为非负整数，ts+ttl 在题面范围内不会溢出；永不过期用 -1 哨兵与 get_ttl 返回 -1 的语义一致，未发现冲突。"
+              },
+              {
+                "category": "robustness",
+                "evidence": "if (_cache_items_map.size() \u003e _max_size) { auto last = _cache_items_list.end(); last--; ... _evicted++; }",
+                "location": "put 容量淘汰",
+                "severity": "info",
+                "explanation": "淘汰前已 purge_expired，若清理后仍超容则淘汰链表尾部（LRU）并计数；C=1 时同样成立，未发现边界缺陷。"
+              }
+            ],
+            "maxTotal": 100,
+            "provider": "deepseek-agent",
+            "verified": false,
+            "execution": {
+              "total": 8,
+              "passed": 8,
+              "results": [
+                {
+                  "name": "基础读写与LRU淘汰",
+                  "input": "2 9\nPUT 1 a 100 0\nPUT 2 b 200 0\nGET 3 a\nPUT 4 c 300 0\nGET 5 b\nGET 6 c\nDUMP 6\nSTATS 6\nGET 7 a\n",
+                  "actual": "100\nNULL\n300\nc a\n2 2 1 1\n100",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "100\nNULL\n300\nc a\n2 2 1 1\n100",
+                  "durationMs": 2
+                },
+                {
+                  "name": "TTL过期与边界判定",
+                  "input": "3 10\nPUT 10 k1 v1 5\nPUT 11 k2 v2 10\nTTL 12 k1\nGET 14 k1\nTTL 15 k1\nGET 15 k1\nTTL 15 k2\nDUMP 15\nSTATS 15\nGET 21 k2\n",
+                  "actual": "3\nv1\n-2\nNULL\n6\nk2\n1 1 1 0\nNULL",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "3\nv1\n-2\nNULL\n6\nk2\n1 1 1 0\nNULL",
+                  "durationMs": 1
+                },
+                {
+                  "name": "更新、删除与TOUCH",
+                  "input": "2 12\nPUT 0 x 1 10\nPUT 1 y 2 0\nTOUCH 2 x\nTTL 3 x\nTTL 3 y\nPUT 4 z 3 5\nDUMP 4\nDEL 5 x\nDEL 5 x\nPUT 6 x 99 0\nDUMP 6\nSTATS 6\n",
+                  "actual": "1\n7\n-1\nz x\n1\n0\nx z\n2 0 0 1",
+                  "hidden": false,
+                  "passed": true,
+                  "exitCode": 0,
+                  "expected": "1\n7\n-1\nz x\n1\n0\nx z\n2 0 0 1",
+                  "durationMs": 0
+                },
+                {
+                  "name": "满容量优先清理过期键",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 1
+                },
+                {
+                  "name": "过期后重写与永不过期切换",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 1
+                },
+                {
+                  "name": "空缓存与重复删除边界",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 1
+                },
+                {
+                  "name": "容量为1的高频替换",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 1
+                },
+                {
+                  "name": "综合时序与多键淘汰",
+                  "hidden": true,
+                  "passed": true,
+                  "exitCode": 0,
+                  "durationMs": 1
+                }
+              ],
+              "language": "C++",
+              "compileOk": true,
+              "totalWeight": 18,
+              "passedWeight": 18
+            },
+            "strengths": [
+              "采用 std::list 维护 MRU→LRU 顺序、std::unordered_map 存迭代器，get/touch 通过 splice 实现 O(1) 移至 MRU，符合经典 LRU 结构。",
+              "过期判定统一为 expire_at != -1 \u0026\u0026 now \u003e= expire_at，正确覆盖 ts == expireAt 的精确过期边界，ttl==0 映射为 -1 表示永不过期。",
+              "PUT 在容量已满时先调用 purge_expired(now) 再决定是否淘汰，符合“先清理过期键再淘汰 LRU”的要求，evicted 仅在真正淘汰未过期键时自增。",
+              "GET/TTL/TOUCH/DEL 发现键已过期时均先删除记录再返回相应结果，过期后重写走新键插入路径，语义与题面一致。",
+              "STATS 与 DUMP 均先 purge_expired(ts) 再输出，DUMP 按链表头到尾即 MRU→LRU 顺序输出，空缓存输出 EMPTY。",
+              "沙箱执行编译通过，8/8 测试（含隐藏用例：满容量优先清理过期键、过期后重写、C=1 高频替换、综合时序）全部通过。"
+            ],
+            "confidence": 0.9,
+            "dimensions": [
+              {
+                "key": "correctness",
+                "name": "功能正确性",
+                "score": 45,
+                "evidence": "沙箱测试通过 8/8，按测试权重通过 18/18",
+                "maxScore": 45,
+                "unscored": false,
+                "verified": true,
+                "criterion": "准确实现 PUT/GET/DEL/TTL/TOUCH/STATS/DUMP 七类指令语义、LRU 顺序维护及 hits/misses/evicted 统计。",
+                "confidence": 1,
+                "suggestion": "保持现有语义实现；可补充针对 ttl 极大值、ts 递增边界等极端用例的自测。",
+                "evidenceType": "execution"
+              },
+              {
+                "key": "robustness",
+                "name": "边界与异常处理",
+                "score": 19,
+                "evidence": "过期判定统一为 now \u003e= expire_at，正确覆盖 ts == expireAt 边界；PUT 满容量先 purge_expired 再淘汰；过期后重写走新键路径；ttl==0 映射 -1 支持永不过期切换；C=1 与空缓存用例均通过。仅 main 输入解析缺少流状态与未知指令校验。",
+                "maxScore": 20,
+                "unscored": false,
+                "verified": true,
+                "criterion": "正确处理满容量先清理过期键、ts == expireAt 精确过期边界、过期后重写、永不过期切换、空缓存与 C=1 场景。",
+                "confidence": 0.9,
+                "suggestion": "在 main 中增加对 std::cin 状态与未知指令的防御性检查，避免异常输入下静默跳过。",
+                "evidenceType": "execution"
+              },
+              {
+                "key": "quality",
+                "name": "代码结构与可读性",
+                "score": 16,
+                "evidence": "模块划分清晰（lru_cache 类封装 put/get/erase_key/get_ttl/touch/purge_expired/dump），命名规范，list 迭代器与 map 同步维护无悬空风险；但 PUT 更新路径先删后插分支冗余，GET 用异常表达未命中增加阅读负担。",
+                "maxScore": 20,
+                "unscored": false,
+                "verified": false,
+                "criterion": "模块划分清晰、命名规范、无内存泄漏或悬空迭代器风险、逻辑简洁易维护。",
+                "confidence": 0.85,
+                "suggestion": "简化 PUT 更新分支为直接更新并 splice 到头部；将 get 改为返回 bool/optional 以消除异常控制流。",
+                "evidenceType": "static"
+              },
+              {
+                "key": "efficiency",
+                "name": "算法与数据结构效率",
+                "score": 11,
+                "evidence": "get/touch 通过 splice 实现 O(1) 移至 MRU，查找为哈希 O(1)；但 purge_expired 每次满容量 PUT、STATS、DUMP 均线性扫描整个链表，最坏 O(C)，在 Q=5000、C=1000 下可接受但非最优。",
+                "maxScore": 15,
+                "unscored": false,
+                "verified": false,
+                "criterion": "合理选用哈希表与双向链表等数据结构，避免高频操作中的不必要线性扫描或排序开销。",
+                "confidence": 0.85,
+                "suggestion": "引入按 expire_at 排序的辅助结构（如 std::set 或最小堆）使过期清理仅处理真正过期的键，将 purge 复杂度降至 O(k log C)。",
+                "evidenceType": "static"
+              }
+            ],
+            "durationMs": 9282,
+            "incomplete": false,
+            "modelCalls": 2,
+            "reviewedAt": "2026-12-17T19:33:55.644003+08:00",
+            "evidenceType": "execution_static_and_llm",
+            "improvements": [
+              "可引入按过期时间排序的辅助结构（如 std::set\u003cpair\u003cexpire_at,key\u003e\u003e 或最小堆）使 purge_expired 仅清理真正过期的键，降低最坏复杂度。",
+              "将 PUT 更新已存在未过期键的分支简化为直接更新 value/expire_at 并 splice 到链表头，避免删除重插。",
+              "将 get 改为返回 bool 或 std::optional\u003cvalue_t\u003e，用返回值而非异常表达未命中，简化 main 逻辑。",
+              "在 main 中增加对 std::cin 状态与未知指令的防御性检查，提升健壮性。"
+            ],
+            "promptVersion": "teacher-context-v2",
+            "contextSources": [
+              "assignment_instructions",
+              "grading_rubric",
+              "course_knowledge_base"
+            ],
+            "evaluatorVersion": "2.1.0"
+          }
+        }
+      ]
     }
   ]
 }

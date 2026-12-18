@@ -1,0 +1,1190 @@
+[
+  {
+    "id": "A01",
+    "title": "养花日记（Life of a Flower） [C++]",
+    "language": "C++",
+    "description": "【题型与知识点】基础语法与状态模拟（来源：DeepMind CodeContests `1591_A. Life of a Flower`，难度 800）\n\n请使用 C++ 编写标准输入/标准输出完整程序完成以下题目：\n\nPetya has got an interesting flower. Petya is a busy person, so he sometimes forgets to water it. You are given n days from Petya's live and you have to determine what happened with his flower in the end.\n\nThe flower grows as follows: \n\n  * If the flower isn't watered for two days in a row, it dies. \n  * If the flower is watered in the i-th day, it grows by 1 centimeter. \n  * If the flower is watered in the i-th and in the (i-1)-th day (i > 1), then it grows by 5 centimeters instead of 1. \n  * If the flower is not watered in the i-th day, it does not grow. \n\n\n\nAt the beginning of the 1-st day the flower is 1 centimeter tall. What is its height after n days?\n\nInput\n\nEach test contains multiple test cases. The first line contains the number of test cases t (1 ≤ t ≤ 100). Description of the test cases follows.\n\nThe first line of each test case contains the only integer n (1 ≤ n ≤ 100).\n\nThe second line of each test case contains n integers a_1, a_2, ..., a_n (a_i = 0 or a_i = 1). If a_i = 1, the flower is watered in the i-th day, otherwise it is not watered.\n\nOutput\n\nFor each test case print a single integer k — the flower's height after n days, or -1, if the flower dies.\n\nExample\n\nInput\n\n\n4\n3\n1 0 1\n3\n0 1 1\n4\n1 0 0 1\n1\n0\n\n\nOutput\n\n\n3\n7\n-1\n1",
+    "knowledgeBase": "初始高度为 1cm；第 1 天浇水 +1，不浇水 +0。从第 2 天起：连续两天不浇水（a[i]==0 且 a[i-1]==0）花立即死亡并输出 -1（后续再浇水也不能复活）；连续两天浇水 +5，仅当天浇水 +1。需注意多组测试输入格式及 n=1 边界，避免越界访问 a[i-1]，时间复杂度应为 O(n)。",
+    "rubric": [
+      {
+        "key": "correctness",
+        "name": "功能正确性",
+        "weight": 45,
+        "description": "准确实现多组测试下的浇水成长与枯萎死亡判定，通过全部公开与隐藏测试用例。"
+      },
+      {
+        "key": "robustness",
+        "name": "边界与异常处理",
+        "weight": 20,
+        "description": "正确处理 n=1、连续两日未浇水后仍继续输入、首日浇水不触发 +5 等边界，无数组越界风险。"
+      },
+      {
+        "key": "quality",
+        "name": "代码结构与可读性",
+        "weight": 20,
+        "description": "变量命名语义清晰、控制流简洁、无冗余宏或无用模板、逻辑易于阅读维护。"
+      },
+      {
+        "key": "efficiency",
+        "name": "算法效率",
+        "weight": 15,
+        "description": "单次线性扫描 O(n) 完成计算，空间开销合理，无不必要重复遍历。"
+      }
+    ],
+    "testCases": [
+      {
+        "name": "公开基础样例",
+        "input": "4\n3\n1 0 1\n3\n0 1 1\n4\n1 0 0 1\n1\n0\n",
+        "expected": "3\n7\n-1\n1\n",
+        "hidden": false,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "公开补充用例",
+        "input": "1\n10\n1 1 1 1 1 1 1 1 1 1\n",
+        "expected": "47\n",
+        "hidden": false,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例1",
+        "input": "1\n7\n1 0 1 1 0 0 1 0 0 0\n",
+        "expected": "-1\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例2",
+        "input": "1\n10\n0 1 0 1 0 1 0 0 1 2\n",
+        "expected": "-1\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例3",
+        "input": "1\n10\n1 0 0 1 1 1 -1 0 -1 2\n",
+        "expected": "-1\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例4",
+        "input": "4\n3\n1 1 1\n3\n0 1 1\n4\n0 0 0 0\n1\n1\n",
+        "expected": "12\n7\n-1\n2\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏压力/边界用例5",
+        "input": "4\n3\n1 1 1\n3\n0 1 1\n4\n1 0 0 0\n1\n1\n",
+        "expected": "12\n7\n-1\n2\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏综合边界用例6",
+        "input": "4\n3\n1 0 0\n3\n0 0 1\n4\n1 0 0 1\n1\n1\n",
+        "expected": "-1\n-1\n-1\n2\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      }
+    ]
+  },
+  {
+    "id": "A02",
+    "title": "养花日记（Life of a Flower） [Python]",
+    "language": "Python",
+    "description": "【题型与知识点】基础语法与状态模拟（来源：DeepMind CodeContests `1591_A. Life of a Flower`，难度 800）\n\n请使用 Python 编写标准输入/标准输出完整程序完成以下题目：\n\nPetya has got an interesting flower. Petya is a busy person, so he sometimes forgets to water it. You are given n days from Petya's live and you have to determine what happened with his flower in the end.\n\nThe flower grows as follows: \n\n  * If the flower isn't watered for two days in a row, it dies. \n  * If the flower is watered in the i-th day, it grows by 1 centimeter. \n  * If the flower is watered in the i-th and in the (i-1)-th day (i > 1), then it grows by 5 centimeters instead of 1. \n  * If the flower is not watered in the i-th day, it does not grow. \n\n\n\nAt the beginning of the 1-st day the flower is 1 centimeter tall. What is its height after n days?\n\nInput\n\nEach test contains multiple test cases. The first line contains the number of test cases t (1 ≤ t ≤ 100). Description of the test cases follows.\n\nThe first line of each test case contains the only integer n (1 ≤ n ≤ 100).\n\nThe second line of each test case contains n integers a_1, a_2, ..., a_n (a_i = 0 or a_i = 1). If a_i = 1, the flower is watered in the i-th day, otherwise it is not watered.\n\nOutput\n\nFor each test case print a single integer k — the flower's height after n days, or -1, if the flower dies.\n\nExample\n\nInput\n\n\n4\n3\n1 0 1\n3\n0 1 1\n4\n1 0 0 1\n1\n0\n\n\nOutput\n\n\n3\n7\n-1\n1",
+    "knowledgeBase": "初始高度为 1cm；第 1 天浇水 +1，不浇水 +0。从第 2 天起：连续两天不浇水（a[i]==0 且 a[i-1]==0）花立即死亡并输出 -1（后续再浇水也不能复活）；连续两天浇水 +5，仅当天浇水 +1。需注意多组测试输入格式及 n=1 边界，避免越界访问 a[i-1]，时间复杂度应为 O(n)。",
+    "rubric": [
+      {
+        "key": "correctness",
+        "name": "功能正确性",
+        "weight": 45,
+        "description": "准确实现多组测试下的浇水成长与枯萎死亡判定，通过全部公开与隐藏测试用例。"
+      },
+      {
+        "key": "robustness",
+        "name": "边界与异常处理",
+        "weight": 20,
+        "description": "正确处理 n=1、连续两日未浇水后仍继续输入、首日浇水不触发 +5 等边界，无数组越界风险。"
+      },
+      {
+        "key": "quality",
+        "name": "代码结构与可读性",
+        "weight": 20,
+        "description": "变量命名语义清晰、控制流简洁、无冗余宏或无用模板、逻辑易于阅读维护。"
+      },
+      {
+        "key": "efficiency",
+        "name": "算法效率",
+        "weight": 15,
+        "description": "单次线性扫描 O(n) 完成计算，空间开销合理，无不必要重复遍历。"
+      }
+    ],
+    "testCases": [
+      {
+        "name": "公开基础样例",
+        "input": "4\n3\n1 0 1\n3\n0 1 1\n4\n1 0 0 1\n1\n0\n",
+        "expected": "3\n7\n-1\n1\n",
+        "hidden": false,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "公开补充用例",
+        "input": "1\n10\n1 1 1 1 1 1 1 1 1 1\n",
+        "expected": "47\n",
+        "hidden": false,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例1",
+        "input": "1\n7\n1 0 1 1 0 0 1 0 0 0\n",
+        "expected": "-1\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例2",
+        "input": "1\n10\n0 1 0 1 0 1 0 0 1 2\n",
+        "expected": "-1\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例3",
+        "input": "1\n10\n1 0 0 1 1 1 -1 0 -1 2\n",
+        "expected": "-1\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例4",
+        "input": "4\n3\n1 1 1\n3\n0 1 1\n4\n0 0 0 0\n1\n1\n",
+        "expected": "12\n7\n-1\n2\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏压力/边界用例5",
+        "input": "4\n3\n1 1 1\n3\n0 1 1\n4\n1 0 0 0\n1\n1\n",
+        "expected": "12\n7\n-1\n2\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏综合边界用例6",
+        "input": "4\n3\n1 0 0\n3\n0 0 1\n4\n1 0 0 1\n1\n1\n",
+        "expected": "-1\n-1\n-1\n2\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      }
+    ]
+  },
+  {
+    "id": "A03",
+    "title": "线性键盘（Linear Keyboard） [C++]",
+    "language": "C++",
+    "description": "【题型与知识点】字符串与字符位置映射（来源：DeepMind CodeContests `1607_A. Linear Keyboard`，难度 800）\n\n请使用 C++ 编写标准输入/标准输出完整程序完成以下题目：\n\nYou are given a keyboard that consists of 26 keys. The keys are arranged sequentially in one row in a certain order. Each key corresponds to a unique lowercase Latin letter.\n\nYou have to type the word s on this keyboard. It also consists only of lowercase Latin letters.\n\nTo type a word, you need to type all its letters consecutively one by one. To type each letter you must position your hand exactly over the corresponding key and press it.\n\nMoving the hand between the keys takes time which is equal to the absolute value of the difference between positions of these keys (the keys are numbered from left to right). No time is spent on pressing the keys and on placing your hand over the first letter of the word.\n\nFor example, consider a keyboard where the letters from 'a' to 'z' are arranged in consecutive alphabetical order. The letters 'h', 'e', 'l' and 'o' then are on the positions 8, 5, 12 and 15, respectively. Therefore, it will take |5 - 8| + |12 - 5| + |12 - 12| + |15 - 12| = 13 units of time to type the word \"hello\". \n\nDetermine how long it will take to print the word s.\n\nInput\n\nThe first line contains an integer t (1 ≤ t ≤ 1000) — the number of test cases.\n\nThe next 2t lines contain descriptions of the test cases.\n\nThe first line of a description contains a keyboard — a string of length 26, which consists only of lowercase Latin letters. Each of the letters from 'a' to 'z' appears exactly once on the keyboard.\n\nThe second line of the description contains the word s. The word has a length from 1 to 50 letters inclusive and consists of lowercase Latin letters.\n\nOutput\n\nPrint t lines, each line containing the answer to the corresponding test case. The answer to the test case is the minimal time it takes to type the word s on the given keyboard.\n\nExample\n\nInput\n\n\n5\nabcdefghijklmnopqrstuvwxyz\nhello\nabcdefghijklmnopqrstuvwxyz\ni\nabcdefghijklmnopqrstuvwxyz\ncodeforces\nqwertyuiopasdfghjklzxcvbnm\nqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nqwertyuiopasdfghjklzxcvbnm\nabacaba\n\n\nOutput\n\n\n13\n0\n68\n0\n74",
+    "knowledgeBase": "给定 26 个小写字母排列而成的键盘串与待输入单词 s，总耗时为相邻字符在键盘上位置差的绝对值之和 sum(|pos[s[i]] - pos[s[i-1]]|)。推荐使用长度为 26 的位置数组或哈希字典预存字符坐标实现 O(|s|) 查找；每次在键盘串中线性查找为 O(26*|s|) 次之。需注意 |s|=1 时输出 0 及相邻相同字符差为 0。",
+    "rubric": [
+      {
+        "key": "correctness",
+        "name": "功能正确性",
+        "weight": 45,
+        "description": "正确读取多组测试的键盘排列与目标字符串，准确计算移动总距离。"
+      },
+      {
+        "key": "robustness",
+        "name": "边界与异常处理",
+        "weight": 20,
+        "description": "正确处理单字符单词（输出 0）、连续重复字符、倒序键盘与换行符清理等边界情况。"
+      },
+      {
+        "key": "quality",
+        "name": "代码结构与可读性",
+        "weight": 20,
+        "description": "结构清晰、命名直观、避免晦涩缩写与无关竞赛模板堆砌。"
+      },
+      {
+        "key": "efficiency",
+        "name": "算法效率",
+        "weight": 15,
+        "description": "预处理字符位置映射表实现 O(26 + |s|) 查找为优；反复线性搜索次之。"
+      }
+    ],
+    "testCases": [
+      {
+        "name": "公开基础样例",
+        "input": "5\nabcdefghijklmnopqrstuvwxyz\nhello\nabcdefghijklmnopqrstuvwxyz\ni\nabcdefghijklmnopqrstuvwxyz\ncodeforces\nqwertyuiopasdfghjklzxcvbnm\nqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nqwertyuiopasdfghjklzxcvbnm\nabacaba\n",
+        "expected": "13\n0\n68\n0\n74\n",
+        "hidden": false,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "公开补充用例",
+        "input": "1\nabcdefghijklmnopqrstuvwxyz\nacsacnkjanscjanjkcanc\n",
+        "expected": "164\n",
+        "hidden": false,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例1",
+        "input": "1\nabcdefghilkjmnopqrstuvwxyz\nabdes\n",
+        "expected": "18\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例2",
+        "input": "1\nabcdehgsilkilnopqrftuvwxyz\naeate\n",
+        "expected": "42\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例3",
+        "input": "1\nabcdefyhilkjmponsrwtuvqxhz\nbedsa\n",
+        "expected": "33\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例4",
+        "input": "1\nzyxwautsrqponmlkjihgfedcbv\nacsacnkcanscjanjlcanj\n",
+        "expected": "200\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏压力/边界用例5",
+        "input": "5\nabcdefghijklmnopqrstuvwxyz\ngelln\nabcdefghijklmnopqrstuvwxyz\ni\nabcdefghijllmnoxqrstuvwpyz\ncodeforces\nmnbvcxzlkjhgfdsapoiuytrewq\nqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nqwertyuiopasdfghjklzxcvbnm\nabacaba\n",
+        "expected": "11\n0\n68\n18\n74\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏综合边界用例6",
+        "input": "5\nabcdefghijklmnopqrstuvwxyz\nhello\nabcdefghijklmnopqrstuvwxyz\ni\nabcdefghijllmnopqrstuvwxyz\ncodefcroes\nqwertyuiopasdfghjklzxcvbnm\nqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nqwertyuiopasdfghjklzxcvbnm\nabacaba\n",
+        "expected": "13\n0\n70\n0\n74\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      }
+    ]
+  },
+  {
+    "id": "A04",
+    "title": "线性键盘（Linear Keyboard） [Python]",
+    "language": "Python",
+    "description": "【题型与知识点】字符串与字符位置映射（来源：DeepMind CodeContests `1607_A. Linear Keyboard`，难度 800）\n\n请使用 Python 编写标准输入/标准输出完整程序完成以下题目：\n\nYou are given a keyboard that consists of 26 keys. The keys are arranged sequentially in one row in a certain order. Each key corresponds to a unique lowercase Latin letter.\n\nYou have to type the word s on this keyboard. It also consists only of lowercase Latin letters.\n\nTo type a word, you need to type all its letters consecutively one by one. To type each letter you must position your hand exactly over the corresponding key and press it.\n\nMoving the hand between the keys takes time which is equal to the absolute value of the difference between positions of these keys (the keys are numbered from left to right). No time is spent on pressing the keys and on placing your hand over the first letter of the word.\n\nFor example, consider a keyboard where the letters from 'a' to 'z' are arranged in consecutive alphabetical order. The letters 'h', 'e', 'l' and 'o' then are on the positions 8, 5, 12 and 15, respectively. Therefore, it will take |5 - 8| + |12 - 5| + |12 - 12| + |15 - 12| = 13 units of time to type the word \"hello\". \n\nDetermine how long it will take to print the word s.\n\nInput\n\nThe first line contains an integer t (1 ≤ t ≤ 1000) — the number of test cases.\n\nThe next 2t lines contain descriptions of the test cases.\n\nThe first line of a description contains a keyboard — a string of length 26, which consists only of lowercase Latin letters. Each of the letters from 'a' to 'z' appears exactly once on the keyboard.\n\nThe second line of the description contains the word s. The word has a length from 1 to 50 letters inclusive and consists of lowercase Latin letters.\n\nOutput\n\nPrint t lines, each line containing the answer to the corresponding test case. The answer to the test case is the minimal time it takes to type the word s on the given keyboard.\n\nExample\n\nInput\n\n\n5\nabcdefghijklmnopqrstuvwxyz\nhello\nabcdefghijklmnopqrstuvwxyz\ni\nabcdefghijklmnopqrstuvwxyz\ncodeforces\nqwertyuiopasdfghjklzxcvbnm\nqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nqwertyuiopasdfghjklzxcvbnm\nabacaba\n\n\nOutput\n\n\n13\n0\n68\n0\n74",
+    "knowledgeBase": "给定 26 个小写字母排列而成的键盘串与待输入单词 s，总耗时为相邻字符在键盘上位置差的绝对值之和 sum(|pos[s[i]] - pos[s[i-1]]|)。推荐使用长度为 26 的位置数组或哈希字典预存字符坐标实现 O(|s|) 查找；每次在键盘串中线性查找为 O(26*|s|) 次之。需注意 |s|=1 时输出 0 及相邻相同字符差为 0。",
+    "rubric": [
+      {
+        "key": "correctness",
+        "name": "功能正确性",
+        "weight": 45,
+        "description": "正确读取多组测试的键盘排列与目标字符串，准确计算移动总距离。"
+      },
+      {
+        "key": "robustness",
+        "name": "边界与异常处理",
+        "weight": 20,
+        "description": "正确处理单字符单词（输出 0）、连续重复字符、倒序键盘与换行符清理等边界情况。"
+      },
+      {
+        "key": "quality",
+        "name": "代码结构与可读性",
+        "weight": 20,
+        "description": "结构清晰、命名直观、避免晦涩缩写与无关竞赛模板堆砌。"
+      },
+      {
+        "key": "efficiency",
+        "name": "算法效率",
+        "weight": 15,
+        "description": "预处理字符位置映射表实现 O(26 + |s|) 查找为优；反复线性搜索次之。"
+      }
+    ],
+    "testCases": [
+      {
+        "name": "公开基础样例",
+        "input": "5\nabcdefghijklmnopqrstuvwxyz\nhello\nabcdefghijklmnopqrstuvwxyz\ni\nabcdefghijklmnopqrstuvwxyz\ncodeforces\nqwertyuiopasdfghjklzxcvbnm\nqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nqwertyuiopasdfghjklzxcvbnm\nabacaba\n",
+        "expected": "13\n0\n68\n0\n74\n",
+        "hidden": false,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "公开补充用例",
+        "input": "1\nabcdefghijklmnopqrstuvwxyz\nacsacnkjanscjanjkcanc\n",
+        "expected": "164\n",
+        "hidden": false,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例1",
+        "input": "1\nabcdefghilkjmnopqrstuvwxyz\nabdes\n",
+        "expected": "18\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例2",
+        "input": "1\nabcdehgsilkilnopqrftuvwxyz\naeate\n",
+        "expected": "42\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例3",
+        "input": "1\nabcdefyhilkjmponsrwtuvqxhz\nbedsa\n",
+        "expected": "33\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例4",
+        "input": "1\nzyxwautsrqponmlkjihgfedcbv\nacsacnkcanscjanjlcanj\n",
+        "expected": "200\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏压力/边界用例5",
+        "input": "5\nabcdefghijklmnopqrstuvwxyz\ngelln\nabcdefghijklmnopqrstuvwxyz\ni\nabcdefghijllmnoxqrstuvwpyz\ncodeforces\nmnbvcxzlkjhgfdsapoiuytrewq\nqqqqqqqqqqpqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nqwertyuiopasdfghjklzxcvbnm\nabacaba\n",
+        "expected": "11\n0\n68\n18\n74\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏综合边界用例6",
+        "input": "5\nabcdefghijklmnopqrstuvwxyz\nhello\nabcdefghijklmnopqrstuvwxyz\ni\nabcdefghijllmnopqrstuvwxyz\ncodefcroes\nqwertyuiopasdfghjklzxcvbnm\nqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\nqwertyuiopasdfghjklzxcvbnm\nabacaba\n",
+        "expected": "13\n0\n70\n0\n74\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      }
+    ]
+  },
+  {
+    "id": "A05",
+    "title": "双色染色（Wonderful Coloring - 1） [C++]",
+    "language": "C++",
+    "description": "【题型与知识点】哈希频次统计与贪心（来源：DeepMind CodeContests `1551_B1. Wonderful Coloring - 1`，难度 800）\n\n请使用 C++ 编写标准输入/标准输出完整程序完成以下题目：\n\nThis is a simplified version of the problem B2. Perhaps you should read the problem B2 before you start solving B1.\n\nPaul and Mary have a favorite string s which consists of lowercase letters of the Latin alphabet. They want to paint it using pieces of chalk of two colors: red and green. Let's call a coloring of a string wonderful if the following conditions are met:\n\n  1. each letter of the string is either painted in exactly one color (red or green) or isn't painted; \n  2. each two letters which are painted in the same color are different; \n  3. the number of letters painted in red is equal to the number of letters painted in green; \n  4. the number of painted letters of this coloring is maximum among all colorings of the string which meet the first three conditions. \n\n\n\nE. g. consider a string s equal to \"kzaaa\". One of the wonderful colorings of the string is shown in the figure.\n\n<image> The example of a wonderful coloring of the string \"kzaaa\".\n\nPaul and Mary want to learn by themselves how to find a wonderful coloring of the string. But they are very young, so they need a hint. Help them find k — the number of red (or green, these numbers are equal) letters in a wonderful coloring.\n\nInput\n\nThe first line contains one integer t (1 ≤ t ≤ 1000) — the number of test cases. Then t test cases follow.\n\nEach test case consists of one non-empty string s which consists of lowercase letters of the Latin alphabet. The number of characters in the string doesn't exceed 50.\n\nOutput\n\nFor each test case, output a separate line containing one non-negative integer k — the number of letters which will be painted in red in a wonderful coloring.\n\nExample\n\nInput\n\n\n5\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\n\n\nOutput\n\n\n2\n5\n3\n0\n1\n\nNote\n\nThe first test case contains the string from the statement. One of the wonderful colorings is shown in the figure. There's no wonderful coloring containing 3 or more red letters because the total number of painted symbols will exceed the string's length.\n\nThe string from the second test case can be painted as follows. Let's paint the first occurrence of each of the letters \"c\", \"o\", \"e\" in red and the second ones in green. Let's paint the letters \"d\", \"f\" in red and \"r\", \"s\" in green. So every letter will be painted in red or green, hence the answer better than 5 doesn't exist.\n\nThe third test case contains the string of distinct letters, so you can paint any set of characters in red, as long as the size of this set doesn't exceed half of the size of the string and is the maximum possible.\n\nThe fourth test case contains a single letter which cannot be painted in red because there will be no letter able to be painted in green.\n\nThe fifth test case contains a string of identical letters, so there's no way to paint more than one letter in red.",
+    "knowledgeBase": "统计每个小写字母出现频次 cnt[c]：出现次数 >=2 的字母最多分别涂红、绿各 1 次（贡献 2 个有效染色位）；出现次数 ==1 的字母各贡献 1 个有效染色位。最终每种颜色最大数量为 (2*c2 + c1) // 2（等价于 sum(min(cnt[c], 2)) // 2）。需注意单字符输出 0、全相同字符输出 1，时间复杂度 O(|s|)。",
+    "rubric": [
+      {
+        "key": "correctness",
+        "name": "功能正确性",
+        "weight": 45,
+        "description": "准确计算满足红绿数量相等且同色不重复的最大单色染色数 k。"
+      },
+      {
+        "key": "robustness",
+        "name": "边界与异常处理",
+        "weight": 20,
+        "description": "正确处理长度为 1、全部字符相同、全互异奇数/偶数长度等边界输入。"
+      },
+      {
+        "key": "quality",
+        "name": "代码结构与可读性",
+        "weight": 20,
+        "description": "频次统计与贪心计算逻辑表达清晰、变量命名规范、无多余复杂模板。"
+      },
+      {
+        "key": "efficiency",
+        "name": "算法效率",
+        "weight": 15,
+        "description": "使用定长数组或哈希表 O(|s|) 统计频次为优；排序 O(|s|log|s|) 次之；双重循环 O(|s|^2) 酌情扣分。"
+      }
+    ],
+    "testCases": [
+      {
+        "name": "公开基础样例",
+        "input": "5\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\n",
+        "expected": "2\n5\n3\n0\n1\n",
+        "hidden": false,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "公开补充用例",
+        "input": "1\ndscnjksdcnsjkvndfjkvndfjkvnkdfnv\n",
+        "expected": "8\n",
+        "hidden": false,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例1",
+        "input": "1\naa\n",
+        "expected": "1\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例2",
+        "input": "1\nab\n",
+        "expected": "1\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例3",
+        "input": "1\nunyniiojlsfdwdogeirkikoafciiwtld\n",
+        "expected": "13\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例4",
+        "input": "1\ndrumjkbccmsjjvkdfjyvoekiknnfdgmu\n",
+        "expected": "13\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏压力/边界用例5",
+        "input": "1\nabbdsdnknncjksdncjddsnckssekcnskc\n",
+        "expected": "8\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏综合边界用例6",
+        "input": "61\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\neodcforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\ny\n",
+        "expected": "2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n0\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      }
+    ]
+  },
+  {
+    "id": "A06",
+    "title": "双色染色（Wonderful Coloring - 1） [Python]",
+    "language": "Python",
+    "description": "【题型与知识点】哈希频次统计与贪心（来源：DeepMind CodeContests `1551_B1. Wonderful Coloring - 1`，难度 800）\n\n请使用 Python 编写标准输入/标准输出完整程序完成以下题目：\n\nThis is a simplified version of the problem B2. Perhaps you should read the problem B2 before you start solving B1.\n\nPaul and Mary have a favorite string s which consists of lowercase letters of the Latin alphabet. They want to paint it using pieces of chalk of two colors: red and green. Let's call a coloring of a string wonderful if the following conditions are met:\n\n  1. each letter of the string is either painted in exactly one color (red or green) or isn't painted; \n  2. each two letters which are painted in the same color are different; \n  3. the number of letters painted in red is equal to the number of letters painted in green; \n  4. the number of painted letters of this coloring is maximum among all colorings of the string which meet the first three conditions. \n\n\n\nE. g. consider a string s equal to \"kzaaa\". One of the wonderful colorings of the string is shown in the figure.\n\n<image> The example of a wonderful coloring of the string \"kzaaa\".\n\nPaul and Mary want to learn by themselves how to find a wonderful coloring of the string. But they are very young, so they need a hint. Help them find k — the number of red (or green, these numbers are equal) letters in a wonderful coloring.\n\nInput\n\nThe first line contains one integer t (1 ≤ t ≤ 1000) — the number of test cases. Then t test cases follow.\n\nEach test case consists of one non-empty string s which consists of lowercase letters of the Latin alphabet. The number of characters in the string doesn't exceed 50.\n\nOutput\n\nFor each test case, output a separate line containing one non-negative integer k — the number of letters which will be painted in red in a wonderful coloring.\n\nExample\n\nInput\n\n\n5\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\n\n\nOutput\n\n\n2\n5\n3\n0\n1\n\nNote\n\nThe first test case contains the string from the statement. One of the wonderful colorings is shown in the figure. There's no wonderful coloring containing 3 or more red letters because the total number of painted symbols will exceed the string's length.\n\nThe string from the second test case can be painted as follows. Let's paint the first occurrence of each of the letters \"c\", \"o\", \"e\" in red and the second ones in green. Let's paint the letters \"d\", \"f\" in red and \"r\", \"s\" in green. So every letter will be painted in red or green, hence the answer better than 5 doesn't exist.\n\nThe third test case contains the string of distinct letters, so you can paint any set of characters in red, as long as the size of this set doesn't exceed half of the size of the string and is the maximum possible.\n\nThe fourth test case contains a single letter which cannot be painted in red because there will be no letter able to be painted in green.\n\nThe fifth test case contains a string of identical letters, so there's no way to paint more than one letter in red.",
+    "knowledgeBase": "统计每个小写字母出现频次 cnt[c]：出现次数 >=2 的字母最多分别涂红、绿各 1 次（贡献 2 个有效染色位）；出现次数 ==1 的字母各贡献 1 个有效染色位。最终每种颜色最大数量为 (2*c2 + c1) // 2（等价于 sum(min(cnt[c], 2)) // 2）。需注意单字符输出 0、全相同字符输出 1，时间复杂度 O(|s|)。",
+    "rubric": [
+      {
+        "key": "correctness",
+        "name": "功能正确性",
+        "weight": 45,
+        "description": "准确计算满足红绿数量相等且同色不重复的最大单色染色数 k。"
+      },
+      {
+        "key": "robustness",
+        "name": "边界与异常处理",
+        "weight": 20,
+        "description": "正确处理长度为 1、全部字符相同、全互异奇数/偶数长度等边界输入。"
+      },
+      {
+        "key": "quality",
+        "name": "代码结构与可读性",
+        "weight": 20,
+        "description": "频次统计与贪心计算逻辑表达清晰、变量命名规范、无多余复杂模板。"
+      },
+      {
+        "key": "efficiency",
+        "name": "算法效率",
+        "weight": 15,
+        "description": "使用定长数组或哈希表 O(|s|) 统计频次为优；排序 O(|s|log|s|) 次之；双重循环 O(|s|^2) 酌情扣分。"
+      }
+    ],
+    "testCases": [
+      {
+        "name": "公开基础样例",
+        "input": "5\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\n",
+        "expected": "2\n5\n3\n0\n1\n",
+        "hidden": false,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "公开补充用例",
+        "input": "1\ndscnjksdcnsjkvndfjkvndfjkvnkdfnv\n",
+        "expected": "8\n",
+        "hidden": false,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例1",
+        "input": "1\naa\n",
+        "expected": "1\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例2",
+        "input": "1\nab\n",
+        "expected": "1\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例3",
+        "input": "1\nunyniiojlsfdwdogeirkikoafciiwtld\n",
+        "expected": "13\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例4",
+        "input": "1\ndrumjkbccmsjjvkdfjyvoekiknnfdgmu\n",
+        "expected": "13\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏压力/边界用例5",
+        "input": "1\nabbdsdnknncjksdncjddsnckssekcnskc\n",
+        "expected": "8\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏综合边界用例6",
+        "input": "61\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\neodcforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\nkzaaa\ncodeforces\narchive\ny\nxxxxxx\ny\n",
+        "expected": "2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n2\n5\n3\n0\n1\n0\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      }
+    ]
+  },
+  {
+    "id": "A07",
+    "title": "数组翻转收敛（Array Eversion） [C++]",
+    "language": "C++",
+    "description": "【题型与知识点】数组遍历与贪心效率（来源：DeepMind CodeContests `1591_B. Array Eversion`，难度 900）\n\n请使用 C++ 编写标准输入/标准输出完整程序完成以下题目：\n\nYou are given an array a of length n.\n\nLet's define the eversion operation. Let x = a_n. Then array a is partitioned into two parts: left and right. The left part contains the elements of a that are not greater than x (≤ x). The right part contains the elements of a that are strictly greater than x (> x). The order of elements in each part is kept the same as before the operation, i. e. the partition is stable. Then the array is replaced with the concatenation of the left and the right parts.\n\nFor example, if the array a is [2, 4, 1, 5, 3], the eversion goes like this: [2, 4, 1, 5, 3] → [2, 1, 3], [4, 5] → [2, 1, 3, 4, 5].\n\nWe start with the array a and perform eversions on this array. We can prove that after several eversions the array a stops changing. Output the minimum number k such that the array stops changing after k eversions.\n\nInput\n\nEach test contains multiple test cases. The first line contains the number of test cases t (1 ≤ t ≤ 100). Description of the test cases follows.\n\nThe first line contains a single integer n (1 ≤ n ≤ 2 ⋅ 10^5).\n\nThe second line contains n integers a_1, a_2, ..., a_n (1 ≤ a_i ≤ 10^9).\n\nIt is guaranteed that the sum of n over all test cases does not exceed 2 ⋅ 10^5.\n\nOutput\n\nFor each test case print a single integer k — the number of eversions after which the array stops changing.\n\nExample\n\nInput\n\n\n3\n5\n2 4 1 5 3\n5\n5 3 2 4 1\n4\n1 1 1 1\n\n\nOutput\n\n\n1\n2\n0\n\nNote\n\nConsider the fist example.\n\n  * The first eversion: a = [1, 4, 2, 5, 3], x = 3. [2, 4, 1, 5, 3] → [2, 1, 3], [4, 5] → [2, 1, 3, 4, 5]. \n  * The second and following eversions: a = [2, 1, 3, 4, 5], x = 5. [2, 1, 3, 4, 5] → [2, 1, 3, 4, 5], [] → [2, 1, 3, 4, 5]. This eversion does not change the array, so the answer is 1. \n\n\n\nConsider the second example. \n\n  * The first eversion: a = [5, 3, 2, 4, 1], x = 1. [5, 3, 2, 4, 1] → [1], [5, 3, 2, 4] → [1, 5, 3, 2, 4]. \n  * The second eversion: a = [1, 5, 3, 2, 4], x = 4. [1, 5, 3, 2, 4] → [1, 3, 2, 4], [5] → [1, 3, 2, 4, 5]. \n  * The third and following eversions: a = [1, 3, 2, 4, 5], x = 5. [1, 3, 2, 4, 5] → [1, 3, 2, 4, 5], [] → [1, 3, 2, 4, 5]. This eversion does not change the array, so the answer is 2.",
+    "knowledgeBase": "每次操作以末尾元素 x=a[n] 稳定划分 <=x 与 >x 两段，直到数组最大值位于末尾时停止。关键性质：从右向左扫描数组，记录当前后缀最大值 cur（初始为 a[n]），每遇到严格大于 cur 的元素则更新 cur 并令次数 +1，最终次数即为答案，时间复杂度 O(n)。直接模拟稳定划分操作最坏可达 O(n^2)，当 n 较大时效率显著偏低。",
+    "rubric": [
+      {
+        "key": "correctness",
+        "name": "功能正确性",
+        "weight": 45,
+        "description": "准确求出数组停止变化所需的最小操作次数 k，通过所有公开与隐藏测试用例。"
+      },
+      {
+        "key": "robustness",
+        "name": "边界与异常处理",
+        "weight": 20,
+        "description": "正确处理 n=1、全相等元素（输出 0）、已有序或严格递减数组以及最大元素重复出现等边界。"
+      },
+      {
+        "key": "quality",
+        "name": "代码结构与可读性",
+        "weight": 20,
+        "description": "逆序后缀扫描或状态更新逻辑清晰、命名易懂、无冗余代码和无关宏定义。"
+      },
+      {
+        "key": "efficiency",
+        "name": "算法效率",
+        "weight": 15,
+        "description": "O(n) 从右向左维护后缀最大值为优；反复模拟划分 O(n^2) 或反复排序应明显扣分。"
+      }
+    ],
+    "testCases": [
+      {
+        "name": "公开基础样例",
+        "input": "3\n5\n2 4 1 5 3\n5\n5 3 2 4 1\n4\n1 1 1 1\n",
+        "expected": "1\n2\n0\n",
+        "hidden": false,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "公开补充用例",
+        "input": "2\n1\n998244353\n4\n1 1 2 3\n",
+        "expected": "0\n0\n",
+        "hidden": false,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例1",
+        "input": "2\n1\n6643808\n4\n2 2 0 2\n",
+        "expected": "0\n0\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例2",
+        "input": "2\n1\n93788297\n4\n0 2 0 5\n",
+        "expected": "0\n0\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例3",
+        "input": "2\n1\n925217660\n4\n2 2 6 6\n",
+        "expected": "0\n0\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例4",
+        "input": "2\n1\n925217660\n4\n1 2 0 5\n",
+        "expected": "0\n0\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏压力/边界用例5",
+        "input": "2\n1\n1961051652\n4\n1 0 2 6\n",
+        "expected": "0\n0\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏综合边界用例6",
+        "input": "1\n3000\n3000 2999 2998 2997 2996 2995 2994 2993 2992 2991 2990 2989 2988 2987 2986 2985 2984 2983 2982 2981 2980 2979 2978 2977 2976 2975 2974 2973 2972 2971 2970 2969 2968 2967 2966 2965 2964 2963 2962 2961 2960 2959 2958 2957 2956 2955 2954 2953 2952 2951 2950 2949 2948 2947 2946 2945 2944 2943 2942 2941 2940 2939 2938 2937 2936 2935 2934 2933 2932 2931 2930 2929 2928 2927 2926 2925 2924 2923 2922 2921 2920 2919 2918 2917 2916 2915 2914 2913 2912 2911 2910 2909 2908 2907 2906 2905 2904 2903 2902 2901 2900 2899 2898 2897 2896 2895 2894 2893 2892 2891 2890 2889 2888 2887 2886 2885 2884 2883 2882 2881 2880 2879 2878 2877 2876 2875 2874 2873 2872 2871 2870 2869 2868 2867 2866 2865 2864 2863 2862 2861 2860 2859 2858 2857 2856 2855 2854 2853 2852 2851 2850 2849 2848 2847 2846 2845 2844 2843 2842 2841 2840 2839 2838 2837 2836 2835 2834 2833 2832 2831 2830 2829 2828 2827 2826 2825 2824 2823 2822 2821 2820 2819 2818 2817 2816 2815 2814 2813 2812 2811 2810 2809 2808 2807 2806 2805 2804 2803 2802 2801 2800 2799 2798 2797 2796 2795 2794 2793 2792 2791 2790 2789 2788 2787 2786 2785 2784 2783 2782 2781 2780 2779 2778 2777 2776 2775 2774 2773 2772 2771 2770 2769 2768 2767 2766 2765 2764 2763 2762 2761 2760 2759 2758 2757 2756 2755 2754 2753 2752 2751 2750 2749 2748 2747 2746 2745 2744 2743 2742 2741 2740 2739 2738 2737 2736 2735 2734 2733 2732 2731 2730 2729 2728 2727 2726 2725 2724 2723 2722 2721 2720 2719 2718 2717 2716 2715 2714 2713 2712 2711 2710 2709 2708 2707 2706 2705 2704 2703 2702 2701 2700 2699 2698 2697 2696 2695 2694 2693 2692 2691 2690 2689 2688 2687 2686 2685 2684 2683 2682 2681 2680 2679 2678 2677 2676 2675 2674 2673 2672 2671 2670 2669 2668 2667 2666 2665 2664 2663 2662 2661 2660 2659 2658 2657 2656 2655 2654 2653 2652 2651 2650 2649 2648 2647 2646 2645 2644 2643 2642 2641 2640 2639 2638 2637 2636 2635 2634 2633 2632 2631 2630 2629 2628 2627 2626 2625 2624 2623 2622 2621 2620 2619 2618 2617 2616 2615 2614 2613 2612 2611 2610 2609 2608 2607 2606 2605 2604 2603 2602 2601 2600 2599 2598 2597 2596 2595 2594 2593 2592 2591 2590 2589 2588 2587 2586 2585 2584 2583 2582 2581 2580 2579 2578 2577 2576 2575 2574 2573 2572 2571 2570 2569 2568 2567 2566 2565 2564 2563 2562 2561 2560 2559 2558 2557 2556 2555 2554 2553 2552 2551 2550 2549 2548 2547 2546 2545 2544 2543 2542 2541 2540 2539 2538 2537 2536 2535 2534 2533 2532 2531 2530 2529 2528 2527 2526 2525 2524 2523 2522 2521 2520 2519 2518 2517 2516 2515 2514 2513 2512 2511 2510 2509 2508 2507 2506 2505 2504 2503 2502 2501 2500 2499 2498 2497 2496 2495 2494 2493 2492 2491 2490 2489 2488 2487 2486 2485 2484 2483 2482 2481 2480 2479 2478 2477 2476 2475 2474 2473 2472 2471 2470 2469 2468 2467 2466 2465 2464 2463 2462 2461 2460 2459 2458 2457 2456 2455 2454 2453 2452 2451 2450 2449 2448 2447 2446 2445 2444 2443 2442 2441 2440 2439 2438 2437 2436 2435 2434 2433 2432 2431 2430 2429 2428 2427 2426 2425 2424 2423 2422 2421 2420 2419 2418 2417 2416 2415 2414 2413 2412 2411 2410 2409 2408 2407 2406 2405 2404 2403 2402 2401 2400 2399 2398 2397 2396 2395 2394 2393 2392 2391 2390 2389 2388 2387 2386 2385 2384 2383 2382 2381 2380 2379 2378 2377 2376 2375 2374 2373 2372 2371 2370 2369 2368 2367 2366 2365 2364 2363 2362 2361 2360 2359 2358 2357 2356 2355 2354 2353 2352 2351 2350 2349 2348 2347 2346 2345 2344 2343 2342 2341 2340 2339 2338 2337 2336 2335 2334 2333 2332 2331 2330 2329 2328 2327 2326 2325 2324 2323 2322 2321 2320 2319 2318 2317 2316 2315 2314 2313 2312 2311 2310 2309 2308 2307 2306 2305 2304 2303 2302 2301 2300 2299 2298 2297 2296 2295 2294 2293 2292 2291 2290 2289 2288 2287 2286 2285 2284 2283 2282 2281 2280 2279 2278 2277 2276 2275 2274 2273 2272 2271 2270 2269 2268 2267 2266 2265 2264 2263 2262 2261 2260 2259 2258 2257 2256 2255 2254 2253 2252 2251 2250 2249 2248 2247 2246 2245 2244 2243 2242 2241 2240 2239 2238 2237 2236 2235 2234 2233 2232 2231 2230 2229 2228 2227 2226 2225 2224 2223 2222 2221 2220 2219 2218 2217 2216 2215 2214 2213 2212 2211 2210 2209 2208 2207 2206 2205 2204 2203 2202 2201 2200 2199 2198 2197 2196 2195 2194 2193 2192 2191 2190 2189 2188 2187 2186 2185 2184 2183 2182 2181 2180 2179 2178 2177 2176 2175 2174 2173 2172 2171 2170 2169 2168 2167 2166 2165 2164 2163 2162 2161 2160 2159 2158 2157 2156 2155 2154 2153 2152 2151 2150 2149 2148 2147 2146 2145 2144 2143 2142 2141 2140 2139 2138 2137 2136 2135 2134 2133 2132 2131 2130 2129 2128 2127 2126 2125 2124 2123 2122 2121 2120 2119 2118 2117 2116 2115 2114 2113 2112 2111 2110 2109 2108 2107 2106 2105 2104 2103 2102 2101 2100 2099 2098 2097 2096 2095 2094 2093 2092 2091 2090 2089 2088 2087 2086 2085 2084 2083 2082 2081 2080 2079 2078 2077 2076 2075 2074 2073 2072 2071 2070 2069 2068 2067 2066 2065 2064 2063 2062 2061 2060 2059 2058 2057 2056 2055 2054 2053 2052 2051 2050 2049 2048 2047 2046 2045 2044 2043 2042 2041 2040 2039 2038 2037 2036 2035 2034 2033 2032 2031 2030 2029 2028 2027 2026 2025 2024 2023 2022 2021 2020 2019 2018 2017 2016 2015 2014 2013 2012 2011 2010 2009 2008 2007 2006 2005 2004 2003 2002 2001 2000 1999 1998 1997 1996 1995 1994 1993 1992 1991 1990 1989 1988 1987 1986 1985 1984 1983 1982 1981 1980 1979 1978 1977 1976 1975 1974 1973 1972 1971 1970 1969 1968 1967 1966 1965 1964 1963 1962 1961 1960 1959 1958 1957 1956 1955 1954 1953 1952 1951 1950 1949 1948 1947 1946 1945 1944 1943 1942 1941 1940 1939 1938 1937 1936 1935 1934 1933 1932 1931 1930 1929 1928 1927 1926 1925 1924 1923 1922 1921 1920 1919 1918 1917 1916 1915 1914 1913 1912 1911 1910 1909 1908 1907 1906 1905 1904 1903 1902 1901 1900 1899 1898 1897 1896 1895 1894 1893 1892 1891 1890 1889 1888 1887 1886 1885 1884 1883 1882 1881 1880 1879 1878 1877 1876 1875 1874 1873 1872 1871 1870 1869 1868 1867 1866 1865 1864 1863 1862 1861 1860 1859 1858 1857 1856 1855 1854 1853 1852 1851 1850 1849 1848 1847 1846 1845 1844 1843 1842 1841 1840 1839 1838 1837 1836 1835 1834 1833 1832 1831 1830 1829 1828 1827 1826 1825 1824 1823 1822 1821 1820 1819 1818 1817 1816 1815 1814 1813 1812 1811 1810 1809 1808 1807 1806 1805 1804 1803 1802 1801 1800 1799 1798 1797 1796 1795 1794 1793 1792 1791 1790 1789 1788 1787 1786 1785 1784 1783 1782 1781 1780 1779 1778 1777 1776 1775 1774 1773 1772 1771 1770 1769 1768 1767 1766 1765 1764 1763 1762 1761 1760 1759 1758 1757 1756 1755 1754 1753 1752 1751 1750 1749 1748 1747 1746 1745 1744 1743 1742 1741 1740 1739 1738 1737 1736 1735 1734 1733 1732 1731 1730 1729 1728 1727 1726 1725 1724 1723 1722 1721 1720 1719 1718 1717 1716 1715 1714 1713 1712 1711 1710 1709 1708 1707 1706 1705 1704 1703 1702 1701 1700 1699 1698 1697 1696 1695 1694 1693 1692 1691 1690 1689 1688 1687 1686 1685 1684 1683 1682 1681 1680 1679 1678 1677 1676 1675 1674 1673 1672 1671 1670 1669 1668 1667 1666 1665 1664 1663 1662 1661 1660 1659 1658 1657 1656 1655 1654 1653 1652 1651 1650 1649 1648 1647 1646 1645 1644 1643 1642 1641 1640 1639 1638 1637 1636 1635 1634 1633 1632 1631 1630 1629 1628 1627 1626 1625 1624 1623 1622 1621 1620 1619 1618 1617 1616 1615 1614 1613 1612 1611 1610 1609 1608 1607 1606 1605 1604 1603 1602 1601 1600 1599 1598 1597 1596 1595 1594 1593 1592 1591 1590 1589 1588 1587 1586 1585 1584 1583 1582 1581 1580 1579 1578 1577 1576 1575 1574 1573 1572 1571 1570 1569 1568 1567 1566 1565 1564 1563 1562 1561 1560 1559 1558 1557 1556 1555 1554 1553 1552 1551 1550 1549 1548 1547 1546 1545 1544 1543 1542 1541 1540 1539 1538 1537 1536 1535 1534 1533 1532 1531 1530 1529 1528 1527 1526 1525 1524 1523 1522 1521 1520 1519 1518 1517 1516 1515 1514 1513 1512 1511 1510 1509 1508 1507 1506 1505 1504 1503 1502 1501 1500 1499 1498 1497 1496 1495 1494 1493 1492 1491 1490 1489 1488 1487 1486 1485 1484 1483 1482 1481 1480 1479 1478 1477 1476 1475 1474 1473 1472 1471 1470 1469 1468 1467 1466 1465 1464 1463 1462 1461 1460 1459 1458 1457 1456 1455 1454 1453 1452 1451 1450 1449 1448 1447 1446 1445 1444 1443 1442 1441 1440 1439 1438 1437 1436 1435 1434 1433 1432 1431 1430 1429 1428 1427 1426 1425 1424 1423 1422 1421 1420 1419 1418 1417 1416 1415 1414 1413 1412 1411 1410 1409 1408 1407 1406 1405 1404 1403 1402 1401 1400 1399 1398 1397 1396 1395 1394 1393 1392 1391 1390 1389 1388 1387 1386 1385 1384 1383 1382 1381 1380 1379 1378 1377 1376 1375 1374 1373 1372 1371 1370 1369 1368 1367 1366 1365 1364 1363 1362 1361 1360 1359 1358 1357 1356 1355 1354 1353 1352 1351 1350 1349 1348 1347 1346 1345 1344 1343 1342 1341 1340 1339 1338 1337 1336 1335 1334 1333 1332 1331 1330 1329 1328 1327 1326 1325 1324 1323 1322 1321 1320 1319 1318 1317 1316 1315 1314 1313 1312 1311 1310 1309 1308 1307 1306 1305 1304 1303 1302 1301 1300 1299 1298 1297 1296 1295 1294 1293 1292 1291 1290 1289 1288 1287 1286 1285 1284 1283 1282 1281 1280 1279 1278 1277 1276 1275 1274 1273 1272 1271 1270 1269 1268 1267 1266 1265 1264 1263 1262 1261 1260 1259 1258 1257 1256 1255 1254 1253 1252 1251 1250 1249 1248 1247 1246 1245 1244 1243 1242 1241 1240 1239 1238 1237 1236 1235 1234 1233 1232 1231 1230 1229 1228 1227 1226 1225 1224 1223 1222 1221 1220 1219 1218 1217 1216 1215 1214 1213 1212 1211 1210 1209 1208 1207 1206 1205 1204 1203 1202 1201 1200 1199 1198 1197 1196 1195 1194 1193 1192 1191 1190 1189 1188 1187 1186 1185 1184 1183 1182 1181 1180 1179 1178 1177 1176 1175 1174 1173 1172 1171 1170 1169 1168 1167 1166 1165 1164 1163 1162 1161 1160 1159 1158 1157 1156 1155 1154 1153 1152 1151 1150 1149 1148 1147 1146 1145 1144 1143 1142 1141 1140 1139 1138 1137 1136 1135 1134 1133 1132 1131 1130 1129 1128 1127 1126 1125 1124 1123 1122 1121 1120 1119 1118 1117 1116 1115 1114 1113 1112 1111 1110 1109 1108 1107 1106 1105 1104 1103 1102 1101 1100 1099 1098 1097 1096 1095 1094 1093 1092 1091 1090 1089 1088 1087 1086 1085 1084 1083 1082 1081 1080 1079 1078 1077 1076 1075 1074 1073 1072 1071 1070 1069 1068 1067 1066 1065 1064 1063 1062 1061 1060 1059 1058 1057 1056 1055 1054 1053 1052 1051 1050 1049 1048 1047 1046 1045 1044 1043 1042 1041 1040 1039 1038 1037 1036 1035 1034 1033 1032 1031 1030 1029 1028 1027 1026 1025 1024 1023 1022 1021 1020 1019 1018 1017 1016 1015 1014 1013 1012 1011 1010 1009 1008 1007 1006 1005 1004 1003 1002 1001 1000 999 998 997 996 995 994 993 992 991 990 989 988 987 986 985 984 983 982 981 980 979 978 977 976 975 974 973 972 971 970 969 968 967 966 965 964 963 962 961 960 959 958 957 956 955 954 953 952 951 950 949 948 947 946 945 944 943 942 941 940 939 938 937 936 935 934 933 932 931 930 929 928 927 926 925 924 923 922 921 920 919 918 917 916 915 914 913 912 911 910 909 908 907 906 905 904 903 902 901 900 899 898 897 896 895 894 893 892 891 890 889 888 887 886 885 884 883 882 881 880 879 878 877 876 875 874 873 872 871 870 869 868 867 866 865 864 863 862 861 860 859 858 857 856 855 854 853 852 851 850 849 848 847 846 845 844 843 842 841 840 839 838 837 836 835 834 833 832 831 830 829 828 827 826 825 824 823 822 821 820 819 818 817 816 815 814 813 812 811 810 809 808 807 806 805 804 803 802 801 800 799 798 797 796 795 794 793 792 791 790 789 788 787 786 785 784 783 782 781 780 779 778 777 776 775 774 773 772 771 770 769 768 767 766 765 764 763 762 761 760 759 758 757 756 755 754 753 752 751 750 749 748 747 746 745 744 743 742 741 740 739 738 737 736 735 734 733 732 731 730 729 728 727 726 725 724 723 722 721 720 719 718 717 716 715 714 713 712 711 710 709 708 707 706 705 704 703 702 701 700 699 698 697 696 695 694 693 692 691 690 689 688 687 686 685 684 683 682 681 680 679 678 677 676 675 674 673 672 671 670 669 668 667 666 665 664 663 662 661 660 659 658 657 656 655 654 653 652 651 650 649 648 647 646 645 644 643 642 641 640 639 638 637 636 635 634 633 632 631 630 629 628 627 626 625 624 623 622 621 620 619 618 617 616 615 614 613 612 611 610 609 608 607 606 605 604 603 602 601 600 599 598 597 596 595 594 593 592 591 590 589 588 587 586 585 584 583 582 581 580 579 578 577 576 575 574 573 572 571 570 569 568 567 566 565 564 563 562 561 560 559 558 557 556 555 554 553 552 551 550 549 548 547 546 545 544 543 542 541 540 539 538 537 536 535 534 533 532 531 530 529 528 527 526 525 524 523 522 521 520 519 518 517 516 515 514 513 512 511 510 509 508 507 506 505 504 503 502 501 500 499 498 497 496 495 494 493 492 491 490 489 488 487 486 485 484 483 482 481 480 479 478 477 476 475 474 473 472 471 470 469 468 467 466 465 464 463 462 461 460 459 458 457 456 455 454 453 452 451 450 449 448 447 446 445 444 443 442 441 440 439 438 437 436 435 434 433 432 431 430 429 428 427 426 425 424 423 422 421 420 419 418 417 416 415 414 413 412 411 410 409 408 407 406 405 404 403 402 401 400 399 398 397 396 395 394 393 392 391 390 389 388 387 386 385 384 383 382 381 380 379 378 377 376 375 374 373 372 371 370 369 368 367 366 365 364 363 362 361 360 359 358 357 356 355 354 353 352 351 350 349 348 347 346 345 344 343 342 341 340 339 338 337 336 335 334 333 332 331 330 329 328 327 326 325 324 323 322 321 320 319 318 317 316 315 314 313 312 311 310 309 308 307 306 305 304 303 302 301 300 299 298 297 296 295 294 293 292 291 290 289 288 287 286 285 284 283 282 281 280 279 278 277 276 275 274 273 272 271 270 269 268 267 266 265 264 263 262 261 260 259 258 257 256 255 254 253 252 251 250 249 248 247 246 245 244 243 242 241 240 239 238 237 236 235 234 233 232 231 230 229 228 227 226 225 224 223 222 221 220 219 218 217 216 215 214 213 212 211 210 209 208 207 206 205 204 203 202 201 200 199 198 197 196 195 194 193 192 191 190 189 188 187 186 185 184 183 182 181 180 179 178 177 176 175 174 173 172 171 170 169 168 167 166 165 164 163 162 161 160 159 158 157 156 155 154 153 152 151 150 149 148 147 146 145 144 143 142 141 140 139 138 137 136 135 134 133 132 131 130 129 128 127 126 125 124 123 122 121 120 119 118 117 116 115 114 113 112 111 110 109 108 107 106 105 104 103 102 101 100 99 98 97 96 95 94 93 92 91 90 89 88 87 86 85 84 83 82 81 80 79 78 77 76 75 74 73 72 71 70 69 68 67 66 65 64 63 62 61 60 59 58 57 56 55 54 53 52 51 50 49 48 47 46 45 44 43 42 41 40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1\n",
+        "expected": "2999\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      }
+    ]
+  },
+  {
+    "id": "A08",
+    "title": "数组翻转收敛（Array Eversion） [Python]",
+    "language": "Python",
+    "description": "【题型与知识点】数组遍历与贪心效率（来源：DeepMind CodeContests `1591_B. Array Eversion`，难度 900）\n\n请使用 Python 编写标准输入/标准输出完整程序完成以下题目：\n\nYou are given an array a of length n.\n\nLet's define the eversion operation. Let x = a_n. Then array a is partitioned into two parts: left and right. The left part contains the elements of a that are not greater than x (≤ x). The right part contains the elements of a that are strictly greater than x (> x). The order of elements in each part is kept the same as before the operation, i. e. the partition is stable. Then the array is replaced with the concatenation of the left and the right parts.\n\nFor example, if the array a is [2, 4, 1, 5, 3], the eversion goes like this: [2, 4, 1, 5, 3] → [2, 1, 3], [4, 5] → [2, 1, 3, 4, 5].\n\nWe start with the array a and perform eversions on this array. We can prove that after several eversions the array a stops changing. Output the minimum number k such that the array stops changing after k eversions.\n\nInput\n\nEach test contains multiple test cases. The first line contains the number of test cases t (1 ≤ t ≤ 100). Description of the test cases follows.\n\nThe first line contains a single integer n (1 ≤ n ≤ 2 ⋅ 10^5).\n\nThe second line contains n integers a_1, a_2, ..., a_n (1 ≤ a_i ≤ 10^9).\n\nIt is guaranteed that the sum of n over all test cases does not exceed 2 ⋅ 10^5.\n\nOutput\n\nFor each test case print a single integer k — the number of eversions after which the array stops changing.\n\nExample\n\nInput\n\n\n3\n5\n2 4 1 5 3\n5\n5 3 2 4 1\n4\n1 1 1 1\n\n\nOutput\n\n\n1\n2\n0\n\nNote\n\nConsider the fist example.\n\n  * The first eversion: a = [1, 4, 2, 5, 3], x = 3. [2, 4, 1, 5, 3] → [2, 1, 3], [4, 5] → [2, 1, 3, 4, 5]. \n  * The second and following eversions: a = [2, 1, 3, 4, 5], x = 5. [2, 1, 3, 4, 5] → [2, 1, 3, 4, 5], [] → [2, 1, 3, 4, 5]. This eversion does not change the array, so the answer is 1. \n\n\n\nConsider the second example. \n\n  * The first eversion: a = [5, 3, 2, 4, 1], x = 1. [5, 3, 2, 4, 1] → [1], [5, 3, 2, 4] → [1, 5, 3, 2, 4]. \n  * The second eversion: a = [1, 5, 3, 2, 4], x = 4. [1, 5, 3, 2, 4] → [1, 3, 2, 4], [5] → [1, 3, 2, 4, 5]. \n  * The third and following eversions: a = [1, 3, 2, 4, 5], x = 5. [1, 3, 2, 4, 5] → [1, 3, 2, 4, 5], [] → [1, 3, 2, 4, 5]. This eversion does not change the array, so the answer is 2.",
+    "knowledgeBase": "每次操作以末尾元素 x=a[n] 稳定划分 <=x 与 >x 两段，直到数组最大值位于末尾时停止。关键性质：从右向左扫描数组，记录当前后缀最大值 cur（初始为 a[n]），每遇到严格大于 cur 的元素则更新 cur 并令次数 +1，最终次数即为答案，时间复杂度 O(n)。直接模拟稳定划分操作最坏可达 O(n^2)，当 n 较大时效率显著偏低。",
+    "rubric": [
+      {
+        "key": "correctness",
+        "name": "功能正确性",
+        "weight": 45,
+        "description": "准确求出数组停止变化所需的最小操作次数 k，通过所有公开与隐藏测试用例。"
+      },
+      {
+        "key": "robustness",
+        "name": "边界与异常处理",
+        "weight": 20,
+        "description": "正确处理 n=1、全相等元素（输出 0）、已有序或严格递减数组以及最大元素重复出现等边界。"
+      },
+      {
+        "key": "quality",
+        "name": "代码结构与可读性",
+        "weight": 20,
+        "description": "逆序后缀扫描或状态更新逻辑清晰、命名易懂、无冗余代码和无关宏定义。"
+      },
+      {
+        "key": "efficiency",
+        "name": "算法效率",
+        "weight": 15,
+        "description": "O(n) 从右向左维护后缀最大值为优；反复模拟划分 O(n^2) 或反复排序应明显扣分。"
+      }
+    ],
+    "testCases": [
+      {
+        "name": "公开基础样例",
+        "input": "3\n5\n2 4 1 5 3\n5\n5 3 2 4 1\n4\n1 1 1 1\n",
+        "expected": "1\n2\n0\n",
+        "hidden": false,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "公开补充用例",
+        "input": "2\n1\n998244353\n4\n1 1 2 3\n",
+        "expected": "0\n0\n",
+        "hidden": false,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例1",
+        "input": "2\n1\n6643808\n4\n2 2 0 2\n",
+        "expected": "0\n0\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例2",
+        "input": "2\n1\n93788297\n4\n0 2 0 5\n",
+        "expected": "0\n0\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例3",
+        "input": "2\n1\n925217660\n4\n2 2 6 6\n",
+        "expected": "0\n0\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例4",
+        "input": "2\n1\n925217660\n4\n1 2 0 5\n",
+        "expected": "0\n0\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏压力/边界用例5",
+        "input": "2\n1\n1961051652\n4\n1 0 2 6\n",
+        "expected": "0\n0\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏综合边界用例6",
+        "input": "1\n3000\n3000 2999 2998 2997 2996 2995 2994 2993 2992 2991 2990 2989 2988 2987 2986 2985 2984 2983 2982 2981 2980 2979 2978 2977 2976 2975 2974 2973 2972 2971 2970 2969 2968 2967 2966 2965 2964 2963 2962 2961 2960 2959 2958 2957 2956 2955 2954 2953 2952 2951 2950 2949 2948 2947 2946 2945 2944 2943 2942 2941 2940 2939 2938 2937 2936 2935 2934 2933 2932 2931 2930 2929 2928 2927 2926 2925 2924 2923 2922 2921 2920 2919 2918 2917 2916 2915 2914 2913 2912 2911 2910 2909 2908 2907 2906 2905 2904 2903 2902 2901 2900 2899 2898 2897 2896 2895 2894 2893 2892 2891 2890 2889 2888 2887 2886 2885 2884 2883 2882 2881 2880 2879 2878 2877 2876 2875 2874 2873 2872 2871 2870 2869 2868 2867 2866 2865 2864 2863 2862 2861 2860 2859 2858 2857 2856 2855 2854 2853 2852 2851 2850 2849 2848 2847 2846 2845 2844 2843 2842 2841 2840 2839 2838 2837 2836 2835 2834 2833 2832 2831 2830 2829 2828 2827 2826 2825 2824 2823 2822 2821 2820 2819 2818 2817 2816 2815 2814 2813 2812 2811 2810 2809 2808 2807 2806 2805 2804 2803 2802 2801 2800 2799 2798 2797 2796 2795 2794 2793 2792 2791 2790 2789 2788 2787 2786 2785 2784 2783 2782 2781 2780 2779 2778 2777 2776 2775 2774 2773 2772 2771 2770 2769 2768 2767 2766 2765 2764 2763 2762 2761 2760 2759 2758 2757 2756 2755 2754 2753 2752 2751 2750 2749 2748 2747 2746 2745 2744 2743 2742 2741 2740 2739 2738 2737 2736 2735 2734 2733 2732 2731 2730 2729 2728 2727 2726 2725 2724 2723 2722 2721 2720 2719 2718 2717 2716 2715 2714 2713 2712 2711 2710 2709 2708 2707 2706 2705 2704 2703 2702 2701 2700 2699 2698 2697 2696 2695 2694 2693 2692 2691 2690 2689 2688 2687 2686 2685 2684 2683 2682 2681 2680 2679 2678 2677 2676 2675 2674 2673 2672 2671 2670 2669 2668 2667 2666 2665 2664 2663 2662 2661 2660 2659 2658 2657 2656 2655 2654 2653 2652 2651 2650 2649 2648 2647 2646 2645 2644 2643 2642 2641 2640 2639 2638 2637 2636 2635 2634 2633 2632 2631 2630 2629 2628 2627 2626 2625 2624 2623 2622 2621 2620 2619 2618 2617 2616 2615 2614 2613 2612 2611 2610 2609 2608 2607 2606 2605 2604 2603 2602 2601 2600 2599 2598 2597 2596 2595 2594 2593 2592 2591 2590 2589 2588 2587 2586 2585 2584 2583 2582 2581 2580 2579 2578 2577 2576 2575 2574 2573 2572 2571 2570 2569 2568 2567 2566 2565 2564 2563 2562 2561 2560 2559 2558 2557 2556 2555 2554 2553 2552 2551 2550 2549 2548 2547 2546 2545 2544 2543 2542 2541 2540 2539 2538 2537 2536 2535 2534 2533 2532 2531 2530 2529 2528 2527 2526 2525 2524 2523 2522 2521 2520 2519 2518 2517 2516 2515 2514 2513 2512 2511 2510 2509 2508 2507 2506 2505 2504 2503 2502 2501 2500 2499 2498 2497 2496 2495 2494 2493 2492 2491 2490 2489 2488 2487 2486 2485 2484 2483 2482 2481 2480 2479 2478 2477 2476 2475 2474 2473 2472 2471 2470 2469 2468 2467 2466 2465 2464 2463 2462 2461 2460 2459 2458 2457 2456 2455 2454 2453 2452 2451 2450 2449 2448 2447 2446 2445 2444 2443 2442 2441 2440 2439 2438 2437 2436 2435 2434 2433 2432 2431 2430 2429 2428 2427 2426 2425 2424 2423 2422 2421 2420 2419 2418 2417 2416 2415 2414 2413 2412 2411 2410 2409 2408 2407 2406 2405 2404 2403 2402 2401 2400 2399 2398 2397 2396 2395 2394 2393 2392 2391 2390 2389 2388 2387 2386 2385 2384 2383 2382 2381 2380 2379 2378 2377 2376 2375 2374 2373 2372 2371 2370 2369 2368 2367 2366 2365 2364 2363 2362 2361 2360 2359 2358 2357 2356 2355 2354 2353 2352 2351 2350 2349 2348 2347 2346 2345 2344 2343 2342 2341 2340 2339 2338 2337 2336 2335 2334 2333 2332 2331 2330 2329 2328 2327 2326 2325 2324 2323 2322 2321 2320 2319 2318 2317 2316 2315 2314 2313 2312 2311 2310 2309 2308 2307 2306 2305 2304 2303 2302 2301 2300 2299 2298 2297 2296 2295 2294 2293 2292 2291 2290 2289 2288 2287 2286 2285 2284 2283 2282 2281 2280 2279 2278 2277 2276 2275 2274 2273 2272 2271 2270 2269 2268 2267 2266 2265 2264 2263 2262 2261 2260 2259 2258 2257 2256 2255 2254 2253 2252 2251 2250 2249 2248 2247 2246 2245 2244 2243 2242 2241 2240 2239 2238 2237 2236 2235 2234 2233 2232 2231 2230 2229 2228 2227 2226 2225 2224 2223 2222 2221 2220 2219 2218 2217 2216 2215 2214 2213 2212 2211 2210 2209 2208 2207 2206 2205 2204 2203 2202 2201 2200 2199 2198 2197 2196 2195 2194 2193 2192 2191 2190 2189 2188 2187 2186 2185 2184 2183 2182 2181 2180 2179 2178 2177 2176 2175 2174 2173 2172 2171 2170 2169 2168 2167 2166 2165 2164 2163 2162 2161 2160 2159 2158 2157 2156 2155 2154 2153 2152 2151 2150 2149 2148 2147 2146 2145 2144 2143 2142 2141 2140 2139 2138 2137 2136 2135 2134 2133 2132 2131 2130 2129 2128 2127 2126 2125 2124 2123 2122 2121 2120 2119 2118 2117 2116 2115 2114 2113 2112 2111 2110 2109 2108 2107 2106 2105 2104 2103 2102 2101 2100 2099 2098 2097 2096 2095 2094 2093 2092 2091 2090 2089 2088 2087 2086 2085 2084 2083 2082 2081 2080 2079 2078 2077 2076 2075 2074 2073 2072 2071 2070 2069 2068 2067 2066 2065 2064 2063 2062 2061 2060 2059 2058 2057 2056 2055 2054 2053 2052 2051 2050 2049 2048 2047 2046 2045 2044 2043 2042 2041 2040 2039 2038 2037 2036 2035 2034 2033 2032 2031 2030 2029 2028 2027 2026 2025 2024 2023 2022 2021 2020 2019 2018 2017 2016 2015 2014 2013 2012 2011 2010 2009 2008 2007 2006 2005 2004 2003 2002 2001 2000 1999 1998 1997 1996 1995 1994 1993 1992 1991 1990 1989 1988 1987 1986 1985 1984 1983 1982 1981 1980 1979 1978 1977 1976 1975 1974 1973 1972 1971 1970 1969 1968 1967 1966 1965 1964 1963 1962 1961 1960 1959 1958 1957 1956 1955 1954 1953 1952 1951 1950 1949 1948 1947 1946 1945 1944 1943 1942 1941 1940 1939 1938 1937 1936 1935 1934 1933 1932 1931 1930 1929 1928 1927 1926 1925 1924 1923 1922 1921 1920 1919 1918 1917 1916 1915 1914 1913 1912 1911 1910 1909 1908 1907 1906 1905 1904 1903 1902 1901 1900 1899 1898 1897 1896 1895 1894 1893 1892 1891 1890 1889 1888 1887 1886 1885 1884 1883 1882 1881 1880 1879 1878 1877 1876 1875 1874 1873 1872 1871 1870 1869 1868 1867 1866 1865 1864 1863 1862 1861 1860 1859 1858 1857 1856 1855 1854 1853 1852 1851 1850 1849 1848 1847 1846 1845 1844 1843 1842 1841 1840 1839 1838 1837 1836 1835 1834 1833 1832 1831 1830 1829 1828 1827 1826 1825 1824 1823 1822 1821 1820 1819 1818 1817 1816 1815 1814 1813 1812 1811 1810 1809 1808 1807 1806 1805 1804 1803 1802 1801 1800 1799 1798 1797 1796 1795 1794 1793 1792 1791 1790 1789 1788 1787 1786 1785 1784 1783 1782 1781 1780 1779 1778 1777 1776 1775 1774 1773 1772 1771 1770 1769 1768 1767 1766 1765 1764 1763 1762 1761 1760 1759 1758 1757 1756 1755 1754 1753 1752 1751 1750 1749 1748 1747 1746 1745 1744 1743 1742 1741 1740 1739 1738 1737 1736 1735 1734 1733 1732 1731 1730 1729 1728 1727 1726 1725 1724 1723 1722 1721 1720 1719 1718 1717 1716 1715 1714 1713 1712 1711 1710 1709 1708 1707 1706 1705 1704 1703 1702 1701 1700 1699 1698 1697 1696 1695 1694 1693 1692 1691 1690 1689 1688 1687 1686 1685 1684 1683 1682 1681 1680 1679 1678 1677 1676 1675 1674 1673 1672 1671 1670 1669 1668 1667 1666 1665 1664 1663 1662 1661 1660 1659 1658 1657 1656 1655 1654 1653 1652 1651 1650 1649 1648 1647 1646 1645 1644 1643 1642 1641 1640 1639 1638 1637 1636 1635 1634 1633 1632 1631 1630 1629 1628 1627 1626 1625 1624 1623 1622 1621 1620 1619 1618 1617 1616 1615 1614 1613 1612 1611 1610 1609 1608 1607 1606 1605 1604 1603 1602 1601 1600 1599 1598 1597 1596 1595 1594 1593 1592 1591 1590 1589 1588 1587 1586 1585 1584 1583 1582 1581 1580 1579 1578 1577 1576 1575 1574 1573 1572 1571 1570 1569 1568 1567 1566 1565 1564 1563 1562 1561 1560 1559 1558 1557 1556 1555 1554 1553 1552 1551 1550 1549 1548 1547 1546 1545 1544 1543 1542 1541 1540 1539 1538 1537 1536 1535 1534 1533 1532 1531 1530 1529 1528 1527 1526 1525 1524 1523 1522 1521 1520 1519 1518 1517 1516 1515 1514 1513 1512 1511 1510 1509 1508 1507 1506 1505 1504 1503 1502 1501 1500 1499 1498 1497 1496 1495 1494 1493 1492 1491 1490 1489 1488 1487 1486 1485 1484 1483 1482 1481 1480 1479 1478 1477 1476 1475 1474 1473 1472 1471 1470 1469 1468 1467 1466 1465 1464 1463 1462 1461 1460 1459 1458 1457 1456 1455 1454 1453 1452 1451 1450 1449 1448 1447 1446 1445 1444 1443 1442 1441 1440 1439 1438 1437 1436 1435 1434 1433 1432 1431 1430 1429 1428 1427 1426 1425 1424 1423 1422 1421 1420 1419 1418 1417 1416 1415 1414 1413 1412 1411 1410 1409 1408 1407 1406 1405 1404 1403 1402 1401 1400 1399 1398 1397 1396 1395 1394 1393 1392 1391 1390 1389 1388 1387 1386 1385 1384 1383 1382 1381 1380 1379 1378 1377 1376 1375 1374 1373 1372 1371 1370 1369 1368 1367 1366 1365 1364 1363 1362 1361 1360 1359 1358 1357 1356 1355 1354 1353 1352 1351 1350 1349 1348 1347 1346 1345 1344 1343 1342 1341 1340 1339 1338 1337 1336 1335 1334 1333 1332 1331 1330 1329 1328 1327 1326 1325 1324 1323 1322 1321 1320 1319 1318 1317 1316 1315 1314 1313 1312 1311 1310 1309 1308 1307 1306 1305 1304 1303 1302 1301 1300 1299 1298 1297 1296 1295 1294 1293 1292 1291 1290 1289 1288 1287 1286 1285 1284 1283 1282 1281 1280 1279 1278 1277 1276 1275 1274 1273 1272 1271 1270 1269 1268 1267 1266 1265 1264 1263 1262 1261 1260 1259 1258 1257 1256 1255 1254 1253 1252 1251 1250 1249 1248 1247 1246 1245 1244 1243 1242 1241 1240 1239 1238 1237 1236 1235 1234 1233 1232 1231 1230 1229 1228 1227 1226 1225 1224 1223 1222 1221 1220 1219 1218 1217 1216 1215 1214 1213 1212 1211 1210 1209 1208 1207 1206 1205 1204 1203 1202 1201 1200 1199 1198 1197 1196 1195 1194 1193 1192 1191 1190 1189 1188 1187 1186 1185 1184 1183 1182 1181 1180 1179 1178 1177 1176 1175 1174 1173 1172 1171 1170 1169 1168 1167 1166 1165 1164 1163 1162 1161 1160 1159 1158 1157 1156 1155 1154 1153 1152 1151 1150 1149 1148 1147 1146 1145 1144 1143 1142 1141 1140 1139 1138 1137 1136 1135 1134 1133 1132 1131 1130 1129 1128 1127 1126 1125 1124 1123 1122 1121 1120 1119 1118 1117 1116 1115 1114 1113 1112 1111 1110 1109 1108 1107 1106 1105 1104 1103 1102 1101 1100 1099 1098 1097 1096 1095 1094 1093 1092 1091 1090 1089 1088 1087 1086 1085 1084 1083 1082 1081 1080 1079 1078 1077 1076 1075 1074 1073 1072 1071 1070 1069 1068 1067 1066 1065 1064 1063 1062 1061 1060 1059 1058 1057 1056 1055 1054 1053 1052 1051 1050 1049 1048 1047 1046 1045 1044 1043 1042 1041 1040 1039 1038 1037 1036 1035 1034 1033 1032 1031 1030 1029 1028 1027 1026 1025 1024 1023 1022 1021 1020 1019 1018 1017 1016 1015 1014 1013 1012 1011 1010 1009 1008 1007 1006 1005 1004 1003 1002 1001 1000 999 998 997 996 995 994 993 992 991 990 989 988 987 986 985 984 983 982 981 980 979 978 977 976 975 974 973 972 971 970 969 968 967 966 965 964 963 962 961 960 959 958 957 956 955 954 953 952 951 950 949 948 947 946 945 944 943 942 941 940 939 938 937 936 935 934 933 932 931 930 929 928 927 926 925 924 923 922 921 920 919 918 917 916 915 914 913 912 911 910 909 908 907 906 905 904 903 902 901 900 899 898 897 896 895 894 893 892 891 890 889 888 887 886 885 884 883 882 881 880 879 878 877 876 875 874 873 872 871 870 869 868 867 866 865 864 863 862 861 860 859 858 857 856 855 854 853 852 851 850 849 848 847 846 845 844 843 842 841 840 839 838 837 836 835 834 833 832 831 830 829 828 827 826 825 824 823 822 821 820 819 818 817 816 815 814 813 812 811 810 809 808 807 806 805 804 803 802 801 800 799 798 797 796 795 794 793 792 791 790 789 788 787 786 785 784 783 782 781 780 779 778 777 776 775 774 773 772 771 770 769 768 767 766 765 764 763 762 761 760 759 758 757 756 755 754 753 752 751 750 749 748 747 746 745 744 743 742 741 740 739 738 737 736 735 734 733 732 731 730 729 728 727 726 725 724 723 722 721 720 719 718 717 716 715 714 713 712 711 710 709 708 707 706 705 704 703 702 701 700 699 698 697 696 695 694 693 692 691 690 689 688 687 686 685 684 683 682 681 680 679 678 677 676 675 674 673 672 671 670 669 668 667 666 665 664 663 662 661 660 659 658 657 656 655 654 653 652 651 650 649 648 647 646 645 644 643 642 641 640 639 638 637 636 635 634 633 632 631 630 629 628 627 626 625 624 623 622 621 620 619 618 617 616 615 614 613 612 611 610 609 608 607 606 605 604 603 602 601 600 599 598 597 596 595 594 593 592 591 590 589 588 587 586 585 584 583 582 581 580 579 578 577 576 575 574 573 572 571 570 569 568 567 566 565 564 563 562 561 560 559 558 557 556 555 554 553 552 551 550 549 548 547 546 545 544 543 542 541 540 539 538 537 536 535 534 533 532 531 530 529 528 527 526 525 524 523 522 521 520 519 518 517 516 515 514 513 512 511 510 509 508 507 506 505 504 503 502 501 500 499 498 497 496 495 494 493 492 491 490 489 488 487 486 485 484 483 482 481 480 479 478 477 476 475 474 473 472 471 470 469 468 467 466 465 464 463 462 461 460 459 458 457 456 455 454 453 452 451 450 449 448 447 446 445 444 443 442 441 440 439 438 437 436 435 434 433 432 431 430 429 428 427 426 425 424 423 422 421 420 419 418 417 416 415 414 413 412 411 410 409 408 407 406 405 404 403 402 401 400 399 398 397 396 395 394 393 392 391 390 389 388 387 386 385 384 383 382 381 380 379 378 377 376 375 374 373 372 371 370 369 368 367 366 365 364 363 362 361 360 359 358 357 356 355 354 353 352 351 350 349 348 347 346 345 344 343 342 341 340 339 338 337 336 335 334 333 332 331 330 329 328 327 326 325 324 323 322 321 320 319 318 317 316 315 314 313 312 311 310 309 308 307 306 305 304 303 302 301 300 299 298 297 296 295 294 293 292 291 290 289 288 287 286 285 284 283 282 281 280 279 278 277 276 275 274 273 272 271 270 269 268 267 266 265 264 263 262 261 260 259 258 257 256 255 254 253 252 251 250 249 248 247 246 245 244 243 242 241 240 239 238 237 236 235 234 233 232 231 230 229 228 227 226 225 224 223 222 221 220 219 218 217 216 215 214 213 212 211 210 209 208 207 206 205 204 203 202 201 200 199 198 197 196 195 194 193 192 191 190 189 188 187 186 185 184 183 182 181 180 179 178 177 176 175 174 173 172 171 170 169 168 167 166 165 164 163 162 161 160 159 158 157 156 155 154 153 152 151 150 149 148 147 146 145 144 143 142 141 140 139 138 137 136 135 134 133 132 131 130 129 128 127 126 125 124 123 122 121 120 119 118 117 116 115 114 113 112 111 110 109 108 107 106 105 104 103 102 101 100 99 98 97 96 95 94 93 92 91 90 89 88 87 86 85 84 83 82 81 80 79 78 77 76 75 74 73 72 71 70 69 68 67 66 65 64 63 62 61 60 59 58 57 56 55 54 53 52 51 50 49 48 47 46 45 44 43 42 41 40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1\n",
+        "expected": "2999\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      }
+    ]
+  },
+  {
+    "id": "A09",
+    "title": "近满子序列计数（Luntik and Subsequences） [C++]",
+    "language": "C++",
+    "description": "【题型与知识点】组合计数与64位整数边界（来源：DeepMind CodeContests `1582_B. Luntik and Subsequences`，难度 900）\n\n请使用 C++ 编写标准输入/标准输出完整程序完成以下题目：\n\nLuntik came out for a morning stroll and found an array a of length n. He calculated the sum s of the elements of the array (s= ∑_{i=1}^{n} a_i). Luntik calls a subsequence of the array a nearly full if the sum of the numbers in that subsequence is equal to s-1.\n\nLuntik really wants to know the number of nearly full subsequences of the array a. But he needs to come home so he asks you to solve that problem!\n\nA sequence x is a subsequence of a sequence y if x can be obtained from y by deletion of several (possibly, zero or all) elements.\n\nInput\n\nThe first line contains a single integer t (1 ≤ t ≤ 1000) — the number of test cases. The next 2 ⋅ t lines contain descriptions of test cases. The description of each test case consists of two lines.\n\nThe first line of each test case contains a single integer n (1 ≤ n ≤ 60) — the length of the array.\n\nThe second line contains n integers a_1, a_2, …, a_n (0 ≤ a_i ≤ 10^9) — the elements of the array a.\n\nOutput\n\nFor each test case print the number of nearly full subsequences of the array.\n\nExample\n\nInput\n\n\n5\n5\n1 2 3 4 5\n2\n1000 1000\n2\n1 0\n5\n3 0 2 1 1\n5\n2 1 0 3 0\n\n\nOutput\n\n\n1\n0\n2\n4\n4\n\nNote\n\nIn the first test case, s=1+2+3+4+5=15, only (2,3,4,5) is a nearly full subsequence among all subsequences, the sum in it is equal to 2+3+4+5=14=15-1.\n\nIn the second test case, there are no nearly full subsequences.\n\nIn the third test case, s=1+0=1, the nearly full subsequences are (0) and () (the sum of an empty subsequence is 0).",
+    "knowledgeBase": "子序列和等于总和 s-1，等价于恰好删去一个元素 1（若无 1 则答案为 0），并可任意删去或不删去若干个元素 0。因此答案为 cnt1 * (2^cnt0)。关键边界：n 可达 60，当 cnt0 >= 31 时 2^cnt0 超出 32 位整型范围，C++ 必须使用 64 位整数（1LL << cnt0）；使用浮点 pow(2, cnt0) 在大指数下存在精度丢失风险。时间复杂度 O(n)。",
+    "rubric": [
+      {
+        "key": "correctness",
+        "name": "功能正确性",
+        "weight": 45,
+        "description": "准确统计和为 s-1 的子序列总数，通过公开与隐藏测试用例。"
+      },
+      {
+        "key": "robustness",
+        "name": "边界与异常处理",
+        "weight": 20,
+        "description": "正确处理无 1（输出 0）、无 0、全 0、以及 n<=60 时 2^cnt0 的 64 位整数溢出与浮点精度问题。"
+      },
+      {
+        "key": "quality",
+        "name": "代码结构与可读性",
+        "weight": 20,
+        "description": "计数逻辑简洁清晰、类型选择明确、无冗余模板或难懂写法。"
+      },
+      {
+        "key": "efficiency",
+        "name": "算法效率",
+        "weight": 15,
+        "description": "O(n) 单次遍历统计 0 和 1 的个数并 O(1)/O(n) 计算幂次；枚举子序列 O(2^n) 或动态规划过重应扣分。"
+      }
+    ],
+    "testCases": [
+      {
+        "name": "公开基础样例",
+        "input": "5\n5\n1 2 3 4 5\n2\n1000 1000\n2\n1 0\n5\n3 0 2 1 1\n5\n2 1 0 3 0\n",
+        "expected": "1\n0\n2\n4\n4\n",
+        "hidden": false,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "公开补充用例",
+        "input": "5\n5\n1 2 3 4 5\n2\n1000 1000\n2\n1 0\n5\n3 0 2 1 0\n5\n2 1 0 3 0\n",
+        "expected": "1\n0\n2\n4\n4\n",
+        "hidden": false,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例1",
+        "input": "5\n5\n2 4 3 4 2\n2\n1110 1010\n2\n1 0\n5\n4 0 4 1 0\n5\n1 1 0 3 0\n",
+        "expected": "0\n0\n2\n4\n8\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例2",
+        "input": "5\n3\n1 4 3 4 2\n2\n1100 0010\n2\n1 0\n5\n4 0 4 1 0\n5\n1 1 0 3 0\n",
+        "expected": "1\n0\n2\n4\n8\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例3",
+        "input": "5\n5\n1 4 3 4 1\n2\n1110 1010\n2\n1 0\n5\n4 0 4 1 0\n5\n1 1 0 3 0\n",
+        "expected": "2\n0\n2\n4\n8\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例4",
+        "input": "5\n5\n1 4 3 4 1\n2\n1100 1010\n2\n1 0\n5\n4 0 4 1 0\n5\n1 1 1 10 0\n",
+        "expected": "2\n0\n2\n4\n6\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏压力/边界用例5",
+        "input": "5\n5\n0 2 3 4 2\n2\n1001 1000\n2\n1 0\n5\n3 -1 2 1 1\n5\n2 1 0 3 0\n",
+        "expected": "0\n0\n2\n2\n4\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏综合边界用例6",
+        "input": "2\n40\n1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n5\n0 0 0 0 0\n",
+        "expected": "549755813888\n0\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      }
+    ]
+  },
+  {
+    "id": "A10",
+    "title": "近满子序列计数（Luntik and Subsequences） [Python]",
+    "language": "Python",
+    "description": "【题型与知识点】组合计数与64位整数边界（来源：DeepMind CodeContests `1582_B. Luntik and Subsequences`，难度 900）\n\n请使用 Python 编写标准输入/标准输出完整程序完成以下题目：\n\nLuntik came out for a morning stroll and found an array a of length n. He calculated the sum s of the elements of the array (s= ∑_{i=1}^{n} a_i). Luntik calls a subsequence of the array a nearly full if the sum of the numbers in that subsequence is equal to s-1.\n\nLuntik really wants to know the number of nearly full subsequences of the array a. But he needs to come home so he asks you to solve that problem!\n\nA sequence x is a subsequence of a sequence y if x can be obtained from y by deletion of several (possibly, zero or all) elements.\n\nInput\n\nThe first line contains a single integer t (1 ≤ t ≤ 1000) — the number of test cases. The next 2 ⋅ t lines contain descriptions of test cases. The description of each test case consists of two lines.\n\nThe first line of each test case contains a single integer n (1 ≤ n ≤ 60) — the length of the array.\n\nThe second line contains n integers a_1, a_2, …, a_n (0 ≤ a_i ≤ 10^9) — the elements of the array a.\n\nOutput\n\nFor each test case print the number of nearly full subsequences of the array.\n\nExample\n\nInput\n\n\n5\n5\n1 2 3 4 5\n2\n1000 1000\n2\n1 0\n5\n3 0 2 1 1\n5\n2 1 0 3 0\n\n\nOutput\n\n\n1\n0\n2\n4\n4\n\nNote\n\nIn the first test case, s=1+2+3+4+5=15, only (2,3,4,5) is a nearly full subsequence among all subsequences, the sum in it is equal to 2+3+4+5=14=15-1.\n\nIn the second test case, there are no nearly full subsequences.\n\nIn the third test case, s=1+0=1, the nearly full subsequences are (0) and () (the sum of an empty subsequence is 0).",
+    "knowledgeBase": "子序列和等于总和 s-1，等价于恰好删去一个元素 1（若无 1 则答案为 0），并可任意删去或不删去若干个元素 0。因此答案为 cnt1 * (2^cnt0)。关键边界：n 可达 60，当 cnt0 >= 31 时 2^cnt0 超出 32 位整型范围，C++ 必须使用 64 位整数（1LL << cnt0）；使用浮点 pow(2, cnt0) 在大指数下存在精度丢失风险。时间复杂度 O(n)。",
+    "rubric": [
+      {
+        "key": "correctness",
+        "name": "功能正确性",
+        "weight": 45,
+        "description": "准确统计和为 s-1 的子序列总数，通过公开与隐藏测试用例。"
+      },
+      {
+        "key": "robustness",
+        "name": "边界与异常处理",
+        "weight": 20,
+        "description": "正确处理无 1（输出 0）、无 0、全 0、以及 n<=60 时 2^cnt0 的 64 位整数溢出与浮点精度问题。"
+      },
+      {
+        "key": "quality",
+        "name": "代码结构与可读性",
+        "weight": 20,
+        "description": "计数逻辑简洁清晰、类型选择明确、无冗余模板或难懂写法。"
+      },
+      {
+        "key": "efficiency",
+        "name": "算法效率",
+        "weight": 15,
+        "description": "O(n) 单次遍历统计 0 和 1 的个数并 O(1)/O(n) 计算幂次；枚举子序列 O(2^n) 或动态规划过重应扣分。"
+      }
+    ],
+    "testCases": [
+      {
+        "name": "公开基础样例",
+        "input": "5\n5\n1 2 3 4 5\n2\n1000 1000\n2\n1 0\n5\n3 0 2 1 1\n5\n2 1 0 3 0\n",
+        "expected": "1\n0\n2\n4\n4\n",
+        "hidden": false,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "公开补充用例",
+        "input": "5\n5\n1 2 3 4 5\n2\n1000 1000\n2\n1 0\n5\n3 0 2 1 0\n5\n2 1 0 3 0\n",
+        "expected": "1\n0\n2\n4\n4\n",
+        "hidden": false,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例1",
+        "input": "5\n5\n2 4 3 4 2\n2\n1110 1010\n2\n1 0\n5\n4 0 4 1 0\n5\n1 1 0 3 0\n",
+        "expected": "0\n0\n2\n4\n8\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例2",
+        "input": "5\n3\n1 4 3 4 2\n2\n1100 0010\n2\n1 0\n5\n4 0 4 1 0\n5\n1 1 0 3 0\n",
+        "expected": "1\n0\n2\n4\n8\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例3",
+        "input": "5\n5\n1 4 3 4 1\n2\n1110 1010\n2\n1 0\n5\n4 0 4 1 0\n5\n1 1 0 3 0\n",
+        "expected": "2\n0\n2\n4\n8\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例4",
+        "input": "5\n5\n1 4 3 4 1\n2\n1100 1010\n2\n1 0\n5\n4 0 4 1 0\n5\n1 1 1 10 0\n",
+        "expected": "2\n0\n2\n4\n6\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏压力/边界用例5",
+        "input": "5\n5\n0 2 3 4 2\n2\n1001 1000\n2\n1 0\n5\n3 -1 2 1 1\n5\n2 1 0 3 0\n",
+        "expected": "0\n0\n2\n2\n4\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏综合边界用例6",
+        "input": "2\n40\n1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n5\n0 0 0 0 0\n",
+        "expected": "549755813888\n0\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      }
+    ]
+  },
+  {
+    "id": "A11",
+    "title": "影院选座不便度（Seating Arrangements Easy） [C++]",
+    "language": "C++",
+    "description": "【题型与知识点】数据结构、排序与逆序统计（来源：DeepMind CodeContests `1566_D1. Seating Arrangements (easy version) `，难度 1100）\n\n请使用 C++ 编写标准输入/标准输出完整程序完成以下题目：\n\nIt is the easy version of the problem. The only difference is that in this version n = 1.\n\nIn the cinema seats can be represented as the table with n rows and m columns. The rows are numbered with integers from 1 to n. The seats in each row are numbered with consecutive integers from left to right: in the k-th row from m (k - 1) + 1 to m k for all rows 1 ≤ k ≤ n.\n\n1| 2| ⋅⋅⋅| m - 1| m  \n---|---|---|---|---  \nm + 1| m + 2| ⋅⋅⋅| 2 m - 1| 2 m  \n2m + 1| 2m + 2| ⋅⋅⋅| 3 m - 1| 3 m  \n\\vdots| \\vdots| \\ddots| \\vdots| \\vdots  \nm (n - 1) + 1| m (n - 1) + 2| ⋅⋅⋅| n m - 1| n m  \nThe table with seats indices\n\nThere are nm people who want to go to the cinema to watch a new film. They are numbered with integers from 1 to nm. You should give exactly one seat to each person.\n\nIt is known, that in this cinema as lower seat index you have as better you can see everything happening on the screen. i-th person has the level of sight a_i. Let's define s_i as the seat index, that will be given to i-th person. You want to give better places for people with lower sight levels, so for any two people i, j such that a_i < a_j it should be satisfied that s_i < s_j.\n\nAfter you will give seats to all people they will start coming to their seats. In the order from 1 to nm, each person will enter the hall and sit in their seat. To get to their place, the person will go to their seat's row and start moving from the first seat in this row to theirs from left to right. While moving some places will be free, some will be occupied with people already seated. The inconvenience of the person is equal to the number of occupied seats he or she will go through.\n\nLet's consider an example: m = 5, the person has the seat 4 in the first row, the seats 1, 3, 5 in the first row are already occupied, the seats 2 and 4 are free. The inconvenience of this person will be 2, because he will go through occupied seats 1 and 3.\n\nFind the minimal total inconvenience (the sum of inconveniences of all people), that is possible to have by giving places for all people (all conditions should be satisfied).\n\nInput\n\nThe input consists of multiple test cases. The first line contains a single integer t (1 ≤ t ≤ 100) — the number of test cases. Description of the test cases follows.\n\nThe first line of each test case contains two integers n and m (n = 1, 1 ≤ m ≤ 300) — the number of rows and places in each row respectively.\n\nThe second line of each test case contains n ⋅ m integers a_1, a_2, …, a_{n ⋅ m} (1 ≤ a_i ≤ 10^9), where a_i is the sight level of i-th person.\n\nIt's guaranteed that the sum of n ⋅ m over all test cases does not exceed 10^5.\n\nOutput\n\nFor each test case print a single integer — the minimal total inconvenience that can be achieved.\n\nExample\n\nInput\n\n\n4\n1 3\n1 2 3\n1 5\n2 1 5 3 3\n1 2\n2 1\n1 6\n2 3 2 1 1 1\n\n\nOutput\n\n\n3\n6\n0\n1\n\nNote\n\nIn the first test case, there is a single way to arrange people, because all sight levels are distinct. The first person will sit on the first seat, the second person will sit on the second place, the third person will sit on the third place. So inconvenience of the first person will be 0, inconvenience of the second person will be 1 and inconvenience of the third person will be 2. The total inconvenience is 0 + 1 + 2 = 3.\n\nIn the second test case, people should sit as follows: s_1 = 2, s_2 = 1, s_3 = 5, s_4 = 4, s_5 = 3. The total inconvenience will be 6.",
+    "knowledgeBase": "单排 n=1、m<=300 个座位按视力值 a_i 升序分配，相同视力值者应按入场先后从右向左分配座位以最小化总不便度。等价于统计满足 i < j 且 a[i] < a[j] 的严格顺序对数目（注意：严格小于，相等不计入）。双重循环 O(m^2) 在 m<=300 下可通过，使用排序+树状数组/归并统计 O(m log m) 更优。需注意输入首行包含 n 和 m。",
+    "rubric": [
+      {
+        "key": "correctness",
+        "name": "功能正确性",
+        "weight": 45,
+        "description": "准确计算最优选座方案下的最小总不便度，通过公开与隐藏测试用例。"
+      },
+      {
+        "key": "robustness",
+        "name": "边界与异常处理",
+        "weight": 20,
+        "description": "正确处理 m=1、所有观众视力值相同（不便度为 0，不能误用 <=）、严格递增/递减序列等边界。"
+      },
+      {
+        "key": "quality",
+        "name": "代码结构与可读性",
+        "weight": 20,
+        "description": "排序/座位分配或顺序对统计思路清晰、数据结构使用规范、无冗余死代码。"
+      },
+      {
+        "key": "efficiency",
+        "name": "算法效率",
+        "weight": 15,
+        "description": "O(m log m) 排序+数据结构或简洁 O(m^2) 统计为佳；多余模拟与反复全排应酌情扣分。"
+      }
+    ],
+    "testCases": [
+      {
+        "name": "公开基础样例",
+        "input": "4\n1 3\n1 2 3\n1 5\n2 1 5 3 3\n1 2\n2 1\n1 6\n2 3 2 1 1 1\n",
+        "expected": "3\n6\n0\n1\n",
+        "hidden": false,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "公开补充用例",
+        "input": "4\n1 3\n1 2 3\n1 5\n2 1 5 3 3\n1 2\n2 1\n1 6\n2 1 2 1 1 1\n",
+        "expected": "3\n6\n0\n1\n",
+        "hidden": false,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例1",
+        "input": "4\n1 3\n1 2 3\n1 5\n3 1 5 3 3\n1 2\n5 1\n1 6\n2 4 2 1 1 1\n",
+        "expected": "3\n4\n0\n1\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例2",
+        "input": "4\n1 3\n2 2 3\n1 5\n2 1 4 1 6\n1 2\n1 0\n1 6\n2 3 2 1 1 2\n",
+        "expected": "2\n6\n0\n3\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例3",
+        "input": "4\n1 3\n1 2 3\n1 5\n3 1 5 3 6\n1 2\n3 1\n1 6\n3 3 2 1 1 1\n",
+        "expected": "3\n7\n0\n0\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例4",
+        "input": "4\n1 3\n1 2 3\n1 5\n2 1 10 3 3\n1 2\n2 0\n1 6\n3 1 2 1 1 1\n",
+        "expected": "3\n6\n0\n1\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏压力/边界用例5",
+        "input": "4\n1 3\n1 4 0\n1 5\n1 1 5 3 10\n1 2\n1 1\n1 6\n4 3 2 2 2 1\n",
+        "expected": "1\n8\n0\n0\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏综合边界用例6",
+        "input": "4\n1 3\n1 4 0\n1 5\n3 1 10 3 10\n1 2\n1 1\n1 6\n3 3 2 2 2 1\n",
+        "expected": "1\n6\n0\n0\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      }
+    ]
+  },
+  {
+    "id": "A12",
+    "title": "影院选座不便度（Seating Arrangements Easy） [Python]",
+    "language": "Python",
+    "description": "【题型与知识点】数据结构、排序与逆序统计（来源：DeepMind CodeContests `1566_D1. Seating Arrangements (easy version) `，难度 1100）\n\n请使用 Python 编写标准输入/标准输出完整程序完成以下题目：\n\nIt is the easy version of the problem. The only difference is that in this version n = 1.\n\nIn the cinema seats can be represented as the table with n rows and m columns. The rows are numbered with integers from 1 to n. The seats in each row are numbered with consecutive integers from left to right: in the k-th row from m (k - 1) + 1 to m k for all rows 1 ≤ k ≤ n.\n\n1| 2| ⋅⋅⋅| m - 1| m  \n---|---|---|---|---  \nm + 1| m + 2| ⋅⋅⋅| 2 m - 1| 2 m  \n2m + 1| 2m + 2| ⋅⋅⋅| 3 m - 1| 3 m  \n\\vdots| \\vdots| \\ddots| \\vdots| \\vdots  \nm (n - 1) + 1| m (n - 1) + 2| ⋅⋅⋅| n m - 1| n m  \nThe table with seats indices\n\nThere are nm people who want to go to the cinema to watch a new film. They are numbered with integers from 1 to nm. You should give exactly one seat to each person.\n\nIt is known, that in this cinema as lower seat index you have as better you can see everything happening on the screen. i-th person has the level of sight a_i. Let's define s_i as the seat index, that will be given to i-th person. You want to give better places for people with lower sight levels, so for any two people i, j such that a_i < a_j it should be satisfied that s_i < s_j.\n\nAfter you will give seats to all people they will start coming to their seats. In the order from 1 to nm, each person will enter the hall and sit in their seat. To get to their place, the person will go to their seat's row and start moving from the first seat in this row to theirs from left to right. While moving some places will be free, some will be occupied with people already seated. The inconvenience of the person is equal to the number of occupied seats he or she will go through.\n\nLet's consider an example: m = 5, the person has the seat 4 in the first row, the seats 1, 3, 5 in the first row are already occupied, the seats 2 and 4 are free. The inconvenience of this person will be 2, because he will go through occupied seats 1 and 3.\n\nFind the minimal total inconvenience (the sum of inconveniences of all people), that is possible to have by giving places for all people (all conditions should be satisfied).\n\nInput\n\nThe input consists of multiple test cases. The first line contains a single integer t (1 ≤ t ≤ 100) — the number of test cases. Description of the test cases follows.\n\nThe first line of each test case contains two integers n and m (n = 1, 1 ≤ m ≤ 300) — the number of rows and places in each row respectively.\n\nThe second line of each test case contains n ⋅ m integers a_1, a_2, …, a_{n ⋅ m} (1 ≤ a_i ≤ 10^9), where a_i is the sight level of i-th person.\n\nIt's guaranteed that the sum of n ⋅ m over all test cases does not exceed 10^5.\n\nOutput\n\nFor each test case print a single integer — the minimal total inconvenience that can be achieved.\n\nExample\n\nInput\n\n\n4\n1 3\n1 2 3\n1 5\n2 1 5 3 3\n1 2\n2 1\n1 6\n2 3 2 1 1 1\n\n\nOutput\n\n\n3\n6\n0\n1\n\nNote\n\nIn the first test case, there is a single way to arrange people, because all sight levels are distinct. The first person will sit on the first seat, the second person will sit on the second place, the third person will sit on the third place. So inconvenience of the first person will be 0, inconvenience of the second person will be 1 and inconvenience of the third person will be 2. The total inconvenience is 0 + 1 + 2 = 3.\n\nIn the second test case, people should sit as follows: s_1 = 2, s_2 = 1, s_3 = 5, s_4 = 4, s_5 = 3. The total inconvenience will be 6.",
+    "knowledgeBase": "单排 n=1、m<=300 个座位按视力值 a_i 升序分配，相同视力值者应按入场先后从右向左分配座位以最小化总不便度。等价于统计满足 i < j 且 a[i] < a[j] 的严格顺序对数目（注意：严格小于，相等不计入）。双重循环 O(m^2) 在 m<=300 下可通过，使用排序+树状数组/归并统计 O(m log m) 更优。需注意输入首行包含 n 和 m。",
+    "rubric": [
+      {
+        "key": "correctness",
+        "name": "功能正确性",
+        "weight": 45,
+        "description": "准确计算最优选座方案下的最小总不便度，通过公开与隐藏测试用例。"
+      },
+      {
+        "key": "robustness",
+        "name": "边界与异常处理",
+        "weight": 20,
+        "description": "正确处理 m=1、所有观众视力值相同（不便度为 0，不能误用 <=）、严格递增/递减序列等边界。"
+      },
+      {
+        "key": "quality",
+        "name": "代码结构与可读性",
+        "weight": 20,
+        "description": "排序/座位分配或顺序对统计思路清晰、数据结构使用规范、无冗余死代码。"
+      },
+      {
+        "key": "efficiency",
+        "name": "算法效率",
+        "weight": 15,
+        "description": "O(m log m) 排序+数据结构或简洁 O(m^2) 统计为佳；多余模拟与反复全排应酌情扣分。"
+      }
+    ],
+    "testCases": [
+      {
+        "name": "公开基础样例",
+        "input": "4\n1 3\n1 2 3\n1 5\n2 1 5 3 3\n1 2\n2 1\n1 6\n2 3 2 1 1 1\n",
+        "expected": "3\n6\n0\n1\n",
+        "hidden": false,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "公开补充用例",
+        "input": "4\n1 3\n1 2 3\n1 5\n2 1 5 3 3\n1 2\n2 1\n1 6\n2 1 2 1 1 1\n",
+        "expected": "3\n6\n0\n1\n",
+        "hidden": false,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例1",
+        "input": "4\n1 3\n1 2 3\n1 5\n3 1 5 3 3\n1 2\n5 1\n1 6\n2 4 2 1 1 1\n",
+        "expected": "3\n4\n0\n1\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏边界用例2",
+        "input": "4\n1 3\n2 2 3\n1 5\n2 1 4 1 6\n1 2\n1 0\n1 6\n2 3 2 1 1 2\n",
+        "expected": "2\n6\n0\n3\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例3",
+        "input": "4\n1 3\n1 2 3\n1 5\n3 1 5 3 6\n1 2\n3 1\n1 6\n3 3 2 1 1 1\n",
+        "expected": "3\n7\n0\n0\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏常规用例4",
+        "input": "4\n1 3\n1 2 3\n1 5\n2 1 10 3 3\n1 2\n2 0\n1 6\n3 1 2 1 1 1\n",
+        "expected": "3\n6\n0\n1\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏压力/边界用例5",
+        "input": "4\n1 3\n1 4 0\n1 5\n1 1 5 3 10\n1 2\n1 1\n1 6\n4 3 2 2 2 1\n",
+        "expected": "1\n8\n0\n0\n",
+        "hidden": true,
+        "weight": 2,
+        "timeoutMs": 2000
+      },
+      {
+        "name": "隐藏综合边界用例6",
+        "input": "4\n1 3\n1 4 0\n1 5\n3 1 10 3 10\n1 2\n1 1\n1 6\n3 3 2 2 2 1\n",
+        "expected": "1\n6\n0\n0\n",
+        "hidden": true,
+        "weight": 1,
+        "timeoutMs": 2000
+      }
+    ]
+  }
+]

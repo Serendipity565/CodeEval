@@ -4,7 +4,15 @@ import Courses from "./components/courses/Courses";
 import AssignmentProgress from "./components/courses/AssignmentProgress";
 import AssignmentActions from "./components/assessment/AssignmentActions";
 import CalibrationMemoryDialog from "./components/assessment/CalibrationMemoryDialog";
-import { FormEvent, lazy, Suspense, useEffect, useMemo, useState } from "react";
+import {
+  FormEvent,
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { ReactNode } from "react";
 import type {
   Assignment,
@@ -38,6 +46,9 @@ const CodeSimilarity = lazy(
 );
 import SubmissionScore from "./components/assessment/SubmissionScore";
 import EvaluationEvidence from "./components/assessment/EvaluationEvidence";
+import SubmissionDiffDialog, {
+  IssueResolutionList,
+} from "./components/assessment/SubmissionDiffDialog";
 import {
   latestSubmissions,
   submissionAttempts,
@@ -414,6 +425,18 @@ function Workspace({
           ) : selected ? (
             <Detail
               sub={selected}
+              peerSubmissions={ss
+                .filter(
+                  (item) =>
+                    item.assignmentId === selected.assignmentId &&
+                    item.studentId === selected.studentId,
+                )
+                .sort((a, b) => {
+                  const diff =
+                    new Date(a.submittedAt).getTime() -
+                    new Date(b.submittedAt).getTime();
+                  return diff !== 0 ? diff : Number(a.id) - Number(b.id);
+                })}
               assignment={as.find((a) => a.id === selected.assignmentId)}
               back={() => backTo(viewPath("submissions"))}
               key={selected.id}
@@ -1177,6 +1200,64 @@ function StudentSubmit({
   useEffect(() => {
     void refresh();
   }, []);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadNote, setUploadNote] = useState<{
+    text: string;
+    warn?: boolean;
+  } | null>(null);
+  const [draggingFile, setDraggingFile] = useState(false);
+
+  async function loadSourceFile(file: File | undefined) {
+    if (!file) return;
+    if (file.size === 0) {
+      setUploadNote({ text: `文件「${file.name}」为空，未替换当前代码。`, warn: true });
+      return;
+    }
+    if (file.size > 200 * 1024) {
+      setUploadNote({ text: `文件「${file.name}」超过 200 KB 限制。`, warn: true });
+      return;
+    }
+    try {
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      for (let i = 0; i < Math.min(bytes.length, 4096); i++) {
+        if (bytes[i] === 0) {
+          setUploadNote({
+            text: `「${file.name}」疑似二进制文件，请上传 UTF-8 源码文本。`,
+            warn: true,
+          });
+          return;
+        }
+      }
+      const text = new TextDecoder("utf-8")
+        .decode(bytes)
+        .replace(/^\uFEFF/, "")
+        .replace(/\r\n/g, "\n");
+      setCode(text);
+      const lineCount = text.split("\n").length;
+      const ext = file.name.includes(".")
+        ? `.${file.name.split(".").pop()!.toLowerCase()}`
+        : "";
+      const expectedExts: Record<string, string[]> = {
+        "c++": [".cpp", ".cc", ".cxx", ".h", ".hpp"],
+        python: [".py"],
+        java: [".java"],
+        go: [".go"],
+      };
+      const langKey = (assignment?.language ?? "").toLowerCase();
+      const allowed = expectedExts[langKey];
+      const mismatch = Boolean(ext && allowed && !allowed.includes(ext));
+      setUploadNote({
+        text: mismatch
+          ? `已载入 ${file.name}（${lineCount} 行）；扩展名与作业语言 ${assignment?.language} 不一致，请提交前核对。`
+          : `已载入 ${file.name}（${lineCount} 行 · ${(file.size / 1024).toFixed(1)} KB），核对后请点击“提交并评估”。`,
+        warn: mismatch,
+      });
+    } catch {
+      setUploadNote({ text: `读取文件「${file.name}」失败。`, warn: true });
+    }
+  }
+
   const used = history.filter((s) => s.assignmentId === assignment?.id).length,
     expired = !(now < dueAt),
     canSubmit =
@@ -1295,6 +1376,25 @@ function StudentSubmit({
       <section className="panel submitbox">
         <Title title="编写解答" note="完成代码后提交，查看测试结果与评估反馈。">
           <div className="submission-detail-actions">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".cpp,.cc,.cxx,.h,.hpp,.py,.java,.go,.txt"
+              hidden
+              onChange={(e) => {
+                void loadSourceFile(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              className="submission-action"
+              disabled={busy}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Icon name="upload" />
+              上传源码
+            </button>
             <button
               type="button"
               className="submission-action"
@@ -1313,18 +1413,47 @@ function StudentSubmit({
             </span>
           </div>
         </Title>
-        <form onSubmit={send}>
-          <Suspense
-            fallback={<div className="editor-loading">正在加载代码编辑器…</div>}
+        {uploadNote && (
+          <div
+            className={`file-upload-feedback${uploadNote.warn ? " is-warn" : ""}`}
+            role="status"
           >
-            <CodeEditor
-              language={assignment?.language ?? "Plain text"}
-              value={code}
-              onChange={setCode}
-              label="我的解答"
-              height="520px"
-            />
-          </Suspense>
+            <span>{uploadNote.text}</span>
+            <button
+              type="button"
+              className="text-action"
+              onClick={() => setUploadNote(null)}
+            >
+              关闭提示
+            </button>
+          </div>
+        )}
+        <form onSubmit={send}>
+          <div
+            className={`editor-drop-zone${draggingFile ? " is-dragging" : ""}`}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDraggingFile(true);
+            }}
+            onDragLeave={() => setDraggingFile(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDraggingFile(false);
+              void loadSourceFile(e.dataTransfer.files?.[0]);
+            }}
+          >
+            <Suspense
+              fallback={<div className="editor-loading">正在加载代码编辑器…</div>}
+            >
+              <CodeEditor
+                language={assignment?.language ?? "Plain text"}
+                value={code}
+                onChange={setCode}
+                label="我的解答"
+                height="520px"
+              />
+            </Suspense>
+          </div>
           <div className="editor-actions">
             <small>提交后将按评分量规运行测试并生成反馈</small>
             <button
@@ -1358,6 +1487,7 @@ function StudentSubmit({
 }
 function Detail({
   sub,
+  peerSubmissions = [],
   assignment,
   back,
   auth,
@@ -1365,6 +1495,7 @@ function Detail({
   openHistory,
 }: {
   sub: Submission;
+  peerSubmissions?: Submission[];
   assignment?: Assignment;
   back: () => void;
   auth: Auth;
@@ -1372,6 +1503,8 @@ function Detail({
   openHistory?: () => void;
 }) {
   const [codeOpen, setCodeOpen] = useState(false);
+  const [diffOpen, setDiffOpen] = useState(false);
+  const canCompareVersions = peerSubmissions.length >= 2;
   return (
     <>
       <button className="back" onClick={back}>
@@ -1392,6 +1525,17 @@ function Detail({
             >
               <Icon name="clock" />
               历史提交
+            </button>
+          )}
+          {canCompareVersions && (
+            <button
+              type="button"
+              className="submission-action"
+              aria-haspopup="dialog"
+              onClick={() => setDiffOpen(true)}
+            >
+              <Icon name="diff" />
+              版本对比
             </button>
           )}
           <button
@@ -1520,6 +1664,9 @@ function Detail({
                   />
                 ) : null}
               </div>
+              {sub.evaluation.issueResolutions?.length ? (
+                <IssueResolutionList items={sub.evaluation.issueResolutions} />
+              ) : null}
               <EvaluationEvidence evaluation={sub.evaluation} />
               <div className="dimension-list">
                 <div className="report-section-heading">
@@ -1660,6 +1807,14 @@ function Detail({
               </div>
             </div>
           </Dialog>
+        )}
+        {diffOpen && canCompareVersions && (
+          <SubmissionDiffDialog
+            current={sub}
+            attempts={peerSubmissions}
+            language={assignment?.language ?? "Plain text"}
+            onClose={() => setDiffOpen(false)}
+          />
         )}
       </div>
     </>

@@ -188,6 +188,11 @@ export type StaticEvidence = {
   warnings: string[];
   limitations: string[];
 };
+export type IssueResolution = {
+  issue: string;
+  status: "resolved" | "partially_resolved" | "unresolved";
+  evidence: string;
+};
 export type Evaluation = {
   incomplete?: boolean;
   durationMs?: number;
@@ -233,6 +238,7 @@ export type Evaluation = {
     evidence: string;
     explanation: string;
   }[];
+  issueResolutions?: IssueResolution[];
   static?: StaticEvidence;
   dimensions: {
     unscored?: boolean;

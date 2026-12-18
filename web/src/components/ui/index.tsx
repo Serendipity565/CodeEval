@@ -27,7 +27,9 @@ export type IconName =
   | "refresh"
   | "eye"
   | "eyeOff"
-  | "download";
+  | "download"
+  | "upload"
+  | "diff";
 
 const paths: Record<IconName, ReactNode> = {
   courses: (
@@ -151,6 +153,20 @@ const paths: Record<IconName, ReactNode> = {
       <path d="M12 3v12" />
       <path d="m7 10 5 5 5-5" />
       <path d="M5 21h14" />
+    </>
+  ),
+  upload: (
+    <>
+      <path d="M12 15V3" />
+      <path d="m7 8 5-5 5 5" />
+      <path d="M5 21h14" />
+    </>
+  ),
+  diff: (
+    <>
+      <rect x="3" y="4" width="7" height="16" rx="1.5" />
+      <rect x="14" y="4" width="7" height="16" rx="1.5" />
+      <path d="M6.5 9v4M17.5 9v4M15.5 11h4" />
     </>
   ),
 };

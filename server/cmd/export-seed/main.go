@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -18,12 +19,48 @@ import (
 	"gorm.io/gorm/logger"
 )
 
+func parseUintCSV(raw string) ([]uint, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return nil, nil
+	}
+	parts := strings.Split(raw, ",")
+	out := make([]uint, 0, len(parts))
+	for _, part := range parts {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			continue
+		}
+		n, err := strconv.ParseUint(part, 10, 64)
+		if err != nil {
+			return nil, fmt.Errorf("invalid uint %q: %w", part, err)
+		}
+		out = append(out, uint(n))
+	}
+	return out, nil
+}
+
 func main() {
 	configPath := flag.String("config", "config.yaml", "backend configuration")
-	assignmentID := flag.Uint("assignment", 1, "source assignment ID")
-	students := flag.String("students", "student01,student02,student03,student04,student05,student06", "demo cohort usernames")
-	output := flag.String("output", "internal/store/fixtures/recorded_seed.json", "new output file (never overwritten)")
+	assignmentID := flag.Uint("assignment", 1, "source primary assignment ID")
+	extraAssignmentsFlag := flag.String("extra-assignments", "", "comma-separated extra assignment IDs to bundle")
+	excludeSubmissionsFlag := flag.String("exclude-submissions", "", "comma-separated submission IDs to skip")
+	students := flag.String("students", "student01,student02,student03,student04,student05,student06,student07", "demo cohort usernames for primary assignment")
+	output := flag.String("output", "internal/store/fixtures/recorded_seed.json", "output file path")
+	overwrite := flag.Bool("overwrite", false, "overwrite output file if it already exists")
 	flag.Parse()
+	extraIDs, err := parseUintCSV(*extraAssignmentsFlag)
+	if err != nil {
+		log.Fatal(err)
+	}
+	excludeList, err := parseUintCSV(*excludeSubmissionsFlag)
+	if err != nil {
+		log.Fatal(err)
+	}
+	excludeSet := map[uint]bool{}
+	for _, id := range excludeList {
+		excludeSet[id] = true
+	}
 	cfg, err := config.Load(*configPath)
 	if err != nil {
 		log.Fatal(err)
@@ -47,7 +84,7 @@ func main() {
 		log.Fatal(err)
 	}
 	defer sqlDB.Close()
-	data, err := store.ExportRecordedSeed(db, *assignmentID, strings.Split(*students, ","))
+	data, err := store.ExportRecordedSeedMulti(db, *assignmentID, strings.Split(*students, ","), extraIDs, excludeSet)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -55,7 +92,11 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	file, err := os.OpenFile(*output, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	flags := os.O_WRONLY | os.O_CREATE | os.O_EXCL
+	if *overwrite {
+		flags = os.O_WRONLY | os.O_CREATE | os.O_TRUNC
+	}
+	file, err := os.OpenFile(*output, flags, 0600)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -66,5 +107,10 @@ func main() {
 	if err := file.Close(); err != nil {
 		log.Fatal(err)
 	}
-	fmt.Printf("Recorded %d users, %d submissions and %d test cases in %s\n", len(data.Users), len(data.Submissions), len(data.Assignment.Tests), *output)
+	extraSubs := 0
+	for _, extra := range data.ExtraAssignments {
+		extraSubs += len(extra.Submissions)
+	}
+	fmt.Printf("Recorded %d users (+%d extra), %d primary submissions (%d tests) and %d extra assignments (%d submissions) in %s\n",
+		len(data.Users), len(data.ExtraUsers), len(data.Submissions), len(data.Assignment.Tests), len(data.ExtraAssignments), extraSubs, *output)
 }

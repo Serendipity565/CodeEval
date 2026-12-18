@@ -222,7 +222,7 @@ export default function AssignmentAnalyticsSection({
             <div className="analytics-section-head">
               <div>
                 <h3>分数段分布与各维度均分</h3>
-                <p>查看班级整体分层与量规各维度得分率（含标准差）。</p>
+                <p>查看班级整体分层、量规各维度得分率（含标准差）与代码复杂度。</p>
               </div>
             </div>
 
@@ -307,16 +307,63 @@ export default function AssignmentAnalyticsSection({
                 待形成完整成绩后自动呈现分数段与量规各维度均值。
               </p>
             )}
+
+            {data.complexity && (
+              <>
+                <hr className="analytics-divider" />
+                <div className="analytics-subhead">
+                  <h4>静态复杂度概览</h4>
+                  <span>
+                    {data.language} · 已分析 {data.complexity.analyzedCount} 份
+                  </span>
+                </div>
+                <dl className="complexity-mini-grid" aria-label="代码复杂度汇总">
+                  <div>
+                    <dt>平均 / 最高圈复杂度</dt>
+                    <dd>
+                      {data.complexity.meanCyclomatic.toFixed(1)}
+                      <small>/ {data.complexity.maxCyclomatic}</small>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>平均最大嵌套深度</dt>
+                    <dd>
+                      {data.complexity.meanNesting.toFixed(1)}
+                      <small>层</small>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>含静态 / 编译提示</dt>
+                    <dd>
+                      {data.complexity.warningSubmissions}
+                      <small>/ {data.complexity.analyzedCount} 份</small>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>语言与分析覆盖</dt>
+                    <dd>
+                      {data.language}
+                      <small>· {data.complexity.analyzedCount} 份</small>
+                    </dd>
+                  </div>
+                </dl>
+              </>
+            )}
           </div>
 
           <div className="analytics-block">
             <div className="analytics-section-head">
               <div>
-                <h3>全班高频共性问题与复杂度</h3>
+                <h3>全班高频共性问题</h3>
                 <p>
-                  聚合最新提交中的代码分析发现与静态工具告警，辅助集中讲评。
+                  聚合最新提交中的代码分析发现与静态工具告警，辅助课堂集中讲评。
                 </p>
               </div>
+              {data.commonIssues.length > 0 && (
+                <span className="analytics-count-tag">
+                  Top {data.commonIssues.length}
+                </span>
+              )}
             </div>
 
             {data.commonIssues.length > 0 ? (
@@ -340,7 +387,12 @@ export default function AssignmentAnalyticsSection({
                         </span>
                       </div>
                       {issue.sample && (
-                        <p className="common-issue-sample">{issue.sample}</p>
+                        <p
+                          className="common-issue-sample"
+                          title={issue.sample}
+                        >
+                          {issue.sample}
+                        </p>
                       )}
                     </li>
                   );
@@ -350,42 +402,6 @@ export default function AssignmentAnalyticsSection({
               <p className="analytics-scope-note">
                 当前提交中暂未聚合成高频共性缺陷。
               </p>
-            )}
-
-            {data.complexity && (
-              <>
-                <hr className="analytics-divider" />
-                <dl className="complexity-mini-grid" aria-label="代码复杂度汇总">
-                  <div>
-                    <dt>平均 / 最高圈复杂度</dt>
-                    <dd>
-                      {data.complexity.meanCyclomatic.toFixed(1)}
-                      <small>/ {data.complexity.maxCyclomatic}</small>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>平均最大嵌套深度</dt>
-                    <dd>
-                      {data.complexity.meanNesting.toFixed(1)}
-                      <small>层</small>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>含静态/编译提示</dt>
-                    <dd>
-                      {data.complexity.warningSubmissions}
-                      <small>/ {data.complexity.analyzedCount} 份</small>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>语言与分析覆盖</dt>
-                    <dd>
-                      {data.language}
-                      <small>· {data.complexity.analyzedCount} 份</small>
-                    </dd>
-                  </div>
-                </dl>
-              </>
             )}
           </div>
         </div>

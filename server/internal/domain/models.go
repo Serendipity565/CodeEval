@@ -157,6 +157,11 @@ type AnalysisFinding struct {
 	Evidence    string `json:"evidence"`
 	Explanation string `json:"explanation"`
 }
+type IssueResolution struct {
+	Issue    string `json:"issue"`
+	Status   string `json:"status"`
+	Evidence string `json:"evidence"`
+}
 type DimensionScore struct {
 	Key          string  `json:"key"`
 	Name         string  `json:"name"`
@@ -188,6 +193,7 @@ type Evaluation struct {
 	Verified           bool               `json:"verified"`
 	EvidenceType       string             `json:"evidenceType"`
 	Analysis           []AnalysisFinding  `json:"analysis"`
+	IssueResolutions   []IssueResolution  `json:"issueResolutions,omitempty"`
 	PromptVersion      string             `json:"promptVersion"`
 	EvaluatorVersion   string             `json:"evaluatorVersion"`
 	CalibrationVersion int                `json:"calibrationVersion,omitempty"`

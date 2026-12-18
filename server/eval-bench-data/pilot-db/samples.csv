@@ -1,0 +1,17 @@
+sample_id,assignment_id,language,source_group,split,repeat_target,code_file
+S001,A01,C++,A01-U02,formal,false,codes/A01/S001.cpp
+S002,A01,C++,A01-U03,formal,false,codes/A01/S002.cpp
+S003,A01,C++,A01-U04,formal,false,codes/A01/S003.cpp
+S004,A01,C++,A01-U05,formal,true,codes/A01/S004.cpp
+S005,A01,C++,A01-U06,formal,false,codes/A01/S005.cpp
+S006,A01,C++,A01-U07,formal,true,codes/A01/S006.cpp
+S007,A01,C++,A01-U08,formal,false,codes/A01/S007.cpp
+S008,A01,C++,A01-U02,formal,true,codes/A01/S008.cpp
+S009,A02,C++,A02-U02,formal,false,codes/A02/S009.cpp
+S010,A02,C++,A02-U03,formal,false,codes/A02/S010.cpp
+S011,A02,C++,A02-U04,formal,true,codes/A02/S011.cpp
+S012,A02,C++,A02-U05,formal,true,codes/A02/S012.cpp
+S013,A02,C++,A02-U06,formal,false,codes/A02/S013.cpp
+S014,A02,C++,A02-U07,formal,true,codes/A02/S014.cpp
+S015,A02,C++,A02-U08,formal,false,codes/A02/S015.cpp
+S016,A02,C++,A02-U09,formal,false,codes/A02/S016.cpp

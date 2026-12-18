@@ -225,6 +225,38 @@ func TestComparisonMissingDurationsAndEmptyJSON(t *testing.T) {
 	}
 }
 
+func TestComparisonWithProvidersAndSummarizePairs(t *testing.T) {
+	b1 := comparisonTestSubmission("1", "a", 82, 100)
+	b1.Evaluation.Provider = "deepseek-single-stage"
+	b2 := comparisonTestSubmission("2", "b", 88, 100)
+	b2.Evaluation.Provider = "deepseek-agent"
+	ratings := map[string][]ExpertRating{
+		"1": {comparisonTestRating("1", "Expert", 80, 100)},
+		"2": {comparisonTestRating("2", "Expert", 85, 100)},
+	}
+	// Default BuildComparison must still exclude non-deepseek-agent providers.
+	def := BuildComparison("assignment", []Submission{b1, b2}, ratings)
+	if def.PairedCount != 1 || def.Pairs[0].SubmissionID != "2" {
+		t.Fatalf("default BuildComparison should only accept deepseek-agent: %+v", def)
+	}
+	// BuildComparisonWithProviders accepts the B1 single-stage provider.
+	single := BuildComparisonWithProviders("assignment", []Submission{b1}, ratings, []string{"deepseek-single-stage"})
+	if single.PairedCount != 1 || single.Metrics == nil {
+		t.Fatalf("expected B1 pair to be included: %+v", single)
+	}
+	comparisonAssertNear(t, "B1 MAE", single.Metrics.MeanAbsoluteError, 2)
+	// SummarizeComparisonPairs aggregates across slices and returns nil on empty.
+	if SummarizeComparisonPairs(nil) != nil {
+		t.Fatal("expected nil metrics for empty pairs")
+	}
+	combined := SummarizeComparisonPairs(append(single.Pairs, def.Pairs...))
+	if combined == nil {
+		t.Fatal("expected combined metrics")
+	}
+	comparisonAssertNear(t, "combined MAE", combined.MeanAbsoluteError, 2.5)
+	comparisonAssertNear(t, "combined within-5 rate", combined.WithinFivePointsRate, 1)
+}
+
 func comparisonTestSubmission(id, student string, total, maximum int) Submission {
 	scores := comparisonTestDimensions(total, maximum)
 	return Submission{

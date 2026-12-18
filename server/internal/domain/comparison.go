@@ -64,6 +64,20 @@ type ComparisonDimension struct {
 // 100-point scale, dimensions retain their rubric units, and differences are
 // AI minus expert. Each student has equal weight regardless of expert count.
 func BuildComparison(assignmentID string, submissions []Submission, ratings map[string][]ExpertRating) Comparison {
+	return BuildComparisonWithProviders(assignmentID, submissions, ratings, []string{"deepseek-agent"})
+}
+
+// BuildComparisonWithProviders generalizes BuildComparison so offline controlled
+// experiments (e.g. single-stage baseline B1 vs two-stage B2) reuse the exact
+// same pairing, weighting, normalization and metric formulas.
+func BuildComparisonWithProviders(assignmentID string, submissions []Submission, ratings map[string][]ExpertRating, allowedProviders []string) Comparison {
+	providers := make(map[string]bool, len(allowedProviders))
+	for _, p := range allowedProviders {
+		p = strings.TrimSpace(p)
+		if p != "" {
+			providers[p] = true
+		}
+	}
 	out := Comparison{
 		AssignmentID: assignmentID,
 		Selection:    "latest_per_student",
@@ -92,7 +106,7 @@ func BuildComparison(assignmentID string, submissions []Submission, ratings map[
 		return comparisonIDCompare(selected[i].ID, selected[j].ID) < 0
 	})
 	for _, submission := range selected {
-		if pair, ok := buildComparisonPair(submission, ratings[submission.ID]); ok {
+		if pair, ok := buildComparisonPair(submission, ratings[submission.ID], providers); ok {
 			out.Pairs = append(out.Pairs, pair)
 		}
 	}
@@ -105,9 +119,9 @@ func BuildComparison(assignmentID string, submissions []Submission, ratings map[
 	return out
 }
 
-func buildComparisonPair(submission Submission, ratings []ExpertRating) (ComparisonPair, bool) {
+func buildComparisonPair(submission Submission, ratings []ExpertRating, allowedProviders map[string]bool) (ComparisonPair, bool) {
 	evaluation := submission.Evaluation
-	if (submission.Status != "graded" && submission.Status != "needs_review") || !completeComparisonEvaluation(evaluation) {
+	if (submission.Status != "graded" && submission.Status != "needs_review") || !completeComparisonEvaluation(evaluation, allowedProviders) {
 		return ComparisonPair{}, false
 	}
 	// Select a person's latest record before validation: an obsolete rubric
@@ -177,8 +191,8 @@ func buildComparisonPair(submission Submission, ratings []ExpertRating) (Compari
 	return pair, true
 }
 
-func completeComparisonEvaluation(evaluation *Evaluation) bool {
-	if evaluation == nil || evaluation.Incomplete || evaluation.Provider != "deepseek-agent" || evaluation.MaxTotal <= 0 || len(evaluation.Dimensions) == 0 {
+func completeComparisonEvaluation(evaluation *Evaluation, allowedProviders map[string]bool) bool {
+	if evaluation == nil || evaluation.Incomplete || !allowedProviders[evaluation.Provider] || evaluation.MaxTotal <= 0 || len(evaluation.Dimensions) == 0 {
 		return false
 	}
 	keys := make(map[string]bool, len(evaluation.Dimensions))
@@ -222,6 +236,15 @@ func compatibleComparisonRating(evaluation *Evaluation, rating ExpertRating) (ma
 		maxTotal += dimension.MaxScore
 	}
 	return scores, total == rating.Total && maxTotal == rating.MaxTotal
+}
+
+// SummarizeComparisonPairs aggregates validated comparison pairs using the exact
+// same metric definitions as BuildComparison. It returns nil for an empty slice.
+func SummarizeComparisonPairs(pairs []ComparisonPair) *ComparisonMetrics {
+	if len(pairs) == 0 {
+		return nil
+	}
+	return summarizeComparison(pairs)
 }
 
 func summarizeComparison(pairs []ComparisonPair) *ComparisonMetrics {

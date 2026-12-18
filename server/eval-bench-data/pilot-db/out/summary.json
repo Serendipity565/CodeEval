@@ -1,0 +1,2513 @@
+{
+  "generatedAt": "2026-12-18T08:37:17.088475Z",
+  "datasetDir": "SourceCode/server/eval-bench-data/pilot-db",
+  "sampleCount": 16,
+  "ratedSampleCount": 16,
+  "repeatSampleCount": 6,
+  "commonValidCount": 16,
+  "arms": {
+    "B0": {
+      "arm": "B0",
+      "totalSamples": 16,
+      "run1Attempted": 16,
+      "run1Succeeded": 16,
+      "validTotalCoverageRate": 0,
+      "scoredDimensionCoverageRate": 0.25,
+      "pairedCount": 16,
+      "totalMetrics": null,
+      "functionalityMetrics": {
+        "canonicalKey": "functionality",
+        "displayName": "功能正确性",
+        "pairedCount": 16,
+        "rawAiMean": 38.3125,
+        "rawExpertMean": 38.3125,
+        "rawMae": 0.5,
+        "rawRmse": 1.0606601717798212,
+        "rawBias": 0,
+        "normAiMean": 85.13888888888889,
+        "normAiStdDev": 26.66341125962693,
+        "normExpertMean": 85.13888888888889,
+        "normExpertStdDev": 26.48920989272313,
+        "normMae": 1.1111111111111118,
+        "normRmse": 2.3570226039551603,
+        "normBias": 1.1102230246251565e-15,
+        "withinFiveNormRate": 0.9375
+      },
+      "dimensionMetrics": [
+        {
+          "canonicalKey": "functionality",
+          "displayName": "功能正确性",
+          "pairedCount": 16,
+          "rawAiMean": 38.3125,
+          "rawExpertMean": 38.3125,
+          "rawMae": 0.5,
+          "rawRmse": 1.0606601717798212,
+          "rawBias": 0,
+          "normAiMean": 85.13888888888889,
+          "normAiStdDev": 26.66341125962693,
+          "normExpertMean": 85.13888888888889,
+          "normExpertStdDev": 26.48920989272313,
+          "normMae": 1.1111111111111118,
+          "normRmse": 2.3570226039551603,
+          "normBias": 1.1102230246251565e-15,
+          "withinFiveNormRate": 0.9375
+        }
+      ],
+      "reliability": {
+        "allRunsAttempted": 16,
+        "allRunsSucceeded": 16,
+        "firstTryFormatFailures": 0,
+        "firstTryFormatFailRate": 0,
+        "finalFormatFailures": 0,
+        "finalFormatFailRate": 0,
+        "totalFailureRate": 0,
+        "meanModelCalls": 0,
+        "errorBreakdown": {}
+      },
+      "latency": {
+        "sandbox": {
+          "count": 16,
+          "meanSeconds": 1.4955,
+          "p50Seconds": 1.1255,
+          "p95Seconds": 2.8772499999999965
+        },
+        "stage1": {
+          "count": 16,
+          "meanSeconds": 0,
+          "p50Seconds": 0,
+          "p95Seconds": 0
+        },
+        "stage2": {
+          "count": 16,
+          "meanSeconds": 0,
+          "p50Seconds": 0,
+          "p95Seconds": 0
+        },
+        "llm": {
+          "count": 16,
+          "meanSeconds": 0,
+          "p50Seconds": 0,
+          "p95Seconds": 0
+        },
+        "endToEnd": {
+          "count": 16,
+          "meanSeconds": 1.4955,
+          "p50Seconds": 1.1255,
+          "p95Seconds": 2.8772499999999965
+        }
+      }
+    },
+    "B1": {
+      "arm": "B1",
+      "totalSamples": 16,
+      "run1Attempted": 16,
+      "run1Succeeded": 16,
+      "validTotalCoverageRate": 1,
+      "scoredDimensionCoverageRate": 1,
+      "pairedCount": 16,
+      "totalMetrics": {
+        "aiMean": 83.75,
+        "expertMean": 80.53125,
+        "aiStdDev": 18.191687662226393,
+        "expertStdDev": 22.980609183341944,
+        "meanAbsoluteError": 6.28125,
+        "rootMeanSquaredError": 9.963213587994588,
+        "meanBias": 3.21875,
+        "withinFivePointsRate": 0.75,
+        "aiMeanDurationSeconds": 6.5288125,
+        "expertMeanDurationSeconds": 182.03125,
+        "aiTimedCount": 16,
+        "expertTimedCount": 16
+      },
+      "functionalityMetrics": {
+        "canonicalKey": "functionality",
+        "displayName": "功能正确性",
+        "pairedCount": 16,
+        "rawAiMean": 38.3125,
+        "rawExpertMean": 38.3125,
+        "rawMae": 0.5,
+        "rawRmse": 1.0606601717798212,
+        "rawBias": 0,
+        "normAiMean": 85.13888888888889,
+        "normAiStdDev": 26.66341125962693,
+        "normExpertMean": 85.13888888888889,
+        "normExpertStdDev": 26.48920989272313,
+        "normMae": 1.1111111111111118,
+        "normRmse": 2.3570226039551603,
+        "normBias": 1.1102230246251565e-15,
+        "withinFiveNormRate": 0.9375
+      },
+      "dimensionMetrics": [
+        {
+          "canonicalKey": "functionality",
+          "displayName": "功能正确性",
+          "pairedCount": 16,
+          "rawAiMean": 38.3125,
+          "rawExpertMean": 38.3125,
+          "rawMae": 0.5,
+          "rawRmse": 1.0606601717798212,
+          "rawBias": 0,
+          "normAiMean": 85.13888888888889,
+          "normAiStdDev": 26.66341125962693,
+          "normExpertMean": 85.13888888888889,
+          "normExpertStdDev": 26.48920989272313,
+          "normMae": 1.1111111111111118,
+          "normRmse": 2.3570226039551603,
+          "normBias": 1.1102230246251565e-15,
+          "withinFiveNormRate": 0.9375
+        },
+        {
+          "canonicalKey": "robustness",
+          "displayName": "鲁棒性",
+          "pairedCount": 16,
+          "rawAiMean": 17.875,
+          "rawExpertMean": 15.125,
+          "rawMae": 2.75,
+          "rawRmse": 4.231577719952689,
+          "rawBias": 2.75,
+          "normAiMean": 89.375,
+          "normAiStdDev": 25.054627816034305,
+          "normExpertMean": 75.625,
+          "normExpertStdDev": 25.225545088263207,
+          "normMae": 13.75,
+          "normRmse": 21.157888599763446,
+          "normBias": 13.75,
+          "withinFiveNormRate": 0.375
+        },
+        {
+          "canonicalKey": "maintainability",
+          "displayName": "代码质量/可维护性",
+          "pairedCount": 16,
+          "rawAiMean": 16.6875,
+          "rawExpertMean": 15.6875,
+          "rawMae": 2.9375,
+          "rawRmse": 4.482605269260277,
+          "rawBias": 1,
+          "normAiMean": 83.4375,
+          "normAiStdDev": 11.554050967085095,
+          "normExpertMean": 78.4375,
+          "normExpertStdDev": 15.357077969132018,
+          "normMae": 14.6875,
+          "normRmse": 22.413026346301386,
+          "normBias": 5,
+          "withinFiveNormRate": 0.25
+        },
+        {
+          "canonicalKey": "efficiency",
+          "displayName": "算法效率",
+          "pairedCount": 16,
+          "rawAiMean": 10.875,
+          "rawExpertMean": 11.40625,
+          "rawMae": 2.46875,
+          "rawRmse": 3.2858598570237287,
+          "rawBias": -0.53125,
+          "normAiMean": 72.5,
+          "normAiStdDev": 26.54922053678999,
+          "normExpertMean": 76.04166666666667,
+          "normExpertStdDev": 26.828124494434736,
+          "normMae": 16.458333333333336,
+          "normRmse": 21.905732380158195,
+          "normBias": -3.541666666666671,
+          "withinFiveNormRate": 0.25
+        }
+      ],
+      "reliability": {
+        "allRunsAttempted": 28,
+        "allRunsSucceeded": 28,
+        "firstTryFormatFailures": 0,
+        "firstTryFormatFailRate": 0,
+        "finalFormatFailures": 0,
+        "finalFormatFailRate": 0,
+        "totalFailureRate": 0,
+        "meanModelCalls": 1,
+        "errorBreakdown": {}
+      },
+      "repeatability": {
+        "sampleCount": 6,
+        "runsPerSample": 3,
+        "meanPopSd": 1.4927809825049334,
+        "meanSampleSd": 1.828275852433815,
+        "maxSampleSd": 7.505553499465135,
+        "meanRange": 3.1666666666666665,
+        "maxRange": 13,
+        "zeroVarianceRate": 0.3333333333333333
+      },
+      "latency": {
+        "sandbox": {
+          "count": 28,
+          "meanSeconds": 1.7690714285714286,
+          "p50Seconds": 1.139,
+          "p95Seconds": 6.853
+        },
+        "stage1": {
+          "count": 28,
+          "meanSeconds": 0,
+          "p50Seconds": 0,
+          "p95Seconds": 0
+        },
+        "stage2": {
+          "count": 28,
+          "meanSeconds": 5.054535714285715,
+          "p50Seconds": 4.706,
+          "p95Seconds": 8.1955
+        },
+        "llm": {
+          "count": 28,
+          "meanSeconds": 5.054535714285715,
+          "p50Seconds": 4.706,
+          "p95Seconds": 8.1955
+        },
+        "endToEnd": {
+          "count": 28,
+          "meanSeconds": 6.823607142857143,
+          "p50Seconds": 6.1055,
+          "p95Seconds": 11.794399999999998
+        }
+      }
+    },
+    "B2": {
+      "arm": "B2",
+      "totalSamples": 16,
+      "run1Attempted": 16,
+      "run1Succeeded": 16,
+      "validTotalCoverageRate": 1,
+      "scoredDimensionCoverageRate": 1,
+      "pairedCount": 16,
+      "totalMetrics": {
+        "aiMean": 82.625,
+        "expertMean": 80.53125,
+        "aiStdDev": 20.53312871921861,
+        "expertStdDev": 22.980609183341944,
+        "meanAbsoluteError": 5.96875,
+        "rootMeanSquaredError": 9.391651878130919,
+        "meanBias": 2.09375,
+        "withinFivePointsRate": 0.8125,
+        "aiMeanDurationSeconds": 9.961875000000001,
+        "expertMeanDurationSeconds": 182.03125,
+        "aiTimedCount": 16,
+        "expertTimedCount": 16
+      },
+      "functionalityMetrics": {
+        "canonicalKey": "functionality",
+        "displayName": "功能正确性",
+        "pairedCount": 16,
+        "rawAiMean": 38.3125,
+        "rawExpertMean": 38.3125,
+        "rawMae": 0.5,
+        "rawRmse": 1.0606601717798212,
+        "rawBias": 0,
+        "normAiMean": 85.13888888888889,
+        "normAiStdDev": 26.66341125962693,
+        "normExpertMean": 85.13888888888889,
+        "normExpertStdDev": 26.48920989272313,
+        "normMae": 1.1111111111111118,
+        "normRmse": 2.3570226039551603,
+        "normBias": 1.1102230246251565e-15,
+        "withinFiveNormRate": 0.9375
+      },
+      "dimensionMetrics": [
+        {
+          "canonicalKey": "functionality",
+          "displayName": "功能正确性",
+          "pairedCount": 16,
+          "rawAiMean": 38.3125,
+          "rawExpertMean": 38.3125,
+          "rawMae": 0.5,
+          "rawRmse": 1.0606601717798212,
+          "rawBias": 0,
+          "normAiMean": 85.13888888888889,
+          "normAiStdDev": 26.66341125962693,
+          "normExpertMean": 85.13888888888889,
+          "normExpertStdDev": 26.48920989272313,
+          "normMae": 1.1111111111111118,
+          "normRmse": 2.3570226039551603,
+          "normBias": 1.1102230246251565e-15,
+          "withinFiveNormRate": 0.9375
+        },
+        {
+          "canonicalKey": "robustness",
+          "displayName": "鲁棒性",
+          "pairedCount": 16,
+          "rawAiMean": 17.5,
+          "rawExpertMean": 15.125,
+          "rawMae": 2.5,
+          "rawRmse": 4.134458852135307,
+          "rawBias": 2.375,
+          "normAiMean": 87.5,
+          "normAiStdDev": 24.62214450449026,
+          "normExpertMean": 75.625,
+          "normExpertStdDev": 25.225545088263207,
+          "normMae": 12.500000000000002,
+          "normRmse": 20.672294260676537,
+          "normBias": 11.875,
+          "withinFiveNormRate": 0.5625
+        },
+        {
+          "canonicalKey": "maintainability",
+          "displayName": "代码质量/可维护性",
+          "pairedCount": 16,
+          "rawAiMean": 15.625,
+          "rawExpertMean": 15.6875,
+          "rawMae": 2.1875,
+          "rawRmse": 2.70993542358485,
+          "rawBias": -0.0625,
+          "normAiMean": 78.125,
+          "normAiStdDev": 16.189792308735772,
+          "normExpertMean": 78.4375,
+          "normExpertStdDev": 15.357077969132018,
+          "normMae": 10.9375,
+          "normRmse": 13.549677117924249,
+          "normBias": -0.3124999999999994,
+          "withinFiveNormRate": 0.3125
+        },
+        {
+          "canonicalKey": "efficiency",
+          "displayName": "算法效率",
+          "pairedCount": 16,
+          "rawAiMean": 11.1875,
+          "rawExpertMean": 11.40625,
+          "rawMae": 2.46875,
+          "rawRmse": 3.2572035551988456,
+          "rawBias": -0.21875,
+          "normAiMean": 74.58333333333333,
+          "normAiStdDev": 22.99984903332097,
+          "normExpertMean": 76.04166666666667,
+          "normExpertStdDev": 26.828124494434736,
+          "normMae": 16.458333333333336,
+          "normRmse": 21.714690367992304,
+          "normBias": -1.4583333333333386,
+          "withinFiveNormRate": 0.1875
+        }
+      ],
+      "reliability": {
+        "allRunsAttempted": 28,
+        "allRunsSucceeded": 28,
+        "firstTryFormatFailures": 0,
+        "firstTryFormatFailRate": 0,
+        "finalFormatFailures": 0,
+        "finalFormatFailRate": 0,
+        "totalFailureRate": 0,
+        "meanModelCalls": 2,
+        "errorBreakdown": {}
+      },
+      "repeatability": {
+        "sampleCount": 6,
+        "runsPerSample": 3,
+        "meanPopSd": 1.8482337166158285,
+        "meanSampleSd": 2.2636147655582515,
+        "maxSampleSd": 8.962886439832502,
+        "meanRange": 4,
+        "maxRange": 16,
+        "zeroVarianceRate": 0.3333333333333333
+      },
+      "latency": {
+        "sandbox": {
+          "count": 28,
+          "meanSeconds": 1.7690714285714286,
+          "p50Seconds": 1.139,
+          "p95Seconds": 6.853
+        },
+        "stage1": {
+          "count": 28,
+          "meanSeconds": 3.93275,
+          "p50Seconds": 3.9405,
+          "p95Seconds": 6.7593499999999995
+        },
+        "stage2": {
+          "count": 28,
+          "meanSeconds": 4.52325,
+          "p50Seconds": 4.2655,
+          "p95Seconds": 6.6461
+        },
+        "llm": {
+          "count": 28,
+          "meanSeconds": 8.456,
+          "p50Seconds": 8.489,
+          "p95Seconds": 11.3169
+        },
+        "endToEnd": {
+          "count": 28,
+          "meanSeconds": 10.225071428571429,
+          "p50Seconds": 9.957,
+          "p95Seconds": 13.4973
+        }
+      }
+    }
+  },
+  "commonValidArms": {
+    "B1": {
+      "arm": "B1",
+      "totalSamples": 16,
+      "run1Attempted": 16,
+      "run1Succeeded": 16,
+      "validTotalCoverageRate": 1,
+      "scoredDimensionCoverageRate": 1,
+      "pairedCount": 16,
+      "totalMetrics": {
+        "aiMean": 83.75,
+        "expertMean": 80.53125,
+        "aiStdDev": 18.191687662226393,
+        "expertStdDev": 22.980609183341944,
+        "meanAbsoluteError": 6.28125,
+        "rootMeanSquaredError": 9.963213587994588,
+        "meanBias": 3.21875,
+        "withinFivePointsRate": 0.75,
+        "aiMeanDurationSeconds": 6.5288125,
+        "expertMeanDurationSeconds": 182.03125,
+        "aiTimedCount": 16,
+        "expertTimedCount": 16
+      },
+      "functionalityMetrics": {
+        "canonicalKey": "functionality",
+        "displayName": "功能正确性",
+        "pairedCount": 16,
+        "rawAiMean": 38.3125,
+        "rawExpertMean": 38.3125,
+        "rawMae": 0.5,
+        "rawRmse": 1.0606601717798212,
+        "rawBias": 0,
+        "normAiMean": 85.13888888888889,
+        "normAiStdDev": 26.66341125962693,
+        "normExpertMean": 85.13888888888889,
+        "normExpertStdDev": 26.48920989272313,
+        "normMae": 1.1111111111111118,
+        "normRmse": 2.3570226039551603,
+        "normBias": 1.1102230246251565e-15,
+        "withinFiveNormRate": 0.9375
+      },
+      "dimensionMetrics": [
+        {
+          "canonicalKey": "functionality",
+          "displayName": "功能正确性",
+          "pairedCount": 16,
+          "rawAiMean": 38.3125,
+          "rawExpertMean": 38.3125,
+          "rawMae": 0.5,
+          "rawRmse": 1.0606601717798212,
+          "rawBias": 0,
+          "normAiMean": 85.13888888888889,
+          "normAiStdDev": 26.66341125962693,
+          "normExpertMean": 85.13888888888889,
+          "normExpertStdDev": 26.48920989272313,
+          "normMae": 1.1111111111111118,
+          "normRmse": 2.3570226039551603,
+          "normBias": 1.1102230246251565e-15,
+          "withinFiveNormRate": 0.9375
+        },
+        {
+          "canonicalKey": "robustness",
+          "displayName": "鲁棒性",
+          "pairedCount": 16,
+          "rawAiMean": 17.875,
+          "rawExpertMean": 15.125,
+          "rawMae": 2.75,
+          "rawRmse": 4.231577719952689,
+          "rawBias": 2.75,
+          "normAiMean": 89.375,
+          "normAiStdDev": 25.054627816034305,
+          "normExpertMean": 75.625,
+          "normExpertStdDev": 25.225545088263207,
+          "normMae": 13.75,
+          "normRmse": 21.157888599763446,
+          "normBias": 13.75,
+          "withinFiveNormRate": 0.375
+        },
+        {
+          "canonicalKey": "maintainability",
+          "displayName": "代码质量/可维护性",
+          "pairedCount": 16,
+          "rawAiMean": 16.6875,
+          "rawExpertMean": 15.6875,
+          "rawMae": 2.9375,
+          "rawRmse": 4.482605269260277,
+          "rawBias": 1,
+          "normAiMean": 83.4375,
+          "normAiStdDev": 11.554050967085095,
+          "normExpertMean": 78.4375,
+          "normExpertStdDev": 15.357077969132018,
+          "normMae": 14.6875,
+          "normRmse": 22.413026346301386,
+          "normBias": 5,
+          "withinFiveNormRate": 0.25
+        },
+        {
+          "canonicalKey": "efficiency",
+          "displayName": "算法效率",
+          "pairedCount": 16,
+          "rawAiMean": 10.875,
+          "rawExpertMean": 11.40625,
+          "rawMae": 2.46875,
+          "rawRmse": 3.2858598570237287,
+          "rawBias": -0.53125,
+          "normAiMean": 72.5,
+          "normAiStdDev": 26.54922053678999,
+          "normExpertMean": 76.04166666666667,
+          "normExpertStdDev": 26.828124494434736,
+          "normMae": 16.458333333333336,
+          "normRmse": 21.905732380158195,
+          "normBias": -3.541666666666671,
+          "withinFiveNormRate": 0.25
+        }
+      ],
+      "reliability": {
+        "allRunsAttempted": 28,
+        "allRunsSucceeded": 28,
+        "firstTryFormatFailures": 0,
+        "firstTryFormatFailRate": 0,
+        "finalFormatFailures": 0,
+        "finalFormatFailRate": 0,
+        "totalFailureRate": 0,
+        "meanModelCalls": 1,
+        "errorBreakdown": {}
+      },
+      "repeatability": {
+        "sampleCount": 6,
+        "runsPerSample": 3,
+        "meanPopSd": 1.4927809825049334,
+        "meanSampleSd": 1.828275852433815,
+        "maxSampleSd": 7.505553499465135,
+        "meanRange": 3.1666666666666665,
+        "maxRange": 13,
+        "zeroVarianceRate": 0.3333333333333333
+      },
+      "latency": {
+        "sandbox": {
+          "count": 28,
+          "meanSeconds": 1.7690714285714286,
+          "p50Seconds": 1.139,
+          "p95Seconds": 6.853
+        },
+        "stage1": {
+          "count": 28,
+          "meanSeconds": 0,
+          "p50Seconds": 0,
+          "p95Seconds": 0
+        },
+        "stage2": {
+          "count": 28,
+          "meanSeconds": 5.054535714285715,
+          "p50Seconds": 4.706,
+          "p95Seconds": 8.1955
+        },
+        "llm": {
+          "count": 28,
+          "meanSeconds": 5.054535714285715,
+          "p50Seconds": 4.706,
+          "p95Seconds": 8.1955
+        },
+        "endToEnd": {
+          "count": 28,
+          "meanSeconds": 6.823607142857143,
+          "p50Seconds": 6.1055,
+          "p95Seconds": 11.794399999999998
+        }
+      }
+    },
+    "B2": {
+      "arm": "B2",
+      "totalSamples": 16,
+      "run1Attempted": 16,
+      "run1Succeeded": 16,
+      "validTotalCoverageRate": 1,
+      "scoredDimensionCoverageRate": 1,
+      "pairedCount": 16,
+      "totalMetrics": {
+        "aiMean": 82.625,
+        "expertMean": 80.53125,
+        "aiStdDev": 20.53312871921861,
+        "expertStdDev": 22.980609183341944,
+        "meanAbsoluteError": 5.96875,
+        "rootMeanSquaredError": 9.391651878130919,
+        "meanBias": 2.09375,
+        "withinFivePointsRate": 0.8125,
+        "aiMeanDurationSeconds": 9.961875000000001,
+        "expertMeanDurationSeconds": 182.03125,
+        "aiTimedCount": 16,
+        "expertTimedCount": 16
+      },
+      "functionalityMetrics": {
+        "canonicalKey": "functionality",
+        "displayName": "功能正确性",
+        "pairedCount": 16,
+        "rawAiMean": 38.3125,
+        "rawExpertMean": 38.3125,
+        "rawMae": 0.5,
+        "rawRmse": 1.0606601717798212,
+        "rawBias": 0,
+        "normAiMean": 85.13888888888889,
+        "normAiStdDev": 26.66341125962693,
+        "normExpertMean": 85.13888888888889,
+        "normExpertStdDev": 26.48920989272313,
+        "normMae": 1.1111111111111118,
+        "normRmse": 2.3570226039551603,
+        "normBias": 1.1102230246251565e-15,
+        "withinFiveNormRate": 0.9375
+      },
+      "dimensionMetrics": [
+        {
+          "canonicalKey": "functionality",
+          "displayName": "功能正确性",
+          "pairedCount": 16,
+          "rawAiMean": 38.3125,
+          "rawExpertMean": 38.3125,
+          "rawMae": 0.5,
+          "rawRmse": 1.0606601717798212,
+          "rawBias": 0,
+          "normAiMean": 85.13888888888889,
+          "normAiStdDev": 26.66341125962693,
+          "normExpertMean": 85.13888888888889,
+          "normExpertStdDev": 26.48920989272313,
+          "normMae": 1.1111111111111118,
+          "normRmse": 2.3570226039551603,
+          "normBias": 1.1102230246251565e-15,
+          "withinFiveNormRate": 0.9375
+        },
+        {
+          "canonicalKey": "robustness",
+          "displayName": "鲁棒性",
+          "pairedCount": 16,
+          "rawAiMean": 17.5,
+          "rawExpertMean": 15.125,
+          "rawMae": 2.5,
+          "rawRmse": 4.134458852135307,
+          "rawBias": 2.375,
+          "normAiMean": 87.5,
+          "normAiStdDev": 24.62214450449026,
+          "normExpertMean": 75.625,
+          "normExpertStdDev": 25.225545088263207,
+          "normMae": 12.500000000000002,
+          "normRmse": 20.672294260676537,
+          "normBias": 11.875,
+          "withinFiveNormRate": 0.5625
+        },
+        {
+          "canonicalKey": "maintainability",
+          "displayName": "代码质量/可维护性",
+          "pairedCount": 16,
+          "rawAiMean": 15.625,
+          "rawExpertMean": 15.6875,
+          "rawMae": 2.1875,
+          "rawRmse": 2.70993542358485,
+          "rawBias": -0.0625,
+          "normAiMean": 78.125,
+          "normAiStdDev": 16.189792308735772,
+          "normExpertMean": 78.4375,
+          "normExpertStdDev": 15.357077969132018,
+          "normMae": 10.9375,
+          "normRmse": 13.549677117924249,
+          "normBias": -0.3124999999999994,
+          "withinFiveNormRate": 0.3125
+        },
+        {
+          "canonicalKey": "efficiency",
+          "displayName": "算法效率",
+          "pairedCount": 16,
+          "rawAiMean": 11.1875,
+          "rawExpertMean": 11.40625,
+          "rawMae": 2.46875,
+          "rawRmse": 3.2572035551988456,
+          "rawBias": -0.21875,
+          "normAiMean": 74.58333333333333,
+          "normAiStdDev": 22.99984903332097,
+          "normExpertMean": 76.04166666666667,
+          "normExpertStdDev": 26.828124494434736,
+          "normMae": 16.458333333333336,
+          "normRmse": 21.714690367992304,
+          "normBias": -1.4583333333333386,
+          "withinFiveNormRate": 0.1875
+        }
+      ],
+      "reliability": {
+        "allRunsAttempted": 28,
+        "allRunsSucceeded": 28,
+        "firstTryFormatFailures": 0,
+        "firstTryFormatFailRate": 0,
+        "finalFormatFailures": 0,
+        "finalFormatFailRate": 0,
+        "totalFailureRate": 0,
+        "meanModelCalls": 2,
+        "errorBreakdown": {}
+      },
+      "repeatability": {
+        "sampleCount": 6,
+        "runsPerSample": 3,
+        "meanPopSd": 1.8482337166158285,
+        "meanSampleSd": 2.2636147655582515,
+        "maxSampleSd": 8.962886439832502,
+        "meanRange": 4,
+        "maxRange": 16,
+        "zeroVarianceRate": 0.3333333333333333
+      },
+      "latency": {
+        "sandbox": {
+          "count": 28,
+          "meanSeconds": 1.7690714285714286,
+          "p50Seconds": 1.139,
+          "p95Seconds": 6.853
+        },
+        "stage1": {
+          "count": 28,
+          "meanSeconds": 3.93275,
+          "p50Seconds": 3.9405,
+          "p95Seconds": 6.7593499999999995
+        },
+        "stage2": {
+          "count": 28,
+          "meanSeconds": 4.52325,
+          "p50Seconds": 4.2655,
+          "p95Seconds": 6.6461
+        },
+        "llm": {
+          "count": 28,
+          "meanSeconds": 8.456,
+          "p50Seconds": 8.489,
+          "p95Seconds": 11.3169
+        },
+        "endToEnd": {
+          "count": 28,
+          "meanSeconds": 10.225071428571429,
+          "p50Seconds": 9.957,
+          "p95Seconds": 13.4973
+        }
+      }
+    }
+  },
+  "byAssignment": {
+    "A01": {
+      "B0": {
+        "arm": "B0",
+        "totalSamples": 8,
+        "run1Attempted": 8,
+        "run1Succeeded": 8,
+        "validTotalCoverageRate": 0,
+        "scoredDimensionCoverageRate": 0.25,
+        "pairedCount": 8,
+        "totalMetrics": null,
+        "functionalityMetrics": {
+          "canonicalKey": "functionality",
+          "displayName": "功能正确性",
+          "pairedCount": 8,
+          "rawAiMean": 34.125,
+          "rawExpertMean": 33.75,
+          "rawMae": 0.625,
+          "rawRmse": 1.0606601717798212,
+          "rawBias": 0.375,
+          "normAiMean": 75.83333333333333,
+          "normAiStdDev": 32.13469914109807,
+          "normExpertMean": 74.99999999999999,
+          "normExpertStdDev": 32.274861218395145,
+          "normMae": 1.3888888888888904,
+          "normRmse": 2.3570226039551616,
+          "normBias": 0.8333333333333355,
+          "withinFiveNormRate": 1
+        },
+        "dimensionMetrics": [
+          {
+            "canonicalKey": "functionality",
+            "displayName": "功能正确性",
+            "pairedCount": 8,
+            "rawAiMean": 34.125,
+            "rawExpertMean": 33.75,
+            "rawMae": 0.625,
+            "rawRmse": 1.0606601717798212,
+            "rawBias": 0.375,
+            "normAiMean": 75.83333333333333,
+            "normAiStdDev": 32.13469914109807,
+            "normExpertMean": 74.99999999999999,
+            "normExpertStdDev": 32.274861218395145,
+            "normMae": 1.3888888888888904,
+            "normRmse": 2.3570226039551616,
+            "normBias": 0.8333333333333355,
+            "withinFiveNormRate": 1
+          }
+        ],
+        "reliability": {
+          "allRunsAttempted": 8,
+          "allRunsSucceeded": 8,
+          "firstTryFormatFailures": 0,
+          "firstTryFormatFailRate": 0,
+          "finalFormatFailures": 0,
+          "finalFormatFailRate": 0,
+          "totalFailureRate": 0,
+          "meanModelCalls": 0,
+          "errorBreakdown": {}
+        },
+        "latency": {
+          "sandbox": {
+            "count": 8,
+            "meanSeconds": 1.662125,
+            "p50Seconds": 0.9215,
+            "p95Seconds": 4.853099999999999
+          },
+          "stage1": {
+            "count": 8,
+            "meanSeconds": 0,
+            "p50Seconds": 0,
+            "p95Seconds": 0
+          },
+          "stage2": {
+            "count": 8,
+            "meanSeconds": 0,
+            "p50Seconds": 0,
+            "p95Seconds": 0
+          },
+          "llm": {
+            "count": 8,
+            "meanSeconds": 0,
+            "p50Seconds": 0,
+            "p95Seconds": 0
+          },
+          "endToEnd": {
+            "count": 8,
+            "meanSeconds": 1.662125,
+            "p50Seconds": 0.9215,
+            "p95Seconds": 4.853099999999999
+          }
+        }
+      },
+      "B1": {
+        "arm": "B1",
+        "totalSamples": 8,
+        "run1Attempted": 8,
+        "run1Succeeded": 8,
+        "validTotalCoverageRate": 1,
+        "scoredDimensionCoverageRate": 1,
+        "pairedCount": 8,
+        "totalMetrics": {
+          "aiMean": 80.75,
+          "expertMean": 72.25,
+          "aiStdDev": 23.34389641855018,
+          "expertStdDev": 28.610531277835438,
+          "meanAbsoluteError": 10.5,
+          "rootMeanSquaredError": 13.82931668593933,
+          "meanBias": 8.5,
+          "withinFivePointsRate": 0.5,
+          "aiMeanDurationSeconds": 5.098,
+          "expertMeanDurationSeconds": 117.5,
+          "aiTimedCount": 8,
+          "expertTimedCount": 8
+        },
+        "functionalityMetrics": {
+          "canonicalKey": "functionality",
+          "displayName": "功能正确性",
+          "pairedCount": 8,
+          "rawAiMean": 34.125,
+          "rawExpertMean": 33.75,
+          "rawMae": 0.625,
+          "rawRmse": 1.0606601717798212,
+          "rawBias": 0.375,
+          "normAiMean": 75.83333333333333,
+          "normAiStdDev": 32.13469914109807,
+          "normExpertMean": 74.99999999999999,
+          "normExpertStdDev": 32.274861218395145,
+          "normMae": 1.3888888888888904,
+          "normRmse": 2.3570226039551616,
+          "normBias": 0.8333333333333355,
+          "withinFiveNormRate": 1
+        },
+        "dimensionMetrics": [
+          {
+            "canonicalKey": "functionality",
+            "displayName": "功能正确性",
+            "pairedCount": 8,
+            "rawAiMean": 34.125,
+            "rawExpertMean": 33.75,
+            "rawMae": 0.625,
+            "rawRmse": 1.0606601717798212,
+            "rawBias": 0.375,
+            "normAiMean": 75.83333333333333,
+            "normAiStdDev": 32.13469914109807,
+            "normExpertMean": 74.99999999999999,
+            "normExpertStdDev": 32.274861218395145,
+            "normMae": 1.3888888888888904,
+            "normRmse": 2.3570226039551616,
+            "normBias": 0.8333333333333355,
+            "withinFiveNormRate": 1
+          },
+          {
+            "canonicalKey": "robustness",
+            "displayName": "鲁棒性",
+            "pairedCount": 8,
+            "rawAiMean": 17.125,
+            "rawExpertMean": 13.3125,
+            "rawMae": 3.8125,
+            "rawRmse": 5.659615711335886,
+            "rawBias": 3.8125,
+            "normAiMean": 85.625,
+            "normAiStdDev": 32.542040117362035,
+            "normExpertMean": 66.5625,
+            "normExpertStdDev": 30.845823765138775,
+            "normMae": 19.0625,
+            "normRmse": 28.298078556679428,
+            "normBias": 19.0625,
+            "withinFiveNormRate": 0.5
+          },
+          {
+            "canonicalKey": "maintainability",
+            "displayName": "代码质量/可维护性",
+            "pairedCount": 8,
+            "rawAiMean": 18,
+            "rawExpertMean": 15.125,
+            "rawMae": 4.625,
+            "rawRmse": 6.169481339626533,
+            "rawBias": 2.875,
+            "normAiMean": 90,
+            "normAiStdDev": 10,
+            "normExpertMean": 75.625,
+            "normExpertStdDev": 19.555609808952518,
+            "normMae": 23.125,
+            "normRmse": 30.847406698132666,
+            "normBias": 14.375,
+            "withinFiveNormRate": 0
+          },
+          {
+            "canonicalKey": "efficiency",
+            "displayName": "算法效率",
+            "pairedCount": 8,
+            "rawAiMean": 11.5,
+            "rawExpertMean": 10.0625,
+            "rawMae": 2.4375,
+            "rawRmse": 3.8119876704942266,
+            "rawBias": 1.4375,
+            "normAiMean": 76.66666666666666,
+            "normAiStdDev": 35.276684147527874,
+            "normExpertMean": 67.08333333333333,
+            "normExpertStdDev": 31.729652272493205,
+            "normMae": 16.25,
+            "normRmse": 25.413251136628176,
+            "normBias": 9.583333333333332,
+            "withinFiveNormRate": 0.375
+          }
+        ],
+        "reliability": {
+          "allRunsAttempted": 14,
+          "allRunsSucceeded": 14,
+          "firstTryFormatFailures": 0,
+          "firstTryFormatFailRate": 0,
+          "finalFormatFailures": 0,
+          "finalFormatFailRate": 0,
+          "totalFailureRate": 0,
+          "meanModelCalls": 1,
+          "errorBreakdown": {}
+        },
+        "repeatability": {
+          "sampleCount": 3,
+          "runsPerSample": 3,
+          "meanPopSd": 2.199887763691481,
+          "meanSampleSd": 2.6943012562182536,
+          "maxSampleSd": 7.505553499465135,
+          "meanRange": 4.666666666666667,
+          "maxRange": 13,
+          "zeroVarianceRate": 0.3333333333333333
+        },
+        "latency": {
+          "sandbox": {
+            "count": 14,
+            "meanSeconds": 2.222642857142857,
+            "p50Seconds": 0.935,
+            "p95Seconds": 6.853
+          },
+          "stage1": {
+            "count": 14,
+            "meanSeconds": 0,
+            "p50Seconds": 0,
+            "p95Seconds": 0
+          },
+          "stage2": {
+            "count": 14,
+            "meanSeconds": 4.047928571428572,
+            "p50Seconds": 3.5975,
+            "p95Seconds": 5.7548
+          },
+          "llm": {
+            "count": 14,
+            "meanSeconds": 4.047928571428572,
+            "p50Seconds": 3.5975,
+            "p95Seconds": 5.7548
+          },
+          "endToEnd": {
+            "count": 14,
+            "meanSeconds": 6.2705714285714285,
+            "p50Seconds": 4.799,
+            "p95Seconds": 12.607800000000001
+          }
+        }
+      },
+      "B2": {
+        "arm": "B2",
+        "totalSamples": 8,
+        "run1Attempted": 8,
+        "run1Succeeded": 8,
+        "validTotalCoverageRate": 1,
+        "scoredDimensionCoverageRate": 1,
+        "pairedCount": 8,
+        "totalMetrics": {
+          "aiMean": 78.875,
+          "expertMean": 72.25,
+          "aiStdDev": 27.089838962238222,
+          "expertStdDev": 28.610531277835438,
+          "meanAbsoluteError": 9.5,
+          "rootMeanSquaredError": 12.971121771072847,
+          "meanBias": 6.625,
+          "withinFivePointsRate": 0.625,
+          "aiMeanDurationSeconds": 9.206875,
+          "expertMeanDurationSeconds": 117.5,
+          "aiTimedCount": 8,
+          "expertTimedCount": 8
+        },
+        "functionalityMetrics": {
+          "canonicalKey": "functionality",
+          "displayName": "功能正确性",
+          "pairedCount": 8,
+          "rawAiMean": 34.125,
+          "rawExpertMean": 33.75,
+          "rawMae": 0.625,
+          "rawRmse": 1.0606601717798212,
+          "rawBias": 0.375,
+          "normAiMean": 75.83333333333333,
+          "normAiStdDev": 32.13469914109807,
+          "normExpertMean": 74.99999999999999,
+          "normExpertStdDev": 32.274861218395145,
+          "normMae": 1.3888888888888904,
+          "normRmse": 2.3570226039551616,
+          "normBias": 0.8333333333333355,
+          "withinFiveNormRate": 1
+        },
+        "dimensionMetrics": [
+          {
+            "canonicalKey": "functionality",
+            "displayName": "功能正确性",
+            "pairedCount": 8,
+            "rawAiMean": 34.125,
+            "rawExpertMean": 33.75,
+            "rawMae": 0.625,
+            "rawRmse": 1.0606601717798212,
+            "rawBias": 0.375,
+            "normAiMean": 75.83333333333333,
+            "normAiStdDev": 32.13469914109807,
+            "normExpertMean": 74.99999999999999,
+            "normExpertStdDev": 32.274861218395145,
+            "normMae": 1.3888888888888904,
+            "normRmse": 2.3570226039551616,
+            "normBias": 0.8333333333333355,
+            "withinFiveNormRate": 1
+          },
+          {
+            "canonicalKey": "robustness",
+            "displayName": "鲁棒性",
+            "pairedCount": 8,
+            "rawAiMean": 16.75,
+            "rawExpertMean": 13.3125,
+            "rawMae": 3.6875,
+            "rawRmse": 5.63748614188984,
+            "rawBias": 3.4375,
+            "normAiMean": 83.75,
+            "normAiStdDev": 31.99120973017432,
+            "normExpertMean": 66.5625,
+            "normExpertStdDev": 30.845823765138775,
+            "normMae": 18.437500000000004,
+            "normRmse": 28.187430709449206,
+            "normBias": 17.1875,
+            "withinFiveNormRate": 0.625
+          },
+          {
+            "canonicalKey": "maintainability",
+            "displayName": "代码质量/可维护性",
+            "pairedCount": 8,
+            "rawAiMean": 16.25,
+            "rawExpertMean": 15.125,
+            "rawMae": 2.875,
+            "rawRmse": 3.473110997362451,
+            "rawBias": 1.125,
+            "normAiMean": 81.25,
+            "normAiStdDev": 21.614520582238228,
+            "normExpertMean": 75.625,
+            "normExpertStdDev": 19.555609808952518,
+            "normMae": 14.375,
+            "normRmse": 17.365554986812256,
+            "normBias": 5.625,
+            "withinFiveNormRate": 0.25
+          },
+          {
+            "canonicalKey": "efficiency",
+            "displayName": "算法效率",
+            "pairedCount": 8,
+            "rawAiMean": 11.75,
+            "rawExpertMean": 10.0625,
+            "rawMae": 2.6875,
+            "rawRmse": 3.8119876704942266,
+            "rawBias": 1.6875,
+            "normAiMean": 78.33333333333333,
+            "normAiStdDev": 30.322342331100423,
+            "normExpertMean": 67.08333333333333,
+            "normExpertStdDev": 31.729652272493205,
+            "normMae": 17.916666666666668,
+            "normRmse": 25.413251136628176,
+            "normBias": 11.249999999999996,
+            "withinFiveNormRate": 0.125
+          }
+        ],
+        "reliability": {
+          "allRunsAttempted": 14,
+          "allRunsSucceeded": 14,
+          "firstTryFormatFailures": 0,
+          "firstTryFormatFailRate": 0,
+          "finalFormatFailures": 0,
+          "finalFormatFailRate": 0,
+          "totalFailureRate": 0,
+          "meanModelCalls": 2,
+          "errorBreakdown": {}
+        },
+        "repeatability": {
+          "sampleCount": 3,
+          "runsPerSample": 3,
+          "meanPopSd": 1.0999438818457408,
+          "meanSampleSd": 1.3471506281091266,
+          "maxSampleSd": 2.309401076758503,
+          "meanRange": 2.3333333333333335,
+          "maxRange": 4,
+          "zeroVarianceRate": 0.3333333333333333
+        },
+        "latency": {
+          "sandbox": {
+            "count": 14,
+            "meanSeconds": 2.222642857142857,
+            "p50Seconds": 0.935,
+            "p95Seconds": 6.853
+          },
+          "stage1": {
+            "count": 14,
+            "meanSeconds": 3.0634285714285716,
+            "p50Seconds": 2.9965,
+            "p95Seconds": 4.2241
+          },
+          "stage2": {
+            "count": 14,
+            "meanSeconds": 4.122357142857143,
+            "p50Seconds": 3.968,
+            "p95Seconds": 5.8095
+          },
+          "llm": {
+            "count": 14,
+            "meanSeconds": 7.185785714285715,
+            "p50Seconds": 6.845,
+            "p95Seconds": 9.29385
+          },
+          "endToEnd": {
+            "count": 14,
+            "meanSeconds": 9.408428571428571,
+            "p50Seconds": 9.2035,
+            "p95Seconds": 14.2617
+          }
+        }
+      }
+    },
+    "A02": {
+      "B0": {
+        "arm": "B0",
+        "totalSamples": 8,
+        "run1Attempted": 8,
+        "run1Succeeded": 8,
+        "validTotalCoverageRate": 0,
+        "scoredDimensionCoverageRate": 0.25,
+        "pairedCount": 8,
+        "totalMetrics": null,
+        "functionalityMetrics": {
+          "canonicalKey": "functionality",
+          "displayName": "功能正确性",
+          "pairedCount": 8,
+          "rawAiMean": 42.5,
+          "rawExpertMean": 42.875,
+          "rawMae": 0.375,
+          "rawRmse": 1.0606601717798212,
+          "rawBias": -0.375,
+          "normAiMean": 94.44444444444444,
+          "normAiStdDev": 14.69861839480328,
+          "normExpertMean": 95.27777777777777,
+          "normExpertStdDev": 12.49382563558279,
+          "normMae": 0.8333333333333333,
+          "normRmse": 2.357022603955158,
+          "normBias": -0.8333333333333333,
+          "withinFiveNormRate": 0.875
+        },
+        "dimensionMetrics": [
+          {
+            "canonicalKey": "functionality",
+            "displayName": "功能正确性",
+            "pairedCount": 8,
+            "rawAiMean": 42.5,
+            "rawExpertMean": 42.875,
+            "rawMae": 0.375,
+            "rawRmse": 1.0606601717798212,
+            "rawBias": -0.375,
+            "normAiMean": 94.44444444444444,
+            "normAiStdDev": 14.69861839480328,
+            "normExpertMean": 95.27777777777777,
+            "normExpertStdDev": 12.49382563558279,
+            "normMae": 0.8333333333333333,
+            "normRmse": 2.357022603955158,
+            "normBias": -0.8333333333333333,
+            "withinFiveNormRate": 0.875
+          }
+        ],
+        "reliability": {
+          "allRunsAttempted": 8,
+          "allRunsSucceeded": 8,
+          "firstTryFormatFailures": 0,
+          "firstTryFormatFailRate": 0,
+          "finalFormatFailures": 0,
+          "finalFormatFailRate": 0,
+          "totalFailureRate": 0,
+          "meanModelCalls": 0,
+          "errorBreakdown": {}
+        },
+        "latency": {
+          "sandbox": {
+            "count": 8,
+            "meanSeconds": 1.328875,
+            "p50Seconds": 1.339,
+            "p95Seconds": 1.5341500000000001
+          },
+          "stage1": {
+            "count": 8,
+            "meanSeconds": 0,
+            "p50Seconds": 0,
+            "p95Seconds": 0
+          },
+          "stage2": {
+            "count": 8,
+            "meanSeconds": 0,
+            "p50Seconds": 0,
+            "p95Seconds": 0
+          },
+          "llm": {
+            "count": 8,
+            "meanSeconds": 0,
+            "p50Seconds": 0,
+            "p95Seconds": 0
+          },
+          "endToEnd": {
+            "count": 8,
+            "meanSeconds": 1.328875,
+            "p50Seconds": 1.339,
+            "p95Seconds": 1.5341500000000001
+          }
+        }
+      },
+      "B1": {
+        "arm": "B1",
+        "totalSamples": 8,
+        "run1Attempted": 8,
+        "run1Succeeded": 8,
+        "validTotalCoverageRate": 1,
+        "scoredDimensionCoverageRate": 1,
+        "pairedCount": 8,
+        "totalMetrics": {
+          "aiMean": 86.75,
+          "expertMean": 88.8125,
+          "aiStdDev": 9.946733132038881,
+          "expertStdDev": 10.024773999946333,
+          "meanAbsoluteError": 2.0625,
+          "rootMeanSquaredError": 2.6983791431153628,
+          "meanBias": -2.0625,
+          "withinFivePointsRate": 1,
+          "aiMeanDurationSeconds": 7.959624999999999,
+          "expertMeanDurationSeconds": 246.5625,
+          "aiTimedCount": 8,
+          "expertTimedCount": 8
+        },
+        "functionalityMetrics": {
+          "canonicalKey": "functionality",
+          "displayName": "功能正确性",
+          "pairedCount": 8,
+          "rawAiMean": 42.5,
+          "rawExpertMean": 42.875,
+          "rawMae": 0.375,
+          "rawRmse": 1.0606601717798212,
+          "rawBias": -0.375,
+          "normAiMean": 94.44444444444444,
+          "normAiStdDev": 14.69861839480328,
+          "normExpertMean": 95.27777777777777,
+          "normExpertStdDev": 12.49382563558279,
+          "normMae": 0.8333333333333333,
+          "normRmse": 2.357022603955158,
+          "normBias": -0.8333333333333333,
+          "withinFiveNormRate": 0.875
+        },
+        "dimensionMetrics": [
+          {
+            "canonicalKey": "functionality",
+            "displayName": "功能正确性",
+            "pairedCount": 8,
+            "rawAiMean": 42.5,
+            "rawExpertMean": 42.875,
+            "rawMae": 0.375,
+            "rawRmse": 1.0606601717798212,
+            "rawBias": -0.375,
+            "normAiMean": 94.44444444444444,
+            "normAiStdDev": 14.69861839480328,
+            "normExpertMean": 95.27777777777777,
+            "normExpertStdDev": 12.49382563558279,
+            "normMae": 0.8333333333333333,
+            "normRmse": 2.357022603955158,
+            "normBias": -0.8333333333333333,
+            "withinFiveNormRate": 0.875
+          },
+          {
+            "canonicalKey": "robustness",
+            "displayName": "鲁棒性",
+            "pairedCount": 8,
+            "rawAiMean": 18.625,
+            "rawExpertMean": 16.9375,
+            "rawMae": 1.6875,
+            "rawRmse": 1.9445436482630056,
+            "rawBias": 1.6875,
+            "normAiMean": 93.125,
+            "normAiStdDev": 12.975337182516684,
+            "normExpertMean": 84.6875,
+            "normExpertStdDev": 12.527313908017152,
+            "normMae": 8.4375,
+            "normRmse": 9.722718241315029,
+            "normBias": 8.4375,
+            "withinFiveNormRate": 0.25
+          },
+          {
+            "canonicalKey": "maintainability",
+            "displayName": "代码质量/可维护性",
+            "pairedCount": 8,
+            "rawAiMean": 15.375,
+            "rawExpertMean": 16.25,
+            "rawMae": 1.25,
+            "rawRmse": 1.4577379737113252,
+            "rawBias": -0.875,
+            "normAiMean": 76.875,
+            "normAiStdDev": 8.992184106211349,
+            "normExpertMean": 81.25,
+            "normExpertStdDev": 8.569568250501305,
+            "normMae": 6.250000000000002,
+            "normRmse": 7.2886898685566255,
+            "normBias": -4.374999999999998,
+            "withinFiveNormRate": 0.5
+          },
+          {
+            "canonicalKey": "efficiency",
+            "displayName": "算法效率",
+            "pairedCount": 8,
+            "rawAiMean": 10.25,
+            "rawExpertMean": 12.75,
+            "rawMae": 2.5,
+            "rawRmse": 2.6575364531836625,
+            "rawBias": -2.5,
+            "normAiMean": 68.33333333333333,
+            "normAiStdDev": 11.426091000668407,
+            "normExpertMean": 85,
+            "normExpertStdDev": 16.499158227686106,
+            "normMae": 16.666666666666675,
+            "normRmse": 17.716909687891093,
+            "normBias": -16.666666666666675,
+            "withinFiveNormRate": 0.125
+          }
+        ],
+        "reliability": {
+          "allRunsAttempted": 14,
+          "allRunsSucceeded": 14,
+          "firstTryFormatFailures": 0,
+          "firstTryFormatFailRate": 0,
+          "finalFormatFailures": 0,
+          "finalFormatFailRate": 0,
+          "totalFailureRate": 0,
+          "meanModelCalls": 1,
+          "errorBreakdown": {}
+        },
+        "repeatability": {
+          "sampleCount": 3,
+          "runsPerSample": 3,
+          "meanPopSd": 0.7856742013183862,
+          "meanSampleSd": 0.9622504486493764,
+          "maxSampleSd": 1.7320508075688772,
+          "meanRange": 1.6666666666666667,
+          "maxRange": 3,
+          "zeroVarianceRate": 0.3333333333333333
+        },
+        "latency": {
+          "sandbox": {
+            "count": 14,
+            "meanSeconds": 1.3155,
+            "p50Seconds": 1.341,
+            "p95Seconds": 1.5188499999999998
+          },
+          "stage1": {
+            "count": 14,
+            "meanSeconds": 0,
+            "p50Seconds": 0,
+            "p95Seconds": 0
+          },
+          "stage2": {
+            "count": 14,
+            "meanSeconds": 6.0611428571428565,
+            "p50Seconds": 5.266,
+            "p95Seconds": 8.271799999999999
+          },
+          "llm": {
+            "count": 14,
+            "meanSeconds": 6.0611428571428565,
+            "p50Seconds": 5.266,
+            "p95Seconds": 8.271799999999999
+          },
+          "endToEnd": {
+            "count": 14,
+            "meanSeconds": 7.376642857142857,
+            "p50Seconds": 6.4825,
+            "p95Seconds": 9.7784
+          }
+        }
+      },
+      "B2": {
+        "arm": "B2",
+        "totalSamples": 8,
+        "run1Attempted": 8,
+        "run1Succeeded": 8,
+        "validTotalCoverageRate": 1,
+        "scoredDimensionCoverageRate": 1,
+        "pairedCount": 8,
+        "totalMetrics": {
+          "aiMean": 86.375,
+          "expertMean": 88.8125,
+          "aiStdDev": 9.013011427930179,
+          "expertStdDev": 10.024773999946333,
+          "meanAbsoluteError": 2.4375,
+          "rootMeanSquaredError": 2.8559149146989657,
+          "meanBias": -2.4375,
+          "withinFivePointsRate": 1,
+          "aiMeanDurationSeconds": 10.716875,
+          "expertMeanDurationSeconds": 246.5625,
+          "aiTimedCount": 8,
+          "expertTimedCount": 8
+        },
+        "functionalityMetrics": {
+          "canonicalKey": "functionality",
+          "displayName": "功能正确性",
+          "pairedCount": 8,
+          "rawAiMean": 42.5,
+          "rawExpertMean": 42.875,
+          "rawMae": 0.375,
+          "rawRmse": 1.0606601717798212,
+          "rawBias": -0.375,
+          "normAiMean": 94.44444444444444,
+          "normAiStdDev": 14.69861839480328,
+          "normExpertMean": 95.27777777777777,
+          "normExpertStdDev": 12.49382563558279,
+          "normMae": 0.8333333333333333,
+          "normRmse": 2.357022603955158,
+          "normBias": -0.8333333333333333,
+          "withinFiveNormRate": 0.875
+        },
+        "dimensionMetrics": [
+          {
+            "canonicalKey": "functionality",
+            "displayName": "功能正确性",
+            "pairedCount": 8,
+            "rawAiMean": 42.5,
+            "rawExpertMean": 42.875,
+            "rawMae": 0.375,
+            "rawRmse": 1.0606601717798212,
+            "rawBias": -0.375,
+            "normAiMean": 94.44444444444444,
+            "normAiStdDev": 14.69861839480328,
+            "normExpertMean": 95.27777777777777,
+            "normExpertStdDev": 12.49382563558279,
+            "normMae": 0.8333333333333333,
+            "normRmse": 2.357022603955158,
+            "normBias": -0.8333333333333333,
+            "withinFiveNormRate": 0.875
+          },
+          {
+            "canonicalKey": "robustness",
+            "displayName": "鲁棒性",
+            "pairedCount": 8,
+            "rawAiMean": 18.25,
+            "rawExpertMean": 16.9375,
+            "rawMae": 1.3125,
+            "rawRmse": 1.5512092057488571,
+            "rawBias": 1.3125,
+            "normAiMean": 91.25,
+            "normAiStdDev": 12.686114456365274,
+            "normExpertMean": 84.6875,
+            "normExpertStdDev": 12.527313908017152,
+            "normMae": 6.562500000000001,
+            "normRmse": 7.756046028744286,
+            "normBias": 6.562500000000001,
+            "withinFiveNormRate": 0.5
+          },
+          {
+            "canonicalKey": "maintainability",
+            "displayName": "代码质量/可维护性",
+            "pairedCount": 8,
+            "rawAiMean": 15,
+            "rawExpertMean": 16.25,
+            "rawMae": 1.5,
+            "rawRmse": 1.620185174601965,
+            "rawBias": -1.25,
+            "normAiMean": 75,
+            "normAiStdDev": 6.123724356957945,
+            "normExpertMean": 81.25,
+            "normExpertStdDev": 8.569568250501305,
+            "normMae": 7.499999999999999,
+            "normRmse": 8.100925873009826,
+            "normBias": -6.249999999999999,
+            "withinFiveNormRate": 0.375
+          },
+          {
+            "canonicalKey": "efficiency",
+            "displayName": "算法效率",
+            "pairedCount": 8,
+            "rawAiMean": 10.625,
+            "rawExpertMean": 12.75,
+            "rawMae": 2.25,
+            "rawRmse": 2.5860201081971503,
+            "rawBias": -2.125,
+            "normAiMean": 70.83333333333334,
+            "normAiStdDev": 10.507933510765412,
+            "normExpertMean": 85,
+            "normExpertStdDev": 16.499158227686106,
+            "normMae": 15.000000000000007,
+            "normRmse": 17.240134054647672,
+            "normBias": -14.166666666666675,
+            "withinFiveNormRate": 0.25
+          }
+        ],
+        "reliability": {
+          "allRunsAttempted": 14,
+          "allRunsSucceeded": 14,
+          "firstTryFormatFailures": 0,
+          "firstTryFormatFailRate": 0,
+          "finalFormatFailures": 0,
+          "finalFormatFailRate": 0,
+          "totalFailureRate": 0,
+          "meanModelCalls": 2,
+          "errorBreakdown": {}
+        },
+        "repeatability": {
+          "sampleCount": 3,
+          "runsPerSample": 3,
+          "meanPopSd": 2.596523551385916,
+          "meanSampleSd": 3.180078903007376,
+          "maxSampleSd": 8.962886439832502,
+          "meanRange": 5.666666666666667,
+          "maxRange": 16,
+          "zeroVarianceRate": 0.3333333333333333
+        },
+        "latency": {
+          "sandbox": {
+            "count": 14,
+            "meanSeconds": 1.3155,
+            "p50Seconds": 1.341,
+            "p95Seconds": 1.5188499999999998
+          },
+          "stage1": {
+            "count": 14,
+            "meanSeconds": 4.802071428571429,
+            "p50Seconds": 4.399,
+            "p95Seconds": 7.0813500000000005
+          },
+          "stage2": {
+            "count": 14,
+            "meanSeconds": 4.924142857142857,
+            "p50Seconds": 4.4415,
+            "p95Seconds": 6.88025
+          },
+          "llm": {
+            "count": 14,
+            "meanSeconds": 9.726214285714287,
+            "p50Seconds": 9.6845,
+            "p95Seconds": 11.51885
+          },
+          "endToEnd": {
+            "count": 14,
+            "meanSeconds": 11.041714285714287,
+            "p50Seconds": 10.981,
+            "p95Seconds": 12.85725
+          }
+        }
+      }
+    }
+  },
+  "byLanguage": {
+    "C++": {
+      "B0": {
+        "arm": "B0",
+        "totalSamples": 16,
+        "run1Attempted": 16,
+        "run1Succeeded": 16,
+        "validTotalCoverageRate": 0,
+        "scoredDimensionCoverageRate": 0.25,
+        "pairedCount": 16,
+        "totalMetrics": null,
+        "functionalityMetrics": {
+          "canonicalKey": "functionality",
+          "displayName": "功能正确性",
+          "pairedCount": 16,
+          "rawAiMean": 38.3125,
+          "rawExpertMean": 38.3125,
+          "rawMae": 0.5,
+          "rawRmse": 1.0606601717798212,
+          "rawBias": 0,
+          "normAiMean": 85.13888888888889,
+          "normAiStdDev": 26.66341125962693,
+          "normExpertMean": 85.13888888888889,
+          "normExpertStdDev": 26.48920989272313,
+          "normMae": 1.1111111111111118,
+          "normRmse": 2.3570226039551603,
+          "normBias": 1.1102230246251565e-15,
+          "withinFiveNormRate": 0.9375
+        },
+        "dimensionMetrics": [
+          {
+            "canonicalKey": "functionality",
+            "displayName": "功能正确性",
+            "pairedCount": 16,
+            "rawAiMean": 38.3125,
+            "rawExpertMean": 38.3125,
+            "rawMae": 0.5,
+            "rawRmse": 1.0606601717798212,
+            "rawBias": 0,
+            "normAiMean": 85.13888888888889,
+            "normAiStdDev": 26.66341125962693,
+            "normExpertMean": 85.13888888888889,
+            "normExpertStdDev": 26.48920989272313,
+            "normMae": 1.1111111111111118,
+            "normRmse": 2.3570226039551603,
+            "normBias": 1.1102230246251565e-15,
+            "withinFiveNormRate": 0.9375
+          }
+        ],
+        "reliability": {
+          "allRunsAttempted": 16,
+          "allRunsSucceeded": 16,
+          "firstTryFormatFailures": 0,
+          "firstTryFormatFailRate": 0,
+          "finalFormatFailures": 0,
+          "finalFormatFailRate": 0,
+          "totalFailureRate": 0,
+          "meanModelCalls": 0,
+          "errorBreakdown": {}
+        },
+        "latency": {
+          "sandbox": {
+            "count": 16,
+            "meanSeconds": 1.4955,
+            "p50Seconds": 1.1255,
+            "p95Seconds": 2.8772499999999965
+          },
+          "stage1": {
+            "count": 16,
+            "meanSeconds": 0,
+            "p50Seconds": 0,
+            "p95Seconds": 0
+          },
+          "stage2": {
+            "count": 16,
+            "meanSeconds": 0,
+            "p50Seconds": 0,
+            "p95Seconds": 0
+          },
+          "llm": {
+            "count": 16,
+            "meanSeconds": 0,
+            "p50Seconds": 0,
+            "p95Seconds": 0
+          },
+          "endToEnd": {
+            "count": 16,
+            "meanSeconds": 1.4955,
+            "p50Seconds": 1.1255,
+            "p95Seconds": 2.8772499999999965
+          }
+        }
+      },
+      "B1": {
+        "arm": "B1",
+        "totalSamples": 16,
+        "run1Attempted": 16,
+        "run1Succeeded": 16,
+        "validTotalCoverageRate": 1,
+        "scoredDimensionCoverageRate": 1,
+        "pairedCount": 16,
+        "totalMetrics": {
+          "aiMean": 83.75,
+          "expertMean": 80.53125,
+          "aiStdDev": 18.191687662226393,
+          "expertStdDev": 22.980609183341944,
+          "meanAbsoluteError": 6.28125,
+          "rootMeanSquaredError": 9.963213587994588,
+          "meanBias": 3.21875,
+          "withinFivePointsRate": 0.75,
+          "aiMeanDurationSeconds": 6.5288125,
+          "expertMeanDurationSeconds": 182.03125,
+          "aiTimedCount": 16,
+          "expertTimedCount": 16
+        },
+        "functionalityMetrics": {
+          "canonicalKey": "functionality",
+          "displayName": "功能正确性",
+          "pairedCount": 16,
+          "rawAiMean": 38.3125,
+          "rawExpertMean": 38.3125,
+          "rawMae": 0.5,
+          "rawRmse": 1.0606601717798212,
+          "rawBias": 0,
+          "normAiMean": 85.13888888888889,
+          "normAiStdDev": 26.66341125962693,
+          "normExpertMean": 85.13888888888889,
+          "normExpertStdDev": 26.48920989272313,
+          "normMae": 1.1111111111111118,
+          "normRmse": 2.3570226039551603,
+          "normBias": 1.1102230246251565e-15,
+          "withinFiveNormRate": 0.9375
+        },
+        "dimensionMetrics": [
+          {
+            "canonicalKey": "functionality",
+            "displayName": "功能正确性",
+            "pairedCount": 16,
+            "rawAiMean": 38.3125,
+            "rawExpertMean": 38.3125,
+            "rawMae": 0.5,
+            "rawRmse": 1.0606601717798212,
+            "rawBias": 0,
+            "normAiMean": 85.13888888888889,
+            "normAiStdDev": 26.66341125962693,
+            "normExpertMean": 85.13888888888889,
+            "normExpertStdDev": 26.48920989272313,
+            "normMae": 1.1111111111111118,
+            "normRmse": 2.3570226039551603,
+            "normBias": 1.1102230246251565e-15,
+            "withinFiveNormRate": 0.9375
+          },
+          {
+            "canonicalKey": "robustness",
+            "displayName": "鲁棒性",
+            "pairedCount": 16,
+            "rawAiMean": 17.875,
+            "rawExpertMean": 15.125,
+            "rawMae": 2.75,
+            "rawRmse": 4.231577719952689,
+            "rawBias": 2.75,
+            "normAiMean": 89.375,
+            "normAiStdDev": 25.054627816034305,
+            "normExpertMean": 75.625,
+            "normExpertStdDev": 25.225545088263207,
+            "normMae": 13.75,
+            "normRmse": 21.157888599763446,
+            "normBias": 13.75,
+            "withinFiveNormRate": 0.375
+          },
+          {
+            "canonicalKey": "maintainability",
+            "displayName": "代码质量/可维护性",
+            "pairedCount": 16,
+            "rawAiMean": 16.6875,
+            "rawExpertMean": 15.6875,
+            "rawMae": 2.9375,
+            "rawRmse": 4.482605269260277,
+            "rawBias": 1,
+            "normAiMean": 83.4375,
+            "normAiStdDev": 11.554050967085095,
+            "normExpertMean": 78.4375,
+            "normExpertStdDev": 15.357077969132018,
+            "normMae": 14.6875,
+            "normRmse": 22.413026346301386,
+            "normBias": 5,
+            "withinFiveNormRate": 0.25
+          },
+          {
+            "canonicalKey": "efficiency",
+            "displayName": "算法效率",
+            "pairedCount": 16,
+            "rawAiMean": 10.875,
+            "rawExpertMean": 11.40625,
+            "rawMae": 2.46875,
+            "rawRmse": 3.2858598570237287,
+            "rawBias": -0.53125,
+            "normAiMean": 72.5,
+            "normAiStdDev": 26.54922053678999,
+            "normExpertMean": 76.04166666666667,
+            "normExpertStdDev": 26.828124494434736,
+            "normMae": 16.458333333333336,
+            "normRmse": 21.905732380158195,
+            "normBias": -3.541666666666671,
+            "withinFiveNormRate": 0.25
+          }
+        ],
+        "reliability": {
+          "allRunsAttempted": 28,
+          "allRunsSucceeded": 28,
+          "firstTryFormatFailures": 0,
+          "firstTryFormatFailRate": 0,
+          "finalFormatFailures": 0,
+          "finalFormatFailRate": 0,
+          "totalFailureRate": 0,
+          "meanModelCalls": 1,
+          "errorBreakdown": {}
+        },
+        "repeatability": {
+          "sampleCount": 6,
+          "runsPerSample": 3,
+          "meanPopSd": 1.4927809825049334,
+          "meanSampleSd": 1.828275852433815,
+          "maxSampleSd": 7.505553499465135,
+          "meanRange": 3.1666666666666665,
+          "maxRange": 13,
+          "zeroVarianceRate": 0.3333333333333333
+        },
+        "latency": {
+          "sandbox": {
+            "count": 28,
+            "meanSeconds": 1.7690714285714286,
+            "p50Seconds": 1.139,
+            "p95Seconds": 6.853
+          },
+          "stage1": {
+            "count": 28,
+            "meanSeconds": 0,
+            "p50Seconds": 0,
+            "p95Seconds": 0
+          },
+          "stage2": {
+            "count": 28,
+            "meanSeconds": 5.054535714285715,
+            "p50Seconds": 4.706,
+            "p95Seconds": 8.1955
+          },
+          "llm": {
+            "count": 28,
+            "meanSeconds": 5.054535714285715,
+            "p50Seconds": 4.706,
+            "p95Seconds": 8.1955
+          },
+          "endToEnd": {
+            "count": 28,
+            "meanSeconds": 6.823607142857143,
+            "p50Seconds": 6.1055,
+            "p95Seconds": 11.794399999999998
+          }
+        }
+      },
+      "B2": {
+        "arm": "B2",
+        "totalSamples": 16,
+        "run1Attempted": 16,
+        "run1Succeeded": 16,
+        "validTotalCoverageRate": 1,
+        "scoredDimensionCoverageRate": 1,
+        "pairedCount": 16,
+        "totalMetrics": {
+          "aiMean": 82.625,
+          "expertMean": 80.53125,
+          "aiStdDev": 20.53312871921861,
+          "expertStdDev": 22.980609183341944,
+          "meanAbsoluteError": 5.96875,
+          "rootMeanSquaredError": 9.391651878130919,
+          "meanBias": 2.09375,
+          "withinFivePointsRate": 0.8125,
+          "aiMeanDurationSeconds": 9.961875000000001,
+          "expertMeanDurationSeconds": 182.03125,
+          "aiTimedCount": 16,
+          "expertTimedCount": 16
+        },
+        "functionalityMetrics": {
+          "canonicalKey": "functionality",
+          "displayName": "功能正确性",
+          "pairedCount": 16,
+          "rawAiMean": 38.3125,
+          "rawExpertMean": 38.3125,
+          "rawMae": 0.5,
+          "rawRmse": 1.0606601717798212,
+          "rawBias": 0,
+          "normAiMean": 85.13888888888889,
+          "normAiStdDev": 26.66341125962693,
+          "normExpertMean": 85.13888888888889,
+          "normExpertStdDev": 26.48920989272313,
+          "normMae": 1.1111111111111118,
+          "normRmse": 2.3570226039551603,
+          "normBias": 1.1102230246251565e-15,
+          "withinFiveNormRate": 0.9375
+        },
+        "dimensionMetrics": [
+          {
+            "canonicalKey": "functionality",
+            "displayName": "功能正确性",
+            "pairedCount": 16,
+            "rawAiMean": 38.3125,
+            "rawExpertMean": 38.3125,
+            "rawMae": 0.5,
+            "rawRmse": 1.0606601717798212,
+            "rawBias": 0,
+            "normAiMean": 85.13888888888889,
+            "normAiStdDev": 26.66341125962693,
+            "normExpertMean": 85.13888888888889,
+            "normExpertStdDev": 26.48920989272313,
+            "normMae": 1.1111111111111118,
+            "normRmse": 2.3570226039551603,
+            "normBias": 1.1102230246251565e-15,
+            "withinFiveNormRate": 0.9375
+          },
+          {
+            "canonicalKey": "robustness",
+            "displayName": "鲁棒性",
+            "pairedCount": 16,
+            "rawAiMean": 17.5,
+            "rawExpertMean": 15.125,
+            "rawMae": 2.5,
+            "rawRmse": 4.134458852135307,
+            "rawBias": 2.375,
+            "normAiMean": 87.5,
+            "normAiStdDev": 24.62214450449026,
+            "normExpertMean": 75.625,
+            "normExpertStdDev": 25.225545088263207,
+            "normMae": 12.500000000000002,
+            "normRmse": 20.672294260676537,
+            "normBias": 11.875,
+            "withinFiveNormRate": 0.5625
+          },
+          {
+            "canonicalKey": "maintainability",
+            "displayName": "代码质量/可维护性",
+            "pairedCount": 16,
+            "rawAiMean": 15.625,
+            "rawExpertMean": 15.6875,
+            "rawMae": 2.1875,
+            "rawRmse": 2.70993542358485,
+            "rawBias": -0.0625,
+            "normAiMean": 78.125,
+            "normAiStdDev": 16.189792308735772,
+            "normExpertMean": 78.4375,
+            "normExpertStdDev": 15.357077969132018,
+            "normMae": 10.9375,
+            "normRmse": 13.549677117924249,
+            "normBias": -0.3124999999999994,
+            "withinFiveNormRate": 0.3125
+          },
+          {
+            "canonicalKey": "efficiency",
+            "displayName": "算法效率",
+            "pairedCount": 16,
+            "rawAiMean": 11.1875,
+            "rawExpertMean": 11.40625,
+            "rawMae": 2.46875,
+            "rawRmse": 3.2572035551988456,
+            "rawBias": -0.21875,
+            "normAiMean": 74.58333333333333,
+            "normAiStdDev": 22.99984903332097,
+            "normExpertMean": 76.04166666666667,
+            "normExpertStdDev": 26.828124494434736,
+            "normMae": 16.458333333333336,
+            "normRmse": 21.714690367992304,
+            "normBias": -1.4583333333333386,
+            "withinFiveNormRate": 0.1875
+          }
+        ],
+        "reliability": {
+          "allRunsAttempted": 28,
+          "allRunsSucceeded": 28,
+          "firstTryFormatFailures": 0,
+          "firstTryFormatFailRate": 0,
+          "finalFormatFailures": 0,
+          "finalFormatFailRate": 0,
+          "totalFailureRate": 0,
+          "meanModelCalls": 2,
+          "errorBreakdown": {}
+        },
+        "repeatability": {
+          "sampleCount": 6,
+          "runsPerSample": 3,
+          "meanPopSd": 1.8482337166158285,
+          "meanSampleSd": 2.2636147655582515,
+          "maxSampleSd": 8.962886439832502,
+          "meanRange": 4,
+          "maxRange": 16,
+          "zeroVarianceRate": 0.3333333333333333
+        },
+        "latency": {
+          "sandbox": {
+            "count": 28,
+            "meanSeconds": 1.7690714285714286,
+            "p50Seconds": 1.139,
+            "p95Seconds": 6.853
+          },
+          "stage1": {
+            "count": 28,
+            "meanSeconds": 3.93275,
+            "p50Seconds": 3.9405,
+            "p95Seconds": 6.7593499999999995
+          },
+          "stage2": {
+            "count": 28,
+            "meanSeconds": 4.52325,
+            "p50Seconds": 4.2655,
+            "p95Seconds": 6.6461
+          },
+          "llm": {
+            "count": 28,
+            "meanSeconds": 8.456,
+            "p50Seconds": 8.489,
+            "p95Seconds": 11.3169
+          },
+          "endToEnd": {
+            "count": 28,
+            "meanSeconds": 10.225071428571429,
+            "p50Seconds": 9.957,
+            "p95Seconds": 13.4973
+          }
+        }
+      }
+    }
+  },
+  "interRater": {
+    "pairedSamples": 16,
+    "mae": 0.8125000000000001,
+    "rmse": 1.030776406404414,
+    "meanAbsDiff": 0.8125000000000001,
+    "withinFivePointsRate": 1
+  },
+  "perSampleRows": [
+    {
+      "sampleId": "S001",
+      "assignmentId": "A01",
+      "language": "C++",
+      "expertTotal": 96,
+      "expertFunc": 45,
+      "b0Func": 45,
+      "b0FuncDiff": 0,
+      "b1Total": 95,
+      "b1Diff": -1,
+      "b1Status": "ok",
+      "b2Total": 93,
+      "b2Diff": -3,
+      "b2Status": "ok",
+      "sandboxPassed": "6/6"
+    },
+    {
+      "sampleId": "S002",
+      "assignmentId": "A01",
+      "language": "C++",
+      "expertTotal": 89.5,
+      "expertFunc": 45,
+      "b0Func": 45,
+      "b0FuncDiff": 0,
+      "b1Total": 85,
+      "b1Diff": -4.5,
+      "b1Status": "ok",
+      "b2Total": 85,
+      "b2Diff": -4.5,
+      "b2Status": "ok",
+      "sandboxPassed": "6/6"
+    },
+    {
+      "sampleId": "S003",
+      "assignmentId": "A01",
+      "language": "C++",
+      "expertTotal": 94,
+      "expertFunc": 45,
+      "b0Func": 45,
+      "b0FuncDiff": 0,
+      "b1Total": 92,
+      "b1Diff": -2,
+      "b1Status": "ok",
+      "b2Total": 90,
+      "b2Diff": -4,
+      "b2Status": "ok",
+      "sandboxPassed": "6/6"
+    },
+    {
+      "sampleId": "S004",
+      "assignmentId": "A01",
+      "language": "C++",
+      "expertTotal": 70,
+      "expertFunc": 30,
+      "b0Func": 32,
+      "b0FuncDiff": 2,
+      "b1Total": 87,
+      "b1Diff": 17,
+      "b1Status": "ok",
+      "b2Total": 87,
+      "b2Diff": 17,
+      "b2Status": "ok",
+      "sandboxPassed": "4/6"
+    },
+    {
+      "sampleId": "S005",
+      "assignmentId": "A01",
+      "language": "C++",
+      "expertTotal": 62,
+      "expertFunc": 30,
+      "b0Func": 32,
+      "b0FuncDiff": 2,
+      "b1Total": 87,
+      "b1Diff": 25,
+      "b1Status": "ok",
+      "b2Total": 87,
+      "b2Diff": 25,
+      "b2Status": "ok",
+      "sandboxPassed": "4/6"
+    },
+    {
+      "sampleId": "S006",
+      "assignmentId": "A01",
+      "language": "C++",
+      "expertTotal": 96.5,
+      "expertFunc": 45,
+      "b0Func": 45,
+      "b0FuncDiff": 0,
+      "b1Total": 96,
+      "b1Diff": -0.5,
+      "b1Status": "ok",
+      "b2Total": 97,
+      "b2Diff": 0.5,
+      "b2Status": "ok",
+      "sandboxPassed": "6/6"
+    },
+    {
+      "sampleId": "S007",
+      "assignmentId": "A01",
+      "language": "C++",
+      "expertTotal": 64.5,
+      "expertFunc": 30,
+      "b0Func": 29,
+      "b0FuncDiff": -1,
+      "b1Total": 84,
+      "b1Diff": 19.5,
+      "b1Status": "ok",
+      "b2Total": 84,
+      "b2Diff": 19.5,
+      "b2Status": "ok",
+      "sandboxPassed": "4/6"
+    },
+    {
+      "sampleId": "S008",
+      "assignmentId": "A01",
+      "language": "C++",
+      "expertTotal": 5.5,
+      "expertFunc": 0,
+      "b0Func": 0,
+      "b0FuncDiff": 0,
+      "b1Total": 20,
+      "b1Diff": 14.5,
+      "b1Status": "ok",
+      "b2Total": 8,
+      "b2Diff": 2.5,
+      "b2Status": "ok",
+      "sandboxPassed": "0/6"
+    },
+    {
+      "sampleId": "S009",
+      "assignmentId": "A02",
+      "language": "C++",
+      "expertTotal": 96.5,
+      "expertFunc": 45,
+      "b0Func": 45,
+      "b0FuncDiff": 0,
+      "b1Total": 95,
+      "b1Diff": -1.5,
+      "b1Status": "ok",
+      "b2Total": 94,
+      "b2Diff": -2.5,
+      "b2Status": "ok",
+      "sandboxPassed": "8/8"
+    },
+    {
+      "sampleId": "S010",
+      "assignmentId": "A02",
+      "language": "C++",
+      "expertTotal": 91.5,
+      "expertFunc": 45,
+      "b0Func": 45,
+      "b0FuncDiff": 0,
+      "b1Total": 91,
+      "b1Diff": -0.5,
+      "b1Status": "ok",
+      "b2Total": 89,
+      "b2Diff": -2.5,
+      "b2Status": "ok",
+      "sandboxPassed": "8/8"
+    },
+    {
+      "sampleId": "S011",
+      "assignmentId": "A02",
+      "language": "C++",
+      "expertTotal": 92,
+      "expertFunc": 45,
+      "b0Func": 45,
+      "b0FuncDiff": 0,
+      "b1Total": 90,
+      "b1Diff": -2,
+      "b1Status": "ok",
+      "b2Total": 90,
+      "b2Diff": -2,
+      "b2Status": "ok",
+      "sandboxPassed": "8/8"
+    },
+    {
+      "sampleId": "S012",
+      "assignmentId": "A02",
+      "language": "C++",
+      "expertTotal": 64.5,
+      "expertFunc": 28,
+      "b0Func": 25,
+      "b0FuncDiff": -3,
+      "b1Total": 62,
+      "b1Diff": -2.5,
+      "b1Status": "ok",
+      "b2Total": 64,
+      "b2Diff": -0.5,
+      "b2Status": "ok",
+      "sandboxPassed": "5/8"
+    },
+    {
+      "sampleId": "S013",
+      "assignmentId": "A02",
+      "language": "C++",
+      "expertTotal": 83,
+      "expertFunc": 45,
+      "b0Func": 45,
+      "b0FuncDiff": 0,
+      "b1Total": 83,
+      "b1Diff": 0,
+      "b1Status": "ok",
+      "b2Total": 83,
+      "b2Diff": 0,
+      "b2Status": "ok",
+      "sandboxPassed": "8/8"
+    },
+    {
+      "sampleId": "S014",
+      "assignmentId": "A02",
+      "language": "C++",
+      "expertTotal": 97,
+      "expertFunc": 45,
+      "b0Func": 45,
+      "b0FuncDiff": 0,
+      "b1Total": 92,
+      "b1Diff": -5,
+      "b1Status": "ok",
+      "b2Total": 93,
+      "b2Diff": -4,
+      "b2Status": "ok",
+      "sandboxPassed": "8/8"
+    },
+    {
+      "sampleId": "S015",
+      "assignmentId": "A02",
+      "language": "C++",
+      "expertTotal": 92.5,
+      "expertFunc": 45,
+      "b0Func": 45,
+      "b0FuncDiff": 0,
+      "b1Total": 88,
+      "b1Diff": -4.5,
+      "b1Status": "ok",
+      "b2Total": 88,
+      "b2Diff": -4.5,
+      "b2Status": "ok",
+      "sandboxPassed": "8/8"
+    },
+    {
+      "sampleId": "S016",
+      "assignmentId": "A02",
+      "language": "C++",
+      "expertTotal": 93.5,
+      "expertFunc": 45,
+      "b0Func": 45,
+      "b0FuncDiff": 0,
+      "b1Total": 93,
+      "b1Diff": -0.5,
+      "b1Status": "ok",
+      "b2Total": 90,
+      "b2Diff": -3.5,
+      "b2Status": "ok",
+      "sandboxPassed": "8/8"
+    }
+  ],
+  "repeatabilityDetail": [
+    {
+      "sampleId": "S004",
+      "assignmentId": "A01",
+      "language": "C++",
+      "arm": "B1",
+      "scores": [
+        87,
+        74,
+        87
+      ],
+      "mean": 82.66666666666667,
+      "popSd": 6.128258770283412,
+      "sampleSd": 7.505553499465135,
+      "range": 13
+    },
+    {
+      "sampleId": "S006",
+      "assignmentId": "A01",
+      "language": "C++",
+      "arm": "B1",
+      "scores": [
+        96,
+        95,
+        96
+      ],
+      "mean": 95.66666666666667,
+      "popSd": 0.4714045207910317,
+      "sampleSd": 0.5773502691896257,
+      "range": 1
+    },
+    {
+      "sampleId": "S008",
+      "assignmentId": "A01",
+      "language": "C++",
+      "arm": "B1",
+      "scores": [
+        20,
+        20,
+        20
+      ],
+      "mean": 20,
+      "popSd": 0,
+      "sampleSd": 0,
+      "range": 0
+    },
+    {
+      "sampleId": "S011",
+      "assignmentId": "A02",
+      "language": "C++",
+      "arm": "B1",
+      "scores": [
+        90,
+        90,
+        90
+      ],
+      "mean": 90,
+      "popSd": 0,
+      "sampleSd": 0,
+      "range": 0
+    },
+    {
+      "sampleId": "S012",
+      "assignmentId": "A02",
+      "language": "C++",
+      "arm": "B1",
+      "scores": [
+        62,
+        62,
+        65
+      ],
+      "mean": 63,
+      "popSd": 1.4142135623730951,
+      "sampleSd": 1.7320508075688772,
+      "range": 3
+    },
+    {
+      "sampleId": "S014",
+      "assignmentId": "A02",
+      "language": "C++",
+      "arm": "B1",
+      "scores": [
+        92,
+        94,
+        94
+      ],
+      "mean": 93.33333333333333,
+      "popSd": 0.9428090415820634,
+      "sampleSd": 1.1547005383792517,
+      "range": 2
+    },
+    {
+      "sampleId": "S004",
+      "assignmentId": "A01",
+      "language": "C++",
+      "arm": "B2",
+      "scores": [
+        87,
+        87,
+        87
+      ],
+      "mean": 87,
+      "popSd": 0,
+      "sampleSd": 0,
+      "range": 0
+    },
+    {
+      "sampleId": "S006",
+      "assignmentId": "A01",
+      "language": "C++",
+      "arm": "B2",
+      "scores": [
+        97,
+        94,
+        94
+      ],
+      "mean": 95,
+      "popSd": 1.4142135623730951,
+      "sampleSd": 1.7320508075688772,
+      "range": 3
+    },
+    {
+      "sampleId": "S008",
+      "assignmentId": "A01",
+      "language": "C++",
+      "arm": "B2",
+      "scores": [
+        8,
+        4,
+        4
+      ],
+      "mean": 5.333333333333333,
+      "popSd": 1.8856180831641267,
+      "sampleSd": 2.309401076758503,
+      "range": 4
+    },
+    {
+      "sampleId": "S011",
+      "assignmentId": "A02",
+      "language": "C++",
+      "arm": "B2",
+      "scores": [
+        90,
+        91,
+        90
+      ],
+      "mean": 90.33333333333333,
+      "popSd": 0.4714045207910317,
+      "sampleSd": 0.5773502691896257,
+      "range": 1
+    },
+    {
+      "sampleId": "S012",
+      "assignmentId": "A02",
+      "language": "C++",
+      "arm": "B2",
+      "scores": [
+        64,
+        80,
+        65
+      ],
+      "mean": 69.66666666666667,
+      "popSd": 7.3181661333667165,
+      "sampleSd": 8.962886439832502,
+      "range": 16
+    },
+    {
+      "sampleId": "S014",
+      "assignmentId": "A02",
+      "language": "C++",
+      "arm": "B2",
+      "scores": [
+        93,
+        93,
+        93
+      ],
+      "mean": 93,
+      "popSd": 0,
+      "sampleSd": 0,
+      "range": 0
+    }
+  ]
+}

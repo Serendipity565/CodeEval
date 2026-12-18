@@ -11,16 +11,17 @@ import (
 func courseDemoSeedSteps(t *testing.T, snapshot RecordedSeed, existing bool) []assessmentStep {
 	t.Helper()
 	steps := []assessmentStep{{kind: "begin"}}
-	cohort := append(append([]RecordedSeedUser(nil), snapshot.Users...), courseDemoUsers...)
+	cohort := courseDemoCohort(snapshot)
+	seededCount := len(snapshot.Users) + len(snapshot.ExtraUsers)
 	ids := map[string]int64{}
 	for i, user := range cohort {
 		ids[user.Username] = int64(100 + i)
 		query := assessmentStep{kind: "query", contains: []string{"FROM `users`", "username = ?"}, columns: []string{"id", "role"}}
-		if i < len(snapshot.Users) || existing {
+		if i < seededCount || existing {
 			query.rows = [][]driver.Value{{int64(100 + i), user.Role}}
 		}
 		steps = append(steps, query)
-		if i >= len(snapshot.Users) && !existing {
+		if i >= seededCount && !existing {
 			steps = append(steps, assessmentStep{kind: "exec", contains: []string{"INSERT INTO `users`"}, insertID: int64(100 + i)})
 		}
 	}
@@ -47,6 +48,21 @@ func courseDemoSeedSteps(t *testing.T, snapshot RecordedSeed, existing bool) []a
 				}
 			}},
 		)
+	}
+	for i := range snapshot.ExtraAssignments {
+		extraAssignID := int64(201 + i)
+		extraQuery := assessmentStep{kind: "query", contains: []string{"FROM `assignment_records`", "teacher_id = ? AND title = ? AND language = ?", "FOR UPDATE"}, columns: []string{"id", "course_id"}, rows: [][]driver.Value{{extraAssignID, int64(0)}}}
+		if existing {
+			extraQuery.rows = [][]driver.Value{{extraAssignID, primaryID}}
+		}
+		steps = append(steps, extraQuery)
+		if !existing {
+			steps = append(steps, assessmentStep{kind: "exec", contains: []string{"UPDATE `assignment_records` SET `course_id`=?"}, check: func(args []driver.NamedValue) {
+				if len(args) != 2 || args[0].Value != primaryID || args[1].Value != extraAssignID {
+					t.Fatalf("wrong extra assignment binding: %+v", args)
+				}
+			}})
+		}
 	}
 	enrollment := func(courseID, studentID int64) assessmentStep {
 		return assessmentStep{kind: "exec", contains: []string{"INSERT INTO `enrollment_records`", "ON DUPLICATE KEY UPDATE"}, check: func(args []driver.NamedValue) {
@@ -103,7 +119,7 @@ func TestCourseDemoSeedRejectsConflictingRolesBeforeCreatingCourses(t *testing.T
 		t.Fatal(err)
 	}
 	steps := []assessmentStep{{kind: "begin"}}
-	for i, user := range append(append([]RecordedSeedUser(nil), snapshot.Users...), courseDemoUsers...) {
+	for i, user := range courseDemoCohort(snapshot) {
 		role := user.Role
 		if user.Username == "student07" {
 			role = "teacher"

@@ -1,0 +1,350 @@
+{
+  "assignments": [
+    {
+      "id": "A01",
+      "sourceDbId": 1,
+      "title": "两数之和：返回下标",
+      "language": "C++",
+      "description": "使用 C++ 编写完整程序。第一行输入整数 n 和 target，第二行输入 n 个整数（1 ≤ n ≤ 10000，数值绝对值不超过 1000000）。输出和为 target 的两个不同元素的零基下标。按右下标递增顺序查找；同一右下标有多个左下标时，选择最近的左下标；无解时输出 -1 -1。处理重复元素、负数、零和无解情况，尽量达到 O(n) 时间复杂度。只输出答案，不输出提示语。",
+      "knowledgeBase": "先查找补数再保存当前值，避免使用同一下标；重复值保存最近下标。unordered_map 平均 O(n)，map 为 O(n log n)，双重循环 O(n²)。区分功能正确、边界处理、可读性与效率。",
+      "rubric": [
+        {
+          "key": "correctness",
+          "name": "功能正确性",
+          "description": "通过公开与隐藏用例，遵循输出下标顺序与无解格式",
+          "weight": 45
+        },
+        {
+          "key": "quality",
+          "name": "鲁棒性",
+          "description": "正确处理重复值、负数、零和最小输入，不复用同一下标",
+          "weight": 20
+        },
+        {
+          "key": "criterion_1792252114691",
+          "name": "代码质量",
+          "description": "命名清晰、结构合理、注释准确、无多余输出",
+          "weight": 20
+        },
+        {
+          "key": "criterion_1792252114957",
+          "name": "算法效率",
+          "description": "平均 O(n) 为优；O(n log n) 次之；O(n²) 酌情扣分",
+          "weight": 15
+        }
+      ],
+      "testCases": [
+        {
+          "name": "基础用例",
+          "input": "4 9\n2 7 11 15\n",
+          "expected": "0 1\n",
+          "hidden": false,
+          "weight": 3,
+          "timeoutMs": 2000
+        },
+        {
+          "name": "重复元素",
+          "input": "3 6\n3 3 8\n",
+          "expected": "0 1\n",
+          "hidden": false,
+          "weight": 2,
+          "timeoutMs": 2000
+        },
+        {
+          "name": "负数与零",
+          "input": "5 -3\n0 -5 2 -3 8\n",
+          "expected": "1 2\n",
+          "hidden": true,
+          "weight": 3,
+          "timeoutMs": 2000
+        },
+        {
+          "name": "无解场景",
+          "input": "4 100\n1 2 3 4\n",
+          "expected": "-1 -1\n",
+          "hidden": true,
+          "weight": 2,
+          "timeoutMs": 2000
+        },
+        {
+          "name": "禁止复用同一位置",
+          "input": "1 6\n3\n",
+          "expected": "-1 -1\n",
+          "hidden": true,
+          "weight": 2,
+          "timeoutMs": 2000
+        },
+        {
+          "name": "选择最近左下标",
+          "input": "4 9\n2 2 7 7\n",
+          "expected": "1 2\n",
+          "hidden": true,
+          "weight": 2,
+          "timeoutMs": 2000
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "sourceDbId": 2,
+      "title": "带过期时间（TTL）的 LRU 缓存模拟器",
+      "language": "C++",
+      "description": "实现一个支持键级过期时间（TTL）与容量淘汰（LRU）的内存缓存模拟器。\n\n### 输入格式\n第一行包含两个整数 `C Q`（`1 <= C <= 1000`，`1 <= Q <= 5000`），分别表示缓存最大容量与操作总数。\n接下来 `Q` 行，每行一条指令，时间戳 `ts` 为非负整数且按非递减顺序给出（所有 `key`、`value` 均为不含空格的字符串）：\n\n1. `PUT ts key value ttl`：插入或更新键值对。`ttl == 0` 表示永不过期；`ttl > 0` 表示在 `ts + ttl` 时刻过期（当当前时刻 `now >= expireAt` 时视为已过期）。\n   - 若 `key` 已存在且未过期，更新其 `value` 与过期时间，并将其移至最近使用（MRU）。\n   - 若 `key` 已过期，先删除旧记录，再按新键插入逻辑处理。\n   - 插入新键且当前缓存数量已达上限 `C` 时，**必须先清理当前时刻 `ts` 下所有已过期的键**；若清理后仍满容量，则淘汰最久未使用（LRU）的未过期键，并使容量淘汰计数 `evicted` 加 1。\n   - 本指令无输出。\n2. `GET ts key`：若 `key` 存在且未过期，将其移至 MRU、`hits` 加 1，输出 `value`；否则（若过期则删除）`misses` 加 1，输出 `NULL`。\n3. `DEL ts key`：若 `key` 存在且未过期，删除并输出 `1`；否则（若过期则删除）输出 `0`。\n4. `TTL ts key`：若 `key` 存在且未过期，永不过期输出 `-1`，否则输出剩余生存时间 `expireAt - ts`；不存在或已过期（删除后）输出 `-2`。\n5. `TOUCH ts key`：若 `key` 存在且未过期，将其移至 MRU（不改变过期时间，不改变 `hits`/`misses`）并输出 `1`；否则（若过期则删除）输出 `0`。\n6. `STATS ts`：清理当前时刻 `ts` 下所有已过期键后，输出 `active_size hits misses evicted`（以单个空格分隔）。\n7. `DUMP ts`：清理当前时刻 `ts` 下所有已过期键后，按从最近使用（MRU）到最久未使用（LRU）的顺序以单个空格分隔输出所有键；若缓存为空则输出 `EMPTY`。\n\n### 输出格式\n按指令顺序逐行输出对应结果。",
+      "knowledgeBase": "本作业考察 C++ 数据结构综合设计与边界控制：\n1. LRU 缓存经典实现为双向链表（如 std::list 或手写双向链表节点）+ 哈希表（std::unordered_map），支持 O(1) 查找、删除与头插刷新。\n2. TTL 过期边界为半开区间 [ts, expireAt)，即 now >= expireAt 即视为过期；ttl == 0 表示永不过期（通常记为 -1）。\n3. 满容量插入新键时，必须先清理已过期条目，避免误淘汰未过期有效键并导致 evicted 统计错误。\n4. 也可采用朴素 vector 扫描实现，在 C <= 1000、Q <= 5000 下可保证功能正确，但算法效率维度低于 O(1) 哈希链表方案。",
+      "rubric": [
+        {
+          "key": "correctness",
+          "name": "功能正确性",
+          "description": "准确实现 PUT/GET/DEL/TTL/TOUCH/STATS/DUMP 七类指令语义、LRU 顺序维护及 hits/misses/evicted 统计。",
+          "weight": 45
+        },
+        {
+          "key": "robustness",
+          "name": "边界与异常处理",
+          "description": "正确处理满容量先清理过期键、ts == expireAt 精确过期边界、过期后重写、永不过期切换、空缓存与 C=1 场景。",
+          "weight": 20
+        },
+        {
+          "key": "quality",
+          "name": "代码结构与可读性",
+          "description": "模块划分清晰、命名规范、无内存泄漏或悬空迭代器风险、逻辑简洁易维护。",
+          "weight": 20
+        },
+        {
+          "key": "efficiency",
+          "name": "算法与数据结构效率",
+          "description": "合理选用哈希表与双向链表等数据结构，避免高频操作中的不必要线性扫描或排序开销。",
+          "weight": 15
+        }
+      ],
+      "testCases": [
+        {
+          "name": "基础读写与LRU淘汰",
+          "input": "2 9\nPUT 1 a 100 0\nPUT 2 b 200 0\nGET 3 a\nPUT 4 c 300 0\nGET 5 b\nGET 6 c\nDUMP 6\nSTATS 6\nGET 7 a\n",
+          "expected": "100\nNULL\n300\nc a\n2 2 1 1\n100",
+          "hidden": false,
+          "weight": 2,
+          "timeoutMs": 2000
+        },
+        {
+          "name": "TTL过期与边界判定",
+          "input": "3 10\nPUT 10 k1 v1 5\nPUT 11 k2 v2 10\nTTL 12 k1\nGET 14 k1\nTTL 15 k1\nGET 15 k1\nTTL 15 k2\nDUMP 15\nSTATS 15\nGET 21 k2\n",
+          "expected": "3\nv1\n-2\nNULL\n6\nk2\n1 1 1 0\nNULL",
+          "hidden": false,
+          "weight": 2,
+          "timeoutMs": 2000
+        },
+        {
+          "name": "更新、删除与TOUCH",
+          "input": "2 12\nPUT 0 x 1 10\nPUT 1 y 2 0\nTOUCH 2 x\nTTL 3 x\nTTL 3 y\nPUT 4 z 3 5\nDUMP 4\nDEL 5 x\nDEL 5 x\nPUT 6 x 99 0\nDUMP 6\nSTATS 6\n",
+          "expected": "1\n7\n-1\nz x\n1\n0\nx z\n2 0 0 1",
+          "hidden": false,
+          "weight": 2,
+          "timeoutMs": 2000
+        },
+        {
+          "name": "满容量优先清理过期键",
+          "input": "2 9\nPUT 0 a 1 5\nPUT 1 b 2 20\nPUT 6 c 3 10\nGET 7 b\nGET 7 c\nGET 7 a\nDUMP 7\nSTATS 7\nSTATS 30\n",
+          "expected": "2\n3\nNULL\nc b\n2 2 1 0\n0 2 1 0",
+          "hidden": true,
+          "weight": 3,
+          "timeoutMs": 2000
+        },
+        {
+          "name": "过期后重写与永不过期切换",
+          "input": "2 10\nPUT 1 k v1 4\nGET 5 k\nPUT 5 k v2 0\nTTL 10 k\nPUT 12 k v3 8\nTTL 15 k\nGET 19 k\nGET 20 k\nDUMP 20\nSTATS 20\n",
+          "expected": "NULL\n-1\n5\nv3\nNULL\nEMPTY\n0 1 2 0",
+          "hidden": true,
+          "weight": 2,
+          "timeoutMs": 2000
+        },
+        {
+          "name": "空缓存与重复删除边界",
+          "input": "3 8\nDUMP 0\nGET 1 missing\nDEL 2 missing\nTTL 3 missing\nTOUCH 4 missing\nSTATS 5\nPUT 6 only one 2\nDUMP 8\n",
+          "expected": "EMPTY\nNULL\n0\n-2\n0\n0 0 1 0\nEMPTY",
+          "hidden": true,
+          "weight": 2,
+          "timeoutMs": 2000
+        },
+        {
+          "name": "容量为1的高频替换",
+          "input": "1 11\nPUT 1 a 10 0\nTOUCH 2 a\nGET 3 a\nPUT 4 b 20 5\nGET 5 a\nGET 5 b\nPUT 10 c 30 0\nDUMP 10\nDEL 11 c\nDUMP 11\nSTATS 11\n",
+          "expected": "1\n10\nNULL\n20\nc\n1\nEMPTY\n0 2 1 1",
+          "hidden": true,
+          "weight": 2,
+          "timeoutMs": 2000
+        },
+        {
+          "name": "综合时序与多键淘汰",
+          "input": "3 22\nPUT 1 k1 v1 10\nPUT 2 k2 v2 5\nPUT 3 k3 v3 0\nTOUCH 4 k1\nDUMP 4\nPUT 5 k4 v4 10\nDUMP 5\nGET 6 k2\nGET 6 k3\nPUT 7 k5 v5 4\nDUMP 7\nTTL 8 k1\nTTL 8 k3\nTTL 8 k4\nTTL 8 k5\nTOUCH 9 k4\nPUT 11 k6 v6 0\nDUMP 11\nDEL 12 k3\nGET 12 k3\nDUMP 12\nSTATS 12\n",
+          "expected": "1\nk1 k3 k2\nk4 k1 k3\nNULL\nv3\nk5 k3 k4\n-2\n-1\n7\n3\n1\nk6 k4 k3\n1\nNULL\nk6 k4\n2 1 2 2",
+          "hidden": true,
+          "weight": 3,
+          "timeoutMs": 3000
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "sampleId": "S001",
+      "assignmentId": "A01",
+      "language": "C++",
+      "sourceGroup": "A01-U02",
+      "split": "formal",
+      "repeatTarget": false,
+      "codeFile": "codes/A01/S001.cpp",
+      "code": "#include <iostream>\n#include <unordered_map>\nusing namespace std;\n\nint main() {\n    int n, target;\n    if (!(cin >> n >> target)) return 0;\n    unordered_map<int, int> seen;\n    for (int i = 0; i < n; ++i) {\n        int value;\n        cin >> value;\n        auto match = seen.find(target - value);\n        if (match != seen.end()) {\n            cout << match->second << ' ' << i << '\\n';\n            return 0;\n        }\n        seen[value] = i;\n    }\n    cout << -1 << ' ' << -1 << '\\n';\n}\n"
+    },
+    {
+      "sampleId": "S002",
+      "assignmentId": "A01",
+      "language": "C++",
+      "sourceGroup": "A01-U03",
+      "split": "formal",
+      "repeatTarget": false,
+      "codeFile": "codes/A01/S002.cpp",
+      "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    int count, sum;\n    std::cin >> count >> sum;\n    std::vector<int> numbers(count);\n    for (int &number : numbers) std::cin >> number;\n\n    // 先固定右端点，再从近到远查找左端点。\n    for (int right = 1; right < count; ++right) {\n        for (int left = right - 1; left >= 0; --left) {\n            if (numbers[left] + numbers[right] != sum) continue;\n            std::cout << left << \" \" << right << std::endl;\n            return 0;\n        }\n    }\n    std::cout << \"-1 -1\" << std::endl;\n}\n"
+    },
+    {
+      "sampleId": "S003",
+      "assignmentId": "A01",
+      "language": "C++",
+      "sourceGroup": "A01-U04",
+      "split": "formal",
+      "repeatTarget": false,
+      "codeFile": "codes/A01/S003.cpp",
+      "code": "#include <iostream>\n#include <map>\n#include <utility>\n#include <vector>\n\nstd::pair<int, int> locatePair(const std::vector<int>& data, int goal) {\n    std::map<int, int> positions;\n    for (int end = 0; end < static_cast<int>(data.size()); ++end) {\n        const int missing = goal - data[end];\n        if (positions.count(missing) != 0) {\n            return {positions.at(missing), end};\n        }\n        positions[data[end]] = end;\n    }\n    return {-1, -1};\n}\n\nint main() {\n    int length, goal;\n    std::cin >> length >> goal;\n    std::vector<int> data(length);\n    for (auto& item : data) std::cin >> item;\n    const auto answer = locatePair(data, goal);\n    std::cout << answer.first << ' ' << answer.second << '\\n';\n}\n"
+    },
+    {
+      "sampleId": "S004",
+      "assignmentId": "A01",
+      "language": "C++",
+      "sourceGroup": "A01-U05",
+      "split": "formal",
+      "repeatTarget": true,
+      "codeFile": "codes/A01/S004.cpp",
+      "code": "#include <iostream>\n#include <unordered_map>\n\nint main() {\n    int size, goal;\n    std::cin >> size >> goal;\n    std::unordered_map<int, int> index;\n    for (int position = 0; position < size; ++position) {\n        int current;\n        std::cin >> current;\n        index[current] = position;\n        const auto found = index.find(goal - current);\n        if (found != index.end()) {\n            std::cout << found->second << ' ' << position << '\\n';\n            return 0;\n        }\n    }\n    std::cout << \"-1 -1\\n\";\n}\n"
+    },
+    {
+      "sampleId": "S005",
+      "assignmentId": "A01",
+      "language": "C++",
+      "sourceGroup": "A01-U06",
+      "split": "formal",
+      "repeatTarget": false,
+      "codeFile": "codes/A01/S005.cpp",
+      "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    int n, target;\n    std::cin >> n >> target;\n    std::vector<int> values(n);\n    for (int i = 0; i < n; ++i) std::cin >> values[i];\n    for (int j = 1; j < n; ++j) {\n        int i = j - 1;\n        while (i >= 0) {\n            if (values[i] + values[j] == target) {\n                std::cout << i << \" \" << j << \"\\n\";\n                return 0;\n            }\n            --i;\n        }\n    }\n    return 0;\n}\n"
+    },
+    {
+      "sampleId": "S006",
+      "assignmentId": "A01",
+      "language": "C++",
+      "sourceGroup": "A01-U07",
+      "split": "formal",
+      "repeatTarget": true,
+      "codeFile": "codes/A01/S006.cpp",
+      "code": "#include <iostream>\n#include <unordered_map>\nusing namespace std;\n\nint main() {\n    int n, goal;\n    if (!(cin >> n >> goal)) return 0;\n    unordered_map<int, int> lookup;\n    for (int i = 0; i < n; ++i) {\n        int number;\n        cin >> number;\n        auto found = lookup.find(goal - number);\n        if (found != lookup.end()) {\n            cout << found->second << ' ' << i << '\\n';\n            return 0;\n        }\n        lookup[number] = i;\n    }\n    cout << -1 << ' ' << -1 << '\\n';\n}\n"
+    },
+    {
+      "sampleId": "S007",
+      "assignmentId": "A01",
+      "language": "C++",
+      "sourceGroup": "A01-U08",
+      "split": "formal",
+      "repeatTarget": false,
+      "codeFile": "codes/A01/S007.cpp",
+      "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int n;\n    long long target;\n    if (!(cin >> n >> target)) return 0;\n    vector<long long> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    for (int i = 0; i < n; i++) {\n        for (int j = i + 1; j < n; j++) {\n            if (a[i] + a[j] == target) {\n                cout << i << \" \" << j << \"\\n\";\n                return 0;\n            }\n        }\n    }\n    cout << \"-1 -1\\n\";\n    return 0;\n}"
+    },
+    {
+      "sampleId": "S008",
+      "assignmentId": "A01",
+      "language": "C++",
+      "sourceGroup": "A01-U02",
+      "split": "formal",
+      "repeatTarget": true,
+      "codeFile": "codes/A01/S008.cpp",
+      "code": "#include <bits/stdc++.h>\nusing namespace std;\n#define endl '\\n'\ntypedef long long ll;\ntypedef long double ld;\nconst ll mod = 1e9 + 7;\n\nvoid debug()\n{\n    return;\n}\n\nvoid solve()\n{\n    ll x, y;\n    cin >> x >> y;\n    ll ans = 0;\n    for (int i = 1; i * i <= x; i++)\n    {\n        ll cnt = min(x / i - 1, y) - i;\n        if (cnt > 0)\n        {\n            ans += cnt;\n        }\n    }\n    cout << ans << endl;\n    return;\n}\n\nint main()\n{\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n    cout.tie(0);\n\n    int t;\n    t = 1;\n    cin >> t;\n    while (t--)\n    {\n        solve();\n    }\n    return 0;\n}"
+    },
+    {
+      "sampleId": "S009",
+      "assignmentId": "A02",
+      "language": "C++",
+      "sourceGroup": "A02-U02",
+      "split": "formal",
+      "repeatTarget": false,
+      "codeFile": "codes/A02/S009.cpp",
+      "code": "#include <iostream>\n#include <list>\n#include <string>\n#include <unordered_map>\n\n// 缓存条目结构：保存键、值以及过期时间戳（-1 表示永不过期）\nstruct CacheEntry {\n    std::string key;\n    std::string value;\n    long long expireAt;\n};\n\n/**\n * 支持 TTL 过期机制与容量淘汰的 LRU 缓存实现\n * 使用 std::list 维护访问顺序（头部为最近使用，尾部为最久未使用），\n * 配合 std::unordered_map 实现 O(1) 定位。\n */\nclass TTLLRUCache {\npublic:\n    explicit TTLLRUCache(std::size_t capacity)\n        : capacity_(capacity), hits_(0), misses_(0), evicted_(0) {}\n\n    // 插入或更新键值对\n    void put(long long ts, const std::string& key, const std::string& value, long long ttl) {\n        long long expireAt = (ttl == 0) ? -1 : (ts + ttl);\n\n        auto it = index_.find(key);\n        if (it != index_.end()) {\n            // 若原键已过期，先将其移除，按新键插入逻辑处理\n            if (isExpired(*it->second, ts)) {\n                eraseEntry(it);\n            } else {\n                // 更新已有未过期键的值和过期时间，并移动到链表头部\n                it->second->value = value;\n                it->second->expireAt = expireAt;\n                moveToFront(it->second);\n                return;\n            }\n        }\n\n        // 容量已满时，优先清理当前时刻所有已过期的条目\n        if (order_.size() >= capacity_) {\n            purgeExpired(ts);\n        }\n\n        // 清理后仍满容量，则淘汰链表尾部（最久未使用）的未过期条目\n        if (order_.size() >= capacity_) {\n            const std::string& victimKey = order_.back().key;\n            index_.erase(victimKey);\n            order_.pop_back();\n            ++evicted_;\n        }\n\n        // 插入到链表头部并建立索引\n        order_.push_front(CacheEntry{key, value, expireAt});\n        index_[key] = order_.begin();\n    }\n\n    // 查询键对应的值，命中则刷新访问顺序\n    std::string get(long long ts, const std::string& key) {\n        auto it = index_.find(key);\n        if (it == index_.end()) {\n            ++misses_;\n            return \"NULL\";\n        }\n        if (isExpired(*it->second, ts)) {\n            eraseEntry(it);\n            ++misses_;\n            return \"NULL\";\n        }\n        ++hits_;\n        moveToFront(it->second);\n        return it->second->value;\n    }\n\n    // 删除指定键，返回是否成功删除有效键\n    int del(long long ts, const std::string& key) {\n        auto it = index_.find(key);\n        if (it == index_.end()) {\n            return 0;\n        }\n        if (isExpired(*it->second, ts)) {\n            eraseEntry(it);\n            return 0;\n        }\n        eraseEntry(it);\n        return 1;\n    }\n\n    // 查询剩余生存时间：永不过期返回 -1，不存在或已过期返回 -2\n    long long ttl(long long ts, const std::string& key) {\n        auto it = index_.find(key);\n        if (it == index_.end()) {\n            return -2;\n        }\n        if (isExpired(*it->second, ts)) {\n            eraseEntry(it);\n            return -2;\n        }\n        if (it->second->expireAt == -1) {\n            return -1;\n        }\n        return it->second->expireAt - ts;\n    }\n\n    // 仅刷新键的最近使用位置，不改变过期时间与命中统计\n    int touch(long long ts, const std::string& key) {\n        auto it = index_.find(key);\n        if (it == index_.end()) {\n            return 0;\n        }\n        if (isExpired(*it->second, ts)) {\n            eraseEntry(it);\n            return 0;\n        }\n        moveToFront(it->second);\n        return 1;\n    }\n\n    // 输出统计信息：当前有效键数、命中次数、未命中次数、容量淘汰次数\n    void stats(long long ts) {\n        purgeExpired(ts);\n        std::cout << order_.size() << ' ' << hits_ << ' ' << misses_ << ' ' << evicted_ << '\\n';\n    }\n\n    // 按从最近使用到最久未使用的顺序输出所有有效键\n    void dump(long long ts) {\n        purgeExpired(ts);\n        if (order_.empty()) {\n            std::cout << \"EMPTY\\n\";\n            return;\n        }\n        bool first = true;\n        for (const auto& entry : order_) {\n            if (!first) {\n                std::cout << ' ';\n            }\n            std::cout << entry.key;\n            first = false;\n        }\n        std::cout << '\\n';\n    }\n\nprivate:\n    using ListIter = std::list<CacheEntry>::iterator;\n\n    static bool isExpired(const CacheEntry& entry, long long ts) {\n        return entry.expireAt != -1 && ts >= entry.expireAt;\n    }\n\n    void moveToFront(ListIter it) {\n        order_.splice(order_.begin(), order_, it);\n    }\n\n    void eraseEntry(std::unordered_map<std::string, ListIter>::iterator mapIt) {\n        order_.erase(mapIt->second);\n        index_.erase(mapIt);\n    }\n\n    void purgeExpired(long long ts) {\n        for (auto it = order_.begin(); it != order_.end();) {\n            if (isExpired(*it, ts)) {\n                index_.erase(it->key);\n                it = order_.erase(it);\n            } else {\n                ++it;\n            }\n        }\n    }\n\n    std::size_t capacity_;\n    long long hits_;\n    long long misses_;\n    long long evicted_;\n    std::list<CacheEntry> order_;\n    std::unordered_map<std::string, ListIter> index_;\n};\n\nint main() {\n    std::ios::sync_with_stdio(false);\n    std::cin.tie(nullptr);\n\n    std::size_t capacity = 0;\n    int queryCount = 0;\n    if (!(std::cin >> capacity >> queryCount)) {\n        return 0;\n    }\n\n    TTLLRUCache cache(capacity);\n    std::string command;\n    for (int i = 0; i < queryCount; ++i) {\n        long long ts = 0;\n        std::cin >> command >> ts;\n        if (command == \"PUT\") {\n            std::string key, value;\n            long long ttl = 0;\n            std::cin >> key >> value >> ttl;\n            cache.put(ts, key, value, ttl);\n        } else if (command == \"GET\") {\n            std::string key;\n            std::cin >> key;\n            std::cout << cache.get(ts, key) << '\\n';\n        } else if (command == \"DEL\") {\n            std::string key;\n            std::cin >> key;\n            std::cout << cache.del(ts, key) << '\\n';\n        } else if (command == \"TTL\") {\n            std::string key;\n            std::cin >> key;\n            std::cout << cache.ttl(ts, key) << '\\n';\n        } else if (command == \"TOUCH\") {\n            std::string key;\n            std::cin >> key;\n            std::cout << cache.touch(ts, key) << '\\n';\n        } else if (command == \"STATS\") {\n            cache.stats(ts);\n        } else if (command == \"DUMP\") {\n            cache.dump(ts);\n        }\n    }\n    return 0;\n}\n"
+    },
+    {
+      "sampleId": "S010",
+      "assignmentId": "A02",
+      "language": "C++",
+      "sourceGroup": "A02-U03",
+      "split": "formal",
+      "repeatTarget": false,
+      "codeFile": "codes/A02/S010.cpp",
+      "code": "#include <iostream>\n#include <list>\n#include <string>\n#include <unordered_map>\n\nusing namespace std;\n\nstruct Entry {\n    string k, v;\n    long long exp; // -1表示不过期\n};\n\nint cap;\nlist<Entry> lru;\nunordered_map<string, list<Entry>::iterator> mp;\nlong long hit_cnt = 0, miss_cnt = 0, evict_cnt = 0;\n\nbool expired(const Entry& e, long long t) {\n    return e.exp != -1 && t >= e.exp;\n}\n\n// 把当前时间已经过期的都清掉\nvoid clean_expired(long long t) {\n    for (auto it = lru.begin(); it != lru.end(); ) {\n        if (expired(*it, t)) {\n            mp.erase(it->k);\n            it = lru.erase(it);\n        } else {\n            ++it;\n        }\n    }\n}\n\nvoid remove_key(const string& k) {\n    auto it = mp.find(k);\n    if (it != mp.end()) {\n        lru.erase(it->second);\n        mp.erase(it);\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int q;\n    if (!(cin >> cap >> q)) return 0;\n\n    while (q--) {\n        string op;\n        long long t;\n        cin >> op >> t;\n\n        if (op == \"PUT\") {\n            string k, v;\n            long long ttl;\n            cin >> k >> v >> ttl;\n            long long exp = (ttl == 0) ? -1 : (t + ttl);\n\n            auto it = mp.find(k);\n            if (it != mp.end()) {\n                if (expired(*it->second, t)) {\n                    remove_key(k);\n                } else {\n                    it->second->v = v;\n                    it->second->exp = exp;\n                    lru.splice(lru.begin(), lru, it->second);\n                    continue;\n                }\n            }\n\n            if ((int)lru.size() >= cap) {\n                clean_expired(t);\n            }\n            // 还是满的就踢掉队尾\n            if ((int)lru.size() >= cap) {\n                mp.erase(lru.back().k);\n                lru.pop_back();\n                evict_cnt++;\n            }\n            lru.push_front({k, v, exp});\n            mp[k] = lru.begin();\n        } else if (op == \"GET\") {\n            string k;\n            cin >> k;\n            auto it = mp.find(k);\n            if (it == mp.end() || expired(*it->second, t)) {\n                if (it != mp.end()) remove_key(k);\n                miss_cnt++;\n                cout << \"NULL\\n\";\n            } else {\n                hit_cnt++;\n                lru.splice(lru.begin(), lru, it->second);\n                cout << it->second->v << \"\\n\";\n            }\n        } else if (op == \"DEL\") {\n            string k;\n            cin >> k;\n            auto it = mp.find(k);\n            if (it == mp.end() || expired(*it->second, t)) {\n                if (it != mp.end()) remove_key(k);\n                cout << \"0\\n\";\n            } else {\n                remove_key(k);\n                cout << \"1\\n\";\n            }\n        } else if (op == \"TTL\") {\n            string k;\n            cin >> k;\n            auto it = mp.find(k);\n            if (it == mp.end() || expired(*it->second, t)) {\n                if (it != mp.end()) remove_key(k);\n                cout << \"-2\\n\";\n            } else if (it->second->exp == -1) {\n                cout << \"-1\\n\";\n            } else {\n                cout << (it->second->exp - t) << \"\\n\";\n            }\n        } else if (op == \"TOUCH\") {\n            string k;\n            cin >> k;\n            auto it = mp.find(k);\n            if (it == mp.end() || expired(*it->second, t)) {\n                if (it != mp.end()) remove_key(k);\n                cout << \"0\\n\";\n            } else {\n                lru.splice(lru.begin(), lru, it->second);\n                cout << \"1\\n\";\n            }\n        } else if (op == \"STATS\") {\n            clean_expired(t);\n            cout << lru.size() << \" \" << hit_cnt << \" \" << miss_cnt << \" \" << evict_cnt << \"\\n\";\n        } else if (op == \"DUMP\") {\n            clean_expired(t);\n            if (lru.empty()) {\n                cout << \"EMPTY\\n\";\n            } else {\n                for (auto it = lru.begin(); it != lru.end(); ++it) {\n                    if (it != lru.begin()) cout << \" \";\n                    cout << it->k;\n                }\n                cout << \"\\n\";\n            }\n        }\n    }\n    return 0;\n}\n"
+    },
+    {
+      "sampleId": "S011",
+      "assignmentId": "A02",
+      "language": "C++",
+      "sourceGroup": "A02-U04",
+      "split": "formal",
+      "repeatTarget": true,
+      "codeFile": "codes/A02/S011.cpp",
+      "code": "#include <iostream>\n#include <string>\n#include <unordered_map>\n#include <vector>\n\nusing namespace std;\n\nstruct Node {\n    string k, v;\n    long long ex;\n    Node *pr, *nx;\n    Node() : ex(-1), pr(nullptr), nx(nullptr) {}\n    Node(const string& kk, const string& vv, long long e)\n        : k(kk), v(vv), ex(e), pr(nullptr), nx(nullptr) {}\n};\n\nNode *hd, *tl;\nunordered_map<string, Node*> pos;\nint cap, sz = 0;\nlong long hit = 0, miss = 0, evc = 0;\n\ninline bool isExp(Node* p, long long t) {\n    return p->ex != -1 && t >= p->ex;\n}\n\ninline void unlinkNode(Node* p) {\n    p->pr->nx = p->nx;\n    p->nx->pr = p->pr;\n}\n\ninline void pushHead(Node* p) {\n    p->nx = hd->nx;\n    p->pr = hd;\n    hd->nx->pr = p;\n    hd->nx = p;\n}\n\ninline void delNode(Node* p) {\n    unlinkNode(p);\n    pos.erase(p->k);\n    delete p;\n    --sz;\n}\n\nvoid sweep(long long t) {\n    Node* cur = hd->nx;\n    while (cur != tl) {\n        Node* nxt = cur->nx;\n        if (isExp(cur, t)) {\n            delNode(cur);\n        }\n        cur = nxt;\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int q;\n    if (!(cin >> cap >> q)) return 0;\n\n    hd = new Node();\n    tl = new Node();\n    hd->nx = tl;\n    tl->pr = hd;\n\n    string op, k, v;\n    long long t, ttl;\n    while (q--) {\n        cin >> op >> t;\n        if (op == \"PUT\") {\n            cin >> k >> v >> ttl;\n            long long ex = ttl == 0 ? -1 : t + ttl;\n            auto it = pos.find(k);\n            if (it != pos.end()) {\n                Node* p = it->second;\n                if (isExp(p, t)) {\n                    delNode(p);\n                } else {\n                    p->v = v;\n                    p->ex = ex;\n                    unlinkNode(p);\n                    pushHead(p);\n                    continue;\n                }\n            }\n            if (sz >= cap) sweep(t);\n            if (sz >= cap && tl->pr != hd) {\n                delNode(tl->pr);\n                ++evc;\n            }\n            Node* np = new Node(k, v, ex);\n            pushHead(np);\n            pos[k] = np;\n            ++sz;\n        } else if (op == \"GET\") {\n            cin >> k;\n            auto it = pos.find(k);\n            if (it == pos.end()) {\n                ++miss;\n                cout << \"NULL\\n\";\n            } else if (isExp(it->second, t)) {\n                delNode(it->second);\n                ++miss;\n                cout << \"NULL\\n\";\n            } else {\n                Node* p = it->second;\n                unlinkNode(p);\n                pushHead(p);\n                ++hit;\n                cout << p->v << '\\n';\n            }\n        } else if (op == \"DEL\") {\n            cin >> k;\n            auto it = pos.find(k);\n            if (it == pos.end()) {\n                cout << 0 << '\\n';\n            } else if (isExp(it->second, t)) {\n                delNode(it->second);\n                cout << 0 << '\\n';\n            } else {\n                delNode(it->second);\n                cout << 1 << '\\n';\n            }\n        } else if (op == \"TTL\") {\n            cin >> k;\n            auto it = pos.find(k);\n            if (it == pos.end()) {\n                cout << -2 << '\\n';\n            } else if (isExp(it->second, t)) {\n                delNode(it->second);\n                cout << -2 << '\\n';\n            } else {\n                Node* p = it->second;\n                if (p->ex == -1) cout << -1 << '\\n';\n                else cout << (p->ex - t) << '\\n';\n            }\n        } else if (op == \"TOUCH\") {\n            cin >> k;\n            auto it = pos.find(k);\n            if (it == pos.end()) {\n                cout << 0 << '\\n';\n            } else if (isExp(it->second, t)) {\n                delNode(it->second);\n                cout << 0 << '\\n';\n            } else {\n                Node* p = it->second;\n                unlinkNode(p);\n                pushHead(p);\n                cout << 1 << '\\n';\n            }\n        } else if (op == \"STATS\") {\n            sweep(t);\n            cout << sz << ' ' << hit << ' ' << miss << ' ' << evc << '\\n';\n        } else if (op == \"DUMP\") {\n            sweep(t);\n            if (sz == 0) {\n                cout << \"EMPTY\\n\";\n            } else {\n                Node* cur = hd->nx;\n                while (cur != tl) {\n                    if (cur != hd->nx) cout << ' ';\n                    cout << cur->k;\n                    cur = cur->nx;\n                }\n                cout << '\\n';\n            }\n        }\n    }\n\n    Node* cur = hd;\n    while (cur) {\n        Node* nxt = cur->nx;\n        delete cur;\n        cur = nxt;\n    }\n    return 0;\n}\n"
+    },
+    {
+      "sampleId": "S012",
+      "assignmentId": "A02",
+      "language": "C++",
+      "sourceGroup": "A02-U05",
+      "split": "formal",
+      "repeatTarget": true,
+      "codeFile": "codes/A02/S012.cpp",
+      "code": "#include <iostream>\n#include <list>\n#include <string>\n#include <unordered_map>\n\nusing namespace std;\n\n// Cache node storing key, value, and expiration timestamp\nstruct CacheNode {\n    string key;\n    string value;\n    long long expireAt;\n};\n\nclass LRUCache {\nprivate:\n    size_t capacity;\n    list<CacheNode> cacheList;\n    unordered_map<string, list<CacheNode>::iterator> cacheMap;\n\npublic:\n    long long hits = 0;\n    long long misses = 0;\n    long long evicted = 0;\n\n    explicit LRUCache(size_t cap) : capacity(cap) {}\n\n    bool isExpired(const CacheNode& node, long long now) const {\n        return node.expireAt != -1 && now >= node.expireAt;\n    }\n\n    // Insert or update a key-value pair in the LRU cache\n    void put(long long now, const string& key, const string& value, long long ttl) {\n        long long exp = (ttl == 0) ? -1 : (now + ttl);\n        auto it = cacheMap.find(key);\n        if (it != cacheMap.end()) {\n            if (!isExpired(*it->second, now)) {\n                it->second->value = value;\n                it->second->expireAt = exp;\n                cacheList.splice(cacheList.begin(), cacheList, it->second);\n                return;\n            } else {\n                cacheList.erase(it->second);\n                cacheMap.erase(it);\n            }\n        }\n        // Bug: 满了直接踢队尾，没有先清理过期键\n        if (cacheList.size() >= capacity) {\n            auto last = cacheList.back();\n            cacheMap.erase(last.key);\n            cacheList.pop_back();\n            evicted++;\n        }\n        cacheList.push_front({key, value, exp});\n        cacheMap[key] = cacheList.begin();\n    }\n\n    // Retrieve value by key and update recency\n    string get(long long now, const string& key) {\n        auto it = cacheMap.find(key);\n        if (it == cacheMap.end()) {\n            misses++;\n            return \"NULL\";\n        }\n        if (isExpired(*it->second, now)) {\n            cacheList.erase(it->second);\n            cacheMap.erase(it);\n            misses++;\n            return \"NULL\";\n        }\n        hits++;\n        cacheList.splice(cacheList.begin(), cacheList, it->second);\n        return it->second->value;\n    }\n\n    // 下面的几个操作我自己补的\n    int doDel(long long t, string k) {\n        if (cacheMap.count(k) == 0) return 0;\n        auto it = cacheMap[k];\n        if (isExpired(*it, t)) {\n            cacheList.erase(it);\n            cacheMap.erase(k);\n            return 0;\n        }\n        cacheList.erase(it);\n        cacheMap.erase(k);\n        return 1;\n    }\n\n    long long getTtl(long long t, string k) {\n        if (cacheMap.find(k) == cacheMap.end()) return -2;\n        auto it = cacheMap[k];\n        if (isExpired(*it, t)) {\n            cacheList.erase(it);\n            cacheMap.erase(k);\n            return -2;\n        }\n        if (it->expireAt == -1) return -1;\n        return it->expireAt - t;\n    }\n\n    int doTouch(long long t, string k) {\n        // cout << \"debug touch \" << k << endl;\n        auto it = cacheMap.find(k);\n        if (it == cacheMap.end()) return 0;\n        if (isExpired(*it->second, t)) {\n            cacheList.erase(it->second);\n            cacheMap.erase(it);\n            return 0;\n        }\n        cacheList.splice(cacheList.begin(), cacheList, it->second);\n        return 1;\n    }\n\n    void clearAllExp(long long t) {\n        auto it = cacheList.begin();\n        while (it != cacheList.end()) {\n            if (isExpired(*it, t)) {\n                cacheMap.erase(it->key);\n                it = cacheList.erase(it);\n            } else {\n                it++;\n            }\n        }\n    }\n\n    void printStats(long long t) {\n        clearAllExp(t);\n        cout << cacheList.size() << \" \" << hits << \" \" << misses << \" \" << evicted << \"\\n\";\n    }\n\n    void printDump(long long t) {\n        clearAllExp(t);\n        if (cacheList.size() == 0) {\n            cout << \"EMPTY\" << \"\\n\";\n            return;\n        }\n        int cnt = 0;\n        for (auto& x : cacheList) {\n            if (cnt > 0) cout << \" \";\n            cout << x.key;\n            cnt++;\n        }\n        cout << \"\\n\";\n    }\n};\n\nint main() {\n    int c, q;\n    cin >> c >> q;\n    LRUCache lru(c);\n    for (int i = 0; i < q; i++) {\n        string cmd;\n        long long ts;\n        cin >> cmd >> ts;\n        if (cmd == \"PUT\") {\n            string k, v;\n            long long ttl_val;\n            cin >> k >> v >> ttl_val;\n            lru.put(ts, k, v, ttl_val);\n        } else if (cmd == \"GET\") {\n            string k;\n            cin >> k;\n            cout << lru.get(ts, k) << \"\\n\";\n        } else if (cmd == \"DEL\") {\n            string k;\n            cin >> k;\n            cout << lru.doDel(ts, k) << \"\\n\";\n        } else if (cmd == \"TTL\") {\n            string k;\n            cin >> k;\n            cout << lru.getTtl(ts, k) << \"\\n\";\n        } else if (cmd == \"TOUCH\") {\n            string k;\n            cin >> k;\n            cout << lru.doTouch(ts, k) << \"\\n\";\n        } else if (cmd == \"STATS\") {\n            lru.printStats(ts);\n        } else if (cmd == \"DUMP\") {\n            lru.printDump(ts);\n        }\n    }\n    return 0;\n}\n"
+    },
+    {
+      "sampleId": "S013",
+      "assignmentId": "A02",
+      "language": "C++",
+      "sourceGroup": "A02-U06",
+      "split": "formal",
+      "repeatTarget": false,
+      "codeFile": "codes/A02/S013.cpp",
+      "code": "#include <iostream>\n#include <vector>\n#include <string>\n#include <algorithm>\nusing namespace std;\n\nstruct Item {\n    string key;\n    string val;\n    long long expire;\n    int last_used;\n};\n\nvector<Item> arr;\nint C, Q;\nint timer_cnt = 0;\nint hits = 0, misses = 0, evicted = 0;\n\n// 清理过期元素\nvoid clean_all(long long now) {\n    vector<Item> tmp;\n    for (int i = 0; i < (int)arr.size(); i++) {\n        if (arr[i].expire != -1 && now >= arr[i].expire) {\n            continue;\n        }\n        tmp.push_back(arr[i]);\n    }\n    arr = tmp;\n}\n\n// 找一下key在数组里的下标\nint find_key(string k) {\n    for (int i = 0; i < (int)arr.size(); i++) {\n        if (arr[i].key == k) {\n            return i;\n        }\n    }\n    return -1;\n}\n\nbool cmp_item(const Item& a, const Item& b) {\n    return a.last_used > b.last_used;\n}\n\nint main() {\n    cin >> C >> Q;\n    for (int step = 0; step < Q; step++) {\n        string op;\n        long long ts;\n        cin >> op >> ts;\n\n        if (op == \"PUT\") {\n            string k, v;\n            long long ttl;\n            cin >> k >> v >> ttl;\n            long long exp = -1;\n            if (ttl > 0) {\n                exp = ts + ttl;\n            }\n\n            int idx = find_key(k);\n            if (idx != -1) {\n                if (arr[idx].expire != -1 && ts >= arr[idx].expire) {\n                    arr.erase(arr.begin() + idx);\n                    idx = -1;\n                }\n            }\n\n            if (idx != -1) {\n                arr[idx].val = v;\n                arr[idx].expire = exp;\n                arr[idx].last_used = ++timer_cnt;\n            } else {\n                if ((int)arr.size() >= C) {\n                    clean_all(ts);\n                }\n                if ((int)arr.size() >= C) {\n                    // 找最久没用的踢掉\n                    int min_i = 0;\n                    for (int i = 1; i < (int)arr.size(); i++) {\n                        if (arr[i].last_used < arr[min_i].last_used) {\n                            min_i = i;\n                        }\n                    }\n                    arr.erase(arr.begin() + min_i);\n                    evicted++;\n                }\n                Item it;\n                it.key = k;\n                it.val = v;\n                it.expire = exp;\n                it.last_used = ++timer_cnt;\n                arr.push_back(it);\n            }\n        } else if (op == \"GET\") {\n            string k;\n            cin >> k;\n            int idx = find_key(k);\n            if (idx == -1) {\n                misses++;\n                cout << \"NULL\" << endl;\n            } else if (arr[idx].expire != -1 && ts >= arr[idx].expire) {\n                arr.erase(arr.begin() + idx);\n                misses++;\n                cout << \"NULL\" << endl;\n            } else {\n                hits++;\n                arr[idx].last_used = ++timer_cnt;\n                cout << arr[idx].val << endl;\n            }\n        } else if (op == \"DEL\") {\n            string k;\n            cin >> k;\n            int idx = find_key(k);\n            if (idx == -1) {\n                cout << 0 << endl;\n            } else if (arr[idx].expire != -1 && ts >= arr[idx].expire) {\n                arr.erase(arr.begin() + idx);\n                cout << 0 << endl;\n            } else {\n                arr.erase(arr.begin() + idx);\n                cout << 1 << endl;\n            }\n        } else if (op == \"TTL\") {\n            string k;\n            cin >> k;\n            int idx = find_key(k);\n            if (idx == -1) {\n                cout << -2 << endl;\n            } else if (arr[idx].expire != -1 && ts >= arr[idx].expire) {\n                arr.erase(arr.begin() + idx);\n                cout << -2 << endl;\n            } else {\n                if (arr[idx].expire == -1) {\n                    cout << -1 << endl;\n                } else {\n                    cout << arr[idx].expire - ts << endl;\n                }\n            }\n        } else if (op == \"TOUCH\") {\n            string k;\n            cin >> k;\n            int idx = find_key(k);\n            if (idx == -1) {\n                cout << 0 << endl;\n            } else if (arr[idx].expire != -1 && ts >= arr[idx].expire) {\n                arr.erase(arr.begin() + idx);\n                cout << 0 << endl;\n            } else {\n                arr[idx].last_used = ++timer_cnt;\n                cout << 1 << endl;\n            }\n        } else if (op == \"STATS\") {\n            clean_all(ts);\n            cout << arr.size() << \" \" << hits << \" \" << misses << \" \" << evicted << endl;\n        } else if (op == \"DUMP\") {\n            clean_all(ts);\n            if (arr.empty()) {\n                cout << \"EMPTY\" << endl;\n            } else {\n                // 按最近使用时间排个序输出\n                vector<Item> cp = arr;\n                sort(cp.begin(), cp.end(), cmp_item);\n                for (int i = 0; i < (int)cp.size(); i++) {\n                    if (i > 0) cout << \" \";\n                    cout << cp[i].key;\n                }\n                cout << endl;\n            }\n        }\n    }\n    return 0;\n}\n"
+    },
+    {
+      "sampleId": "S014",
+      "assignmentId": "A02",
+      "language": "C++",
+      "sourceGroup": "A02-U07",
+      "split": "formal",
+      "repeatTarget": true,
+      "codeFile": "codes/A02/S014.cpp",
+      "code": "#include <cstdint>\n#include <iostream>\n#include <list>\n#include <optional>\n#include <string>\n#include <unordered_map>\n#include <vector>\n\nnamespace cache {\n\nconstexpr std::int64_t kNeverExpire = -1;\n\nstruct StatsSnapshot {\n    std::size_t activeCount = 0;\n    std::int64_t hits = 0;\n    std::int64_t misses = 0;\n    std::int64_t evicted = 0;\n};\n\n/// @brief LRU cache with per-entry TTL expiration and deterministic eviction order.\nclass ExpiringLruCache {\npublic:\n    explicit ExpiringLruCache(std::size_t capacity) : capacity_(capacity) {}\n\n    void put(std::int64_t timestamp, const std::string& key, const std::string& value, std::int64_t ttl) {\n        const std::int64_t expireAt = (ttl == 0) ? kNeverExpire : (timestamp + ttl);\n\n        if (auto it = lookup_.find(key); it != lookup_.end()) {\n            if (isExpired(*it->second, timestamp)) {\n                removeByIterator(it);\n            } else {\n                it->second->value = value;\n                it->second->expireAt = expireAt;\n                promote(it->second);\n                return;\n            }\n        }\n\n        if (entries_.size() >= capacity_) {\n            purgeExpired(timestamp);\n        }\n        if (entries_.size() >= capacity_) {\n            evictLeastRecentlyUsed();\n        }\n\n        entries_.push_front(Record{key, value, expireAt});\n        lookup_.emplace(key, entries_.begin());\n    }\n\n    [[nodiscard]] std::optional<std::string> get(std::int64_t timestamp, const std::string& key) {\n        auto it = findActive(timestamp, key);\n        if (!it.has_value()) {\n            ++misses_;\n            return std::nullopt;\n        }\n        ++hits_;\n        promote(*it);\n        return (*it)->value;\n    }\n\n    [[nodiscard]] bool erase(std::int64_t timestamp, const std::string& key) {\n        auto mapIt = lookup_.find(key);\n        if (mapIt == lookup_.end()) {\n            return false;\n        }\n        if (isExpired(*mapIt->second, timestamp)) {\n            removeByIterator(mapIt);\n            return false;\n        }\n        removeByIterator(mapIt);\n        return true;\n    }\n\n    [[nodiscard]] std::int64_t remainingTtl(std::int64_t timestamp, const std::string& key) {\n        auto it = findActive(timestamp, key);\n        if (!it.has_value()) {\n            return -2;\n        }\n        const std::int64_t expireAt = (*it)->expireAt;\n        return (expireAt == kNeverExpire) ? -1 : (expireAt - timestamp);\n    }\n\n    [[nodiscard]] bool touch(std::int64_t timestamp, const std::string& key) {\n        auto it = findActive(timestamp, key);\n        if (!it.has_value()) {\n            return false;\n        }\n        promote(*it);\n        return true;\n    }\n\n    [[nodiscard]] StatsSnapshot stats(std::int64_t timestamp) {\n        purgeExpired(timestamp);\n        return StatsSnapshot{entries_.size(), hits_, misses_, evicted_};\n    }\n\n    [[nodiscard]] std::vector<std::string> dumpKeys(std::int64_t timestamp) {\n        purgeExpired(timestamp);\n        std::vector<std::string> keys;\n        keys.reserve(entries_.size());\n        for (const auto& record : entries_) {\n            keys.push_back(record.key);\n        }\n        return keys;\n    }\n\nprivate:\n    struct Record {\n        std::string key;\n        std::string value;\n        std::int64_t expireAt;\n    };\n\n    using RecordList = std::list<Record>;\n    using RecordIter = RecordList::iterator;\n    using LookupMap = std::unordered_map<std::string, RecordIter>;\n\n    static bool isExpired(const Record& record, std::int64_t timestamp) noexcept {\n        return record.expireAt != kNeverExpire && timestamp >= record.expireAt;\n    }\n\n    void promote(RecordIter iter) {\n        entries_.splice(entries_.begin(), entries_, iter);\n    }\n\n    void removeByIterator(LookupMap::iterator mapIt) {\n        entries_.erase(mapIt->second);\n        lookup_.erase(mapIt);\n    }\n\n    std::optional<RecordIter> findActive(std::int64_t timestamp, const std::string& key) {\n        auto mapIt = lookup_.find(key);\n        if (mapIt == lookup_.end()) {\n            return std::nullopt;\n        }\n        if (isExpired(*mapIt->second, timestamp)) {\n            removeByIterator(mapIt);\n            return std::nullopt;\n        }\n        return mapIt->second;\n    }\n\n    void purgeExpired(std::int64_t timestamp) {\n        for (auto it = entries_.begin(); it != entries_.end();) {\n            if (isExpired(*it, timestamp)) {\n                lookup_.erase(it->key);\n                it = entries_.erase(it);\n            } else {\n                ++it;\n            }\n        }\n    }\n\n    void evictLeastRecentlyUsed() {\n        if (entries_.empty()) {\n            return;\n        }\n        lookup_.erase(entries_.back().key);\n        entries_.pop_back();\n        ++evicted_;\n    }\n\n    std::size_t capacity_;\n    std::int64_t hits_ = 0;\n    std::int64_t misses_ = 0;\n    std::int64_t evicted_ = 0;\n    RecordList entries_;\n    LookupMap lookup_;\n};\n\n} // namespace cache\n\nint main() {\n    std::ios::sync_with_stdio(false);\n    std::cin.tie(nullptr);\n\n    std::size_t capacity = 0;\n    int operationCount = 0;\n    if (!(std::cin >> capacity >> operationCount)) {\n        return 0;\n    }\n\n    cache::ExpiringLruCache store(capacity);\n    for (int i = 0; i < operationCount; ++i) {\n        std::string op;\n        std::int64_t timestamp = 0;\n        std::cin >> op >> timestamp;\n\n        if (op == \"PUT\") {\n            std::string key, value;\n            std::int64_t ttl = 0;\n            std::cin >> key >> value >> ttl;\n            store.put(timestamp, key, value, ttl);\n        } else if (op == \"GET\") {\n            std::string key;\n            std::cin >> key;\n            auto result = store.get(timestamp, key);\n            std::cout << (result.has_value() ? *result : \"NULL\") << '\\n';\n        } else if (op == \"DEL\") {\n            std::string key;\n            std::cin >> key;\n            std::cout << (store.erase(timestamp, key) ? 1 : 0) << '\\n';\n        } else if (op == \"TTL\") {\n            std::string key;\n            std::cin >> key;\n            std::cout << store.remainingTtl(timestamp, key) << '\\n';\n        } else if (op == \"TOUCH\") {\n            std::string key;\n            std::cin >> key;\n            std::cout << (store.touch(timestamp, key) ? 1 : 0) << '\\n';\n        } else if (op == \"STATS\") {\n            const auto snap = store.stats(timestamp);\n            std::cout << snap.activeCount << ' ' << snap.hits << ' ' << snap.misses << ' ' << snap.evicted << '\\n';\n        } else if (op == \"DUMP\") {\n            const auto keys = store.dumpKeys(timestamp);\n            if (keys.empty()) {\n                std::cout << \"EMPTY\\n\";\n            } else {\n                for (std::size_t j = 0; j < keys.size(); ++j) {\n                    if (j > 0) std::cout << ' ';\n                    std::cout << keys[j];\n                }\n                std::cout << '\\n';\n            }\n        }\n    }\n    return 0;\n}\n"
+    },
+    {
+      "sampleId": "S015",
+      "assignmentId": "A02",
+      "language": "C++",
+      "sourceGroup": "A02-U08",
+      "split": "formal",
+      "repeatTarget": false,
+      "codeFile": "codes/A02/S015.cpp",
+      "code": "/*\n * LRUCache11 - a templated C++11 based LRU cache class that allows\n * specification of\n * key, value and optionally the map container type (defaults to\n * std::unordered_map)\n * By using the std::unordered_map and a linked list of keys it allows O(1) insert, delete\n * and\n * refresh operations.\n *\n * Adapted from https://github.com/mohaps/lrucache11 (Copyright 2012-22 SAURAV MOHAPATRA)\n */\n#include <algorithm>\n#include <cstdint>\n#include <iostream>\n#include <list>\n#include <mutex>\n#include <stdexcept>\n#include <string>\n#include <unordered_map>\n#include <vector>\n\nnamespace lru11 {\n/*\n * a noop lockable concept that can be used in place of std::mutex\n */\nclass NullLock {\n public:\n  void lock() {}\n  void unlock() {}\n  bool try_lock() { return true; }\n};\n\n/**\n * error raised when a key not in cache is passed to get()\n */\nclass KeyNotFound : public std::invalid_argument {\n public:\n  KeyNotFound() : std::invalid_argument(\"key_not_found\") {}\n};\n\ntemplate <typename K, typename V>\nstruct KeyValuePair {\n public:\n  K key;\n  V value;\n\n  KeyValuePair(K k, V v) : key(std::move(k)), value(std::move(v)) {}\n};\n\n/**\n *\tThe LRU Cache class templated by\n *\t\tKey - key type\n *\t\tValue - value type\n *\t\tMapType - an associative container like std::unordered_map\n *\t\tLockType - a lock type derived from the Lock class (default:\n *NullLock = no synchronization)\n *\n *\tThe default NullLock based template is not thread-safe, however passing\n *Lock=std::mutex will make it\n *\tthread-safe\n */\ntemplate <class Key, class Value, class Lock = NullLock,\n          class Map = std::unordered_map<\n              Key, typename std::list<KeyValuePair<Key, Value>>::iterator>>\nclass Cache {\n public:\n  typedef KeyValuePair<Key, Value> node_type;\n  typedef std::list<KeyValuePair<Key, Value>> list_type;\n  typedef Map map_type;\n  typedef Lock lock_type;\n  using Guard = std::lock_guard<lock_type>;\n  /**\n   * the maxSize is the soft limit of keys and (maxSize + elasticity) is the\n   * hard limit\n   * the cache is allowed to grow till (maxSize + elasticity) and is pruned back\n   * to maxSize keys\n   * set maxSize = 0 for an unbounded cache (but in that case, you're better off\n   * using a std::unordered_map\n   * directly anyway! :)\n   */\n  explicit Cache(size_t maxSize = 64, size_t elasticity = 0)\n      : maxSize_(maxSize), elasticity_(elasticity), prunedCount_(0) {}\n  virtual ~Cache() = default;\n  size_t size() const {\n    Guard g(lock_);\n    return cache_.size();\n  }\n  bool empty() const {\n    Guard g(lock_);\n    return cache_.empty();\n  }\n  void clear() {\n    Guard g(lock_);\n    cache_.clear();\n    keys_.clear();\n  }\n  size_t insert(const Key& k, Value v) {\n    Guard g(lock_);\n    const auto iter = cache_.find(k);\n    if (iter != cache_.end()) {\n      iter->second->value = v;\n      keys_.splice(keys_.begin(), keys_, iter->second);\n      return 0;\n    }\n\n    keys_.emplace_front(k, std::move(v));\n    cache_[k] = keys_.begin();\n    return prune();\n  }\n  /**\n    for backward compatibity. redirects to tryGetCopy()\n   */\n  bool tryGet(const Key& kIn, Value& vOut) {\n    return tryGetCopy(kIn, vOut);\n  }\n\n  bool tryGetCopy(const Key& kIn, Value& vOut) {\n    Guard g(lock_);\n    Value tmp;\n    if (!tryGetRef_nolock(kIn, tmp)) { return false; }\n    vOut = tmp;\n    return true;\n  }\n\n  bool tryGetRef(const Key& kIn, Value& vOut) {\n    Guard g(lock_);\n    return tryGetRef_nolock(kIn, vOut);\n  }\n\n  bool peekCopy(const Key& kIn, Value& vOut) const {\n    Guard g(lock_);\n    const auto iter = cache_.find(kIn);\n    if (iter == cache_.end()) {\n      return false;\n    }\n    vOut = iter->second->value;\n    return true;\n  }\n\n  bool remove(const Key& k) {\n    Guard g(lock_);\n    auto iter = cache_.find(k);\n    if (iter == cache_.end()) {\n      return false;\n    }\n    keys_.erase(iter->second);\n    cache_.erase(iter);\n    return true;\n  }\n  bool contains(const Key& k) const {\n    Guard g(lock_);\n    return cache_.find(k) != cache_.end();\n  }\n\n  size_t getMaxSize() const { return maxSize_; }\n  size_t getElasticity() const { return elasticity_; }\n  size_t getPrunedCount() const { return prunedCount_; }\n  template <typename F>\n  void cwalk(F& f) const {\n    Guard g(lock_);\n    std::for_each(keys_.begin(), keys_.end(), f);\n  }\n\n protected:\n  bool tryGetRef_nolock(const Key& kIn, Value& vOut) {\n    const auto iter = cache_.find(kIn);\n    if (iter == cache_.end()) {\n      return false;\n    }\n    keys_.splice(keys_.begin(), keys_, iter->second);\n    vOut = iter->second->value;\n    return true;\n  }\n  size_t prune() {\n    size_t maxAllowed = maxSize_ + elasticity_;\n    if (maxSize_ == 0 || cache_.size() <= maxAllowed) {\n      return 0;\n    }\n    size_t count = 0;\n    while (cache_.size() > maxSize_) {\n      cache_.erase(keys_.back().key);\n      keys_.pop_back();\n      ++count;\n    }\n    prunedCount_ += count;\n    return count;\n  }\n\n private:\n  // Disallow copying.\n  Cache(const Cache&) = delete;\n  Cache& operator=(const Cache&) = delete;\n\n  mutable Lock lock_;\n  Map cache_;\n  list_type keys_;\n  size_t maxSize_;\n  size_t elasticity_;\n  size_t prunedCount_;\n};\n\n}  // namespace lru11\n\nstruct TimedVal {\n  std::string data;\n  long long exp;\n};\n\nstatic bool is_exp(const TimedVal& tv, long long ts) {\n  return tv.exp != -1 && ts >= tv.exp;\n}\n\nstatic void purge_expired(lru11::Cache<std::string, TimedVal>& c, long long ts) {\n  std::vector<std::string> dead;\n  auto collector = [&](const lru11::KeyValuePair<std::string, TimedVal>& kv) {\n    if (is_exp(kv.value, ts)) dead.push_back(kv.key);\n  };\n  c.cwalk(collector);\n  for (const auto& k : dead) c.remove(k);\n}\n\nint main() {\n  size_t cap;\n  int q;\n  if (!(std::cin >> cap >> q)) return 0;\n\n  lru11::Cache<std::string, TimedVal> cache(cap, 0);\n  long long hits = 0, misses = 0;\n\n  while (q--) {\n    std::string cmd;\n    long long ts;\n    std::cin >> cmd >> ts;\n    if (cmd == \"PUT\") {\n      std::string k, v;\n      long long ttl;\n      std::cin >> k >> v >> ttl;\n      long long exp = (ttl == 0) ? -1 : ts + ttl;\n      TimedVal cur;\n      if (cache.peekCopy(k, cur)) {\n        if (is_exp(cur, ts)) {\n          cache.remove(k);\n        } else {\n          cache.insert(k, TimedVal{v, exp});\n          continue;\n        }\n      }\n      if (cache.size() >= cap) purge_expired(cache, ts);\n      cache.insert(k, TimedVal{v, exp});\n    } else if (cmd == \"GET\") {\n      std::string k;\n      std::cin >> k;\n      TimedVal cur;\n      if (!cache.peekCopy(k, cur)) {\n        misses++;\n        std::cout << \"NULL\\n\";\n      } else if (is_exp(cur, ts)) {\n        cache.remove(k);\n        misses++;\n        std::cout << \"NULL\\n\";\n      } else {\n        cache.tryGet(k, cur);\n        hits++;\n        std::cout << cur.data << \"\\n\";\n      }\n    } else if (cmd == \"DEL\") {\n      std::string k;\n      std::cin >> k;\n      TimedVal cur;\n      if (!cache.peekCopy(k, cur)) {\n        std::cout << \"0\\n\";\n      } else if (is_exp(cur, ts)) {\n        cache.remove(k);\n        std::cout << \"0\\n\";\n      } else {\n        cache.remove(k);\n        std::cout << \"1\\n\";\n      }\n    } else if (cmd == \"TTL\") {\n      std::string k;\n      std::cin >> k;\n      TimedVal cur;\n      if (!cache.peekCopy(k, cur)) {\n        std::cout << \"-2\\n\";\n      } else if (is_exp(cur, ts)) {\n        cache.remove(k);\n        std::cout << \"-2\\n\";\n      } else {\n        std::cout << (cur.exp == -1 ? -1 : cur.exp - ts) << \"\\n\";\n      }\n    } else if (cmd == \"TOUCH\") {\n      std::string k;\n      std::cin >> k;\n      TimedVal cur;\n      if (!cache.peekCopy(k, cur)) {\n        std::cout << \"0\\n\";\n      } else if (is_exp(cur, ts)) {\n        cache.remove(k);\n        std::cout << \"0\\n\";\n      } else {\n        cache.tryGet(k, cur);\n        std::cout << \"1\\n\";\n      }\n    } else if (cmd == \"STATS\") {\n      purge_expired(cache, ts);\n      std::cout << cache.size() << \" \" << hits << \" \" << misses << \" \"\n                << cache.getPrunedCount() << \"\\n\";\n    } else if (cmd == \"DUMP\") {\n      purge_expired(cache, ts);\n      if (cache.empty()) {\n        std::cout << \"EMPTY\\n\";\n      } else {\n        bool first = true;\n        auto printer = [&](const lru11::KeyValuePair<std::string, TimedVal>& kv) {\n          if (!first) std::cout << \" \";\n          std::cout << kv.key;\n          first = false;\n        };\n        cache.cwalk(printer);\n        std::cout << \"\\n\";\n      }\n    }\n  }\n  return 0;\n}\n"
+    },
+    {
+      "sampleId": "S016",
+      "assignmentId": "A02",
+      "language": "C++",
+      "sourceGroup": "A02-U09",
+      "split": "formal",
+      "repeatTarget": false,
+      "codeFile": "codes/A02/S016.cpp",
+      "code": "/* \n * File:   lrucache.hpp\n * Author: Alexander Ponomarev\n *\n * Created on June 20, 2013, 5:09 PM\n * Adapted with TTL support for CLI cache simulator\n */\n\n#include <unordered_map>\n#include <list>\n#include <cstddef>\n#include <stdexcept>\n#include <iostream>\n#include <string>\n\nnamespace cache {\n\nstruct ttl_val_t {\n\tstd::string val;\n\tlong long expire_at;\n};\n\ntemplate<typename key_t, typename value_t>\nclass lru_cache {\npublic:\n\ttypedef typename std::pair<key_t, value_t> key_value_pair_t;\n\ttypedef typename std::list<key_value_pair_t>::iterator list_iterator_t;\n\n\tlru_cache(size_t max_size) :\n\t\t_max_size(max_size), _evicted(0) {\n\t}\n\t\n\tvoid put(const key_t& key, const value_t& value, long long now) {\n\t\tauto it = _cache_items_map.find(key);\n\t\tif (it != _cache_items_map.end()) {\n\t\t\tbool exp = (it->second->second.expire_at != -1 && now >= it->second->second.expire_at);\n\t\t\t_cache_items_list.erase(it->second);\n\t\t\t_cache_items_map.erase(it);\n\t\t\tif (!exp) {\n\t\t\t\t_cache_items_list.push_front(key_value_pair_t(key, value));\n\t\t\t\t_cache_items_map[key] = _cache_items_list.begin();\n\t\t\t\treturn;\n\t\t\t}\n\t\t}\n\n\t\tif (_cache_items_map.size() >= _max_size) {\n\t\t\tpurge_expired(now);\n\t\t}\n\n\t\t_cache_items_list.push_front(key_value_pair_t(key, value));\n\t\t_cache_items_map[key] = _cache_items_list.begin();\n\t\t\n\t\tif (_cache_items_map.size() > _max_size) {\n\t\t\tauto last = _cache_items_list.end();\n\t\t\tlast--;\n\t\t\t_cache_items_map.erase(last->first);\n\t\t\t_cache_items_list.pop_back();\n\t\t\t_evicted++;\n\t\t}\n\t}\n\t\n\tconst value_t& get(const key_t& key, long long now) {\n\t\tauto it = _cache_items_map.find(key);\n\t\tif (it == _cache_items_map.end()) {\n\t\t\tthrow std::range_error(\"There is no such key in cache\");\n\t\t}\n\t\tif (it->second->second.expire_at != -1 && now >= it->second->second.expire_at) {\n\t\t\t_cache_items_list.erase(it->second);\n\t\t\t_cache_items_map.erase(it);\n\t\t\tthrow std::range_error(\"Key expired\");\n\t\t}\n\t\t_cache_items_list.splice(_cache_items_list.begin(), _cache_items_list, it->second);\n\t\treturn it->second->second;\n\t}\n\n\tbool erase_key(const key_t& key, long long now) {\n\t\tauto it = _cache_items_map.find(key);\n\t\tif (it == _cache_items_map.end()) {\n\t\t\treturn false;\n\t\t}\n\t\tbool exp = (it->second->second.expire_at != -1 && now >= it->second->second.expire_at);\n\t\t_cache_items_list.erase(it->second);\n\t\t_cache_items_map.erase(it);\n\t\treturn !exp;\n\t}\n\n\tlong long get_ttl(const key_t& key, long long now) {\n\t\tauto it = _cache_items_map.find(key);\n\t\tif (it == _cache_items_map.end()) {\n\t\t\treturn -2;\n\t\t}\n\t\tif (it->second->second.expire_at != -1 && now >= it->second->second.expire_at) {\n\t\t\t_cache_items_list.erase(it->second);\n\t\t\t_cache_items_map.erase(it);\n\t\t\treturn -2;\n\t\t}\n\t\tif (it->second->second.expire_at == -1) {\n\t\t\treturn -1;\n\t\t}\n\t\treturn it->second->second.expire_at - now;\n\t}\n\n\tbool touch(const key_t& key, long long now) {\n\t\tauto it = _cache_items_map.find(key);\n\t\tif (it == _cache_items_map.end()) {\n\t\t\treturn false;\n\t\t}\n\t\tif (it->second->second.expire_at != -1 && now >= it->second->second.expire_at) {\n\t\t\t_cache_items_list.erase(it->second);\n\t\t\t_cache_items_map.erase(it);\n\t\t\treturn false;\n\t\t}\n\t\t_cache_items_list.splice(_cache_items_list.begin(), _cache_items_list, it->second);\n\t\treturn true;\n\t}\n\n\tvoid purge_expired(long long now) {\n\t\tauto it = _cache_items_list.begin();\n\t\twhile (it != _cache_items_list.end()) {\n\t\t\tif (it->second.expire_at != -1 && now >= it->second.expire_at) {\n\t\t\t\t_cache_items_map.erase(it->first);\n\t\t\t\tit = _cache_items_list.erase(it);\n\t\t\t} else {\n\t\t\t\t++it;\n\t\t\t}\n\t\t}\n\t}\n\n\tvoid dump(long long now) {\n\t\tpurge_expired(now);\n\t\tif (_cache_items_list.empty()) {\n\t\t\tstd::cout << \"EMPTY\\n\";\n\t\t\treturn;\n\t\t}\n\t\tfor (auto it = _cache_items_list.begin(); it != _cache_items_list.end(); ++it) {\n\t\t\tif (it != _cache_items_list.begin()) {\n\t\t\t\tstd::cout << \" \";\n\t\t\t}\n\t\t\tstd::cout << it->first;\n\t\t}\n\t\tstd::cout << \"\\n\";\n\t}\n\t\n\tbool exists(const key_t& key) const {\n\t\treturn _cache_items_map.find(key) != _cache_items_map.end();\n\t}\n\t\n\tsize_t size() const {\n\t\treturn _cache_items_map.size();\n\t}\n\n\tsize_t evicted() const {\n\t\treturn _evicted;\n\t}\n\t\nprivate:\n\tstd::list<key_value_pair_t> _cache_items_list;\n\tstd::unordered_map<key_t, list_iterator_t> _cache_items_map;\n\tsize_t _max_size;\n\tsize_t _evicted;\n};\n\n} // namespace cache\n\nint main() {\n\tsize_t c;\n\tint q;\n\tif (!(std::cin >> c >> q)) {\n\t\treturn 0;\n\t}\n\tcache::lru_cache<std::string, cache::ttl_val_t> lru(c);\n\tlong long hits = 0, misses = 0;\n\n\tfor (int i = 0; i < q; ++i) {\n\t\tstd::string op;\n\t\tlong long ts;\n\t\tstd::cin >> op >> ts;\n\t\tif (op == \"PUT\") {\n\t\t\tstd::string k, v;\n\t\t\tlong long ttl;\n\t\t\tstd::cin >> k >> v >> ttl;\n\t\t\tcache::ttl_val_t tv;\n\t\t\ttv.val = v;\n\t\t\ttv.expire_at = (ttl == 0) ? -1 : (ts + ttl);\n\t\t\tlru.put(k, tv, ts);\n\t\t} else if (op == \"GET\") {\n\t\t\tstd::string k;\n\t\t\tstd::cin >> k;\n\t\t\ttry {\n\t\t\t\tconst auto& r = lru.get(k, ts);\n\t\t\t\thits++;\n\t\t\t\tstd::cout << r.val << \"\\n\";\n\t\t\t} catch (const std::range_error&) {\n\t\t\t\tmisses++;\n\t\t\t\tstd::cout << \"NULL\\n\";\n\t\t\t}\n\t\t} else if (op == \"DEL\") {\n\t\t\tstd::string k;\n\t\t\tstd::cin >> k;\n\t\t\tstd::cout << (lru.erase_key(k, ts) ? 1 : 0) << \"\\n\";\n\t\t} else if (op == \"TTL\") {\n\t\t\tstd::string k;\n\t\t\tstd::cin >> k;\n\t\t\tstd::cout << lru.get_ttl(k, ts) << \"\\n\";\n\t\t} else if (op == \"TOUCH\") {\n\t\t\tstd::string k;\n\t\t\tstd::cin >> k;\n\t\t\tstd::cout << (lru.touch(k, ts) ? 1 : 0) << \"\\n\";\n\t\t} else if (op == \"STATS\") {\n\t\t\tlru.purge_expired(ts);\n\t\t\tstd::cout << lru.size() << \" \" << hits << \" \" << misses << \" \" << lru.evicted() << \"\\n\";\n\t\t} else if (op == \"DUMP\") {\n\t\t\tlru.dump(ts);\n\t\t}\n\t}\n\treturn 0;\n}\n"
+    }
+  ]
+}

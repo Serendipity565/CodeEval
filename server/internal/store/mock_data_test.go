@@ -32,7 +32,8 @@ func TestSeedMockDataReplaysActualResultsAndPreservesExistingData(t *testing.T) 
 				rename.rows = [][]driver.Value{{int64(100), "teacher01", "teacher"}}
 			}
 			steps := []assessmentStep{{kind: "begin"}, rename, {kind: "commit"}, {kind: "begin"}}
-			for i, user := range snapshot.Users {
+			allSeedUsers := append(append([]RecordedSeedUser(nil), snapshot.Users...), snapshot.ExtraUsers...)
+			for i, user := range allSeedUsers {
 				user := user
 				query := assessmentStep{kind: "query", contains: []string{"FROM `users`", "username = ?"}, columns: []string{"id", "role"}}
 				if existing {
@@ -58,51 +59,55 @@ func TestSeedMockDataReplaysActualResultsAndPreservesExistingData(t *testing.T) 
 					}})
 				}
 			}
-			assignmentQuery := assessmentStep{kind: "query", contains: []string{"FROM `assignment_records`", "language = ?"}, columns: []string{"id"}}
-			if existing {
-				assignmentQuery.rows = [][]driver.Value{{int64(200)}}
-			}
-			steps = append(steps, assignmentQuery)
-			if !existing {
-				steps = append(steps, assessmentStep{kind: "exec", contains: []string{"INSERT INTO `assignment_records`"}, insertID: 200})
-			}
-			for i := range snapshot.Assignment.Tests {
-				query := assessmentStep{kind: "query", contains: []string{"FROM `test_case_records`"}, columns: []string{"id"}}
+			bundles := append([]RecordedSeedAssignmentBundle{{Assignment: snapshot.Assignment, Submissions: snapshot.Submissions}}, snapshot.ExtraAssignments...)
+			for bIdx, bundle := range bundles {
+				baseAssignID := int64(200 + bIdx)
+				assignmentQuery := assessmentStep{kind: "query", contains: []string{"FROM `assignment_records`", "language = ?"}, columns: []string{"id"}}
 				if existing {
-					query.rows = [][]driver.Value{{int64(300 + i)}}
+					assignmentQuery.rows = [][]driver.Value{{baseAssignID}}
 				}
-				steps = append(steps, query)
+				steps = append(steps, assignmentQuery)
 				if !existing {
-					steps = append(steps, assessmentStep{kind: "exec", contains: []string{"INSERT INTO `test_case_records`"}, insertID: int64(300 + i)})
+					steps = append(steps, assessmentStep{kind: "exec", contains: []string{"INSERT INTO `assignment_records`"}, insertID: baseAssignID})
 				}
-			}
-			for i, source := range snapshot.Submissions {
-				source := source
-				query := assessmentStep{kind: "query", contains: []string{"FROM `submission_records`"}, columns: []string{"id", "code", "evaluation_json"}}
-				if existing {
-					query.rows = [][]driver.Value{{int64(400 + i), "existing student work", []byte(`{"total":71}`)}}
+				for i := range bundle.Assignment.Tests {
+					query := assessmentStep{kind: "query", contains: []string{"FROM `test_case_records`"}, columns: []string{"id"}}
+					if existing {
+						query.rows = [][]driver.Value{{int64(300 + bIdx*100 + i)}}
+					}
+					steps = append(steps, query)
+					if !existing {
+						steps = append(steps, assessmentStep{kind: "exec", contains: []string{"INSERT INTO `test_case_records`"}, insertID: int64(300 + bIdx*100 + i)})
+					}
 				}
-				steps = append(steps, query)
-				if !existing {
-					steps = append(steps, assessmentStep{kind: "exec", contains: []string{"INSERT INTO `submission_records`"}, insertID: int64(400 + i), check: func(args []driver.NamedValue) {
-						code, result, status := false, false, false
-						for _, arg := range args {
-							if text, ok := arg.Value.(string); ok {
-								if text == source.Code {
-									code = true
+				for i, source := range bundle.Submissions {
+					source := source
+					query := assessmentStep{kind: "query", contains: []string{"FROM `submission_records`"}, columns: []string{"id", "code", "evaluation_json"}}
+					if existing {
+						query.rows = [][]driver.Value{{int64(400 + bIdx*100 + i), "existing student work", []byte(`{"total":71}`)}}
+					}
+					steps = append(steps, query)
+					if !existing {
+						steps = append(steps, assessmentStep{kind: "exec", contains: []string{"INSERT INTO `submission_records`"}, insertID: int64(400 + bIdx*100 + i), check: func(args []driver.NamedValue) {
+							code, result, status := false, false, false
+							for _, arg := range args {
+								if text, ok := arg.Value.(string); ok {
+									if text == source.Code {
+										code = true
+									}
+									if text == "graded" {
+										status = true
+									}
 								}
-								if text == "graded" {
-									status = true
+								if data, ok := arg.Value.([]byte); ok && string(data) == string(source.Evaluation) {
+									result = true
 								}
 							}
-							if data, ok := arg.Value.([]byte); ok && string(data) == string(source.Evaluation) {
-								result = true
+							if !code || !result || !status {
+								t.Fatal("recorded code or original assessment changed during import")
 							}
-						}
-						if !code || !result || !status {
-							t.Fatal("recorded code or original assessment changed during import")
-						}
-					}})
+						}})
+					}
 				}
 			}
 			steps = append(steps, assessmentStep{kind: "commit"})
@@ -126,38 +131,43 @@ func TestRecordedCPPCodeMatchesCapturedExecution(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(snapshot.Users) != 7 || len(snapshot.Submissions) != 6 || len(snapshot.Assignment.Tests) != 6 {
+	if len(snapshot.Users) < 7 || len(snapshot.Submissions) < 6 || len(snapshot.Assignment.Tests) < 6 {
 		t.Fatal("incomplete captured cohort")
 	}
-	for _, sample := range snapshot.Submissions {
-		t.Run(sample.Student, func(t *testing.T) {
-			var e domain.Evaluation
-			if err := json.Unmarshal(sample.Evaluation, &e); err != nil {
-				t.Fatal(err)
-			}
-			dir := t.TempDir()
-			source, binary := filepath.Join(dir, "main.cpp"), filepath.Join(dir, "main")
-			if err := os.WriteFile(source, []byte(sample.Code), 0600); err != nil {
-				t.Fatal(err)
-			}
-			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-			defer cancel()
-			if output, err := exec.CommandContext(ctx, compiler, "-std=c++17", source, "-o", binary).CombinedOutput(); err != nil {
-				t.Fatalf("compile: %v\n%s", err, output)
-			}
-			for i, c := range snapshot.Assignment.Tests {
-				run := exec.CommandContext(ctx, binary)
-				run.Stdin = strings.NewReader(c.Input)
-				output, err := run.Output()
-				if err != nil {
+	bundles := append([]RecordedSeedAssignmentBundle{{Assignment: snapshot.Assignment, Submissions: snapshot.Submissions}}, snapshot.ExtraAssignments...)
+	for _, bundle := range bundles {
+		bundle := bundle
+		for _, sample := range bundle.Submissions {
+			sample := sample
+			t.Run(bundle.Assignment.Title+"/"+sample.Student, func(t *testing.T) {
+				var e domain.Evaluation
+				if err := json.Unmarshal(sample.Evaluation, &e); err != nil {
 					t.Fatal(err)
 				}
-				passed := strings.Join(strings.Fields(string(output)), " ") == strings.Join(strings.Fields(c.Expected), " ")
-				if passed != e.Execution.Results[i].Passed {
-					t.Fatalf("%s disagrees with captured sandbox result: %q", c.Name, output)
+				dir := t.TempDir()
+				source, binary := filepath.Join(dir, "main.cpp"), filepath.Join(dir, "main")
+				if err := os.WriteFile(source, []byte(sample.Code), 0600); err != nil {
+					t.Fatal(err)
 				}
-			}
-		})
+				ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+				defer cancel()
+				if output, err := exec.CommandContext(ctx, compiler, "-std=c++17", source, "-o", binary).CombinedOutput(); err != nil {
+					t.Fatalf("compile: %v\n%s", err, output)
+				}
+				for i, c := range bundle.Assignment.Tests {
+					run := exec.CommandContext(ctx, binary)
+					run.Stdin = strings.NewReader(c.Input)
+					output, err := run.Output()
+					if err != nil {
+						t.Fatal(err)
+					}
+					passed := strings.Join(strings.Fields(string(output)), " ") == strings.Join(strings.Fields(c.Expected), " ")
+					if passed != e.Execution.Results[i].Passed {
+						t.Fatalf("%s disagrees with captured sandbox result: %q", c.Name, output)
+					}
+				}
+			})
+		}
 	}
 }
 

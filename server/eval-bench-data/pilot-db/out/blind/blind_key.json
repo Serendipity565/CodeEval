@@ -1,0 +1,82 @@
+[
+  {
+    "sampleId": "S001",
+    "feedbackA": "B2",
+    "feedbackB": "B1"
+  },
+  {
+    "sampleId": "S002",
+    "feedbackA": "B2",
+    "feedbackB": "B1"
+  },
+  {
+    "sampleId": "S003",
+    "feedbackA": "B2",
+    "feedbackB": "B1"
+  },
+  {
+    "sampleId": "S004",
+    "feedbackA": "B1",
+    "feedbackB": "B2"
+  },
+  {
+    "sampleId": "S005",
+    "feedbackA": "B2",
+    "feedbackB": "B1"
+  },
+  {
+    "sampleId": "S006",
+    "feedbackA": "B2",
+    "feedbackB": "B1"
+  },
+  {
+    "sampleId": "S007",
+    "feedbackA": "B1",
+    "feedbackB": "B2"
+  },
+  {
+    "sampleId": "S008",
+    "feedbackA": "B2",
+    "feedbackB": "B1"
+  },
+  {
+    "sampleId": "S009",
+    "feedbackA": "B1",
+    "feedbackB": "B2"
+  },
+  {
+    "sampleId": "S010",
+    "feedbackA": "B2",
+    "feedbackB": "B1"
+  },
+  {
+    "sampleId": "S011",
+    "feedbackA": "B2",
+    "feedbackB": "B1"
+  },
+  {
+    "sampleId": "S012",
+    "feedbackA": "B2",
+    "feedbackB": "B1"
+  },
+  {
+    "sampleId": "S013",
+    "feedbackA": "B2",
+    "feedbackB": "B1"
+  },
+  {
+    "sampleId": "S014",
+    "feedbackA": "B1",
+    "feedbackB": "B2"
+  },
+  {
+    "sampleId": "S015",
+    "feedbackA": "B2",
+    "feedbackB": "B1"
+  },
+  {
+    "sampleId": "S016",
+    "feedbackA": "B1",
+    "feedbackB": "B2"
+  }
+]

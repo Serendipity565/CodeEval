@@ -15,10 +15,25 @@ var courseDemoUsers = []RecordedSeedUser{
 	{Username: "teacher02", DisplayName: "周老师", Role: "teacher"},
 }
 
+func courseDemoCohort(snapshot RecordedSeed) []RecordedSeedUser {
+	seen := map[string]bool{}
+	out := make([]RecordedSeedUser, 0, len(snapshot.Users)+len(snapshot.ExtraUsers)+len(courseDemoUsers))
+	for _, list := range [][]RecordedSeedUser{snapshot.Users, snapshot.ExtraUsers, courseDemoUsers} {
+		for _, user := range list {
+			if seen[user.Username] {
+				continue
+			}
+			seen[user.Username] = true
+			out = append(out, user)
+		}
+	}
+	return out
+}
+
 func seedCourseDemoData(s *MySQLStore, snapshot RecordedSeed) error {
 	return s.db.Transaction(func(tx *gorm.DB) error {
 		users := make(map[string]User)
-		cohort := append(append([]RecordedSeedUser(nil), snapshot.Users...), courseDemoUsers...)
+		cohort := courseDemoCohort(snapshot)
 		for _, source := range cohort {
 			user, err := ensureMockUser(tx, source.Username, source.DisplayName, source.Role)
 			if err != nil {
@@ -48,6 +63,18 @@ func seedCourseDemoData(s *MySQLStore, snapshot RecordedSeed) error {
 		} else {
 			if err := tx.Where("id = ? AND teacher_id = ?", assignment.CourseID, teacher.ID).First(&primary).Error; err != nil {
 				return err
+			}
+		}
+		for _, extra := range snapshot.ExtraAssignments {
+			extraTeacher := users[extra.Assignment.Teacher]
+			var extraRec AssignmentRecord
+			if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("teacher_id = ? AND title = ? AND language = ?", extraTeacher.ID, extra.Assignment.Title, extra.Assignment.Language).First(&extraRec).Error; err != nil {
+				return err
+			}
+			if extraRec.CourseID == 0 {
+				if err := tx.Model(&extraRec).Update("course_id", primary.ID).Error; err != nil {
+					return err
+				}
 			}
 		}
 		enroll := func(courseID uint, username string) error {

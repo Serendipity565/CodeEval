@@ -393,20 +393,48 @@
   color: var(--color-brand);
 }
 
-/* Two-column analytics grid */
+/* Two-column analytics grid (natural heights, no stretched empty voids) */
 .analytics-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-6);
-  align-items: stretch;
+  align-items: start;
 }
 
 .analytics-block {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
   min-width: 0;
   padding: var(--space-6);
+}
+
+.analytics-subhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.analytics-subhead h4 {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.analytics-subhead span,
+.analytics-count-tag {
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.analytics-count-tag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--color-surface-subtle);
+  font-weight: 500;
 }
 
 /* Vertical score distribution histogram (mirrors Home weekly activity bars) */
@@ -724,9 +752,13 @@
 }
 
 .common-issue-sample {
-  margin: 6px 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 5px 0 0;
   font-size: var(--font-size-small);
-  line-height: 1.65;
+  line-height: 1.6;
   color: var(--color-text-secondary);
   overflow-wrap: anywhere;
 }
