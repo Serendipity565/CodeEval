@@ -157,7 +157,24 @@ S001,A01,ExpertB,independent,210,45,18,18,15,96,结构清晰
 
 ---
 
-## 学术规范提醒
+## 内置独立数据集
 
-- 仓库内附带的 [`server/eval-bench-data/pilot-db/`](../server/eval-bench-data/pilot-db/README.md) 是用于验证工具链路的独立数据库副本，其 `human_ratings.csv`（`stage=pilot_baseline`）仅作联调演示，**不可直接充当毕业论文正式实验的人工盲评数据**。
-- 开展 60~120 份样本的正式实验时，请新建独立目录（如 `eval-bench-data/formal-120/`），由两位评分人在完全隐藏 AI 输出的条件下填写 `human_ratings_template.csv`，并在预实验结束后冻结提示词与量规再运行正式集。
+仓库在 `server/eval-bench-data/` 下维护两套彼此独立、且均与 `recorded_seed.json` 隔离的离线实验数据集：
+
+| 数据集目录 | 来源与协议 | 规模与语言 | 重复性抽样 | 定位与用途 |
+| --- | --- | --- | ---: | --- |
+| [`pilot-db/`](../server/eval-bench-data/pilot-db/README.md) | 本地 MySQL 只读导出并去标识化（2 道 C++ 作业） | 16 份 C++ | 6 份 | 工具链路联调、小样本预实验验证（其 `human_ratings.csv` 标记为 `stage=pilot_baseline`，不可充当正式论文盲评基准） |
+| [`codecontests-120/`](../server/eval-bench-data/codecontests-120/README.md) | 公开学术基准 **DeepMind CodeContests**（Li et al., *Science* 2022，Apache-2.0） | 120 份（6 题 × 10 C++ + 10 Python；另附分层 60 份子集 `samples_60.csv`） | 30 份（15 C++ + 15 Python） | 对应开题报告第 5 节的正式多语言对照实验集，全部 120 份已经真实 Linux Docker 沙箱逐份核验并预热 `sandbox_cache.jsonl`，含完整溯源 `provenance.json` 与双专家空白盲评表 `human_ratings_template.csv` |
+
+### `codecontests-120` 题目覆盖与沙箱分布
+
+- **6 道经典题（全纯整数输出，无大小写或浮点判题歧义）**：`1591_A Life of a Flower`（基础控制流与状态模拟）、`1607_A Linear Keyboard`（字符串与字符位置映射）、`1551_B1 Wonderful Coloring - 1`（哈希频次统计与贪心）、`1591_B Array Eversion`（数组遍历与效率对比）、`1582_B Luntik and Subsequences`（组合计数与 64 位整数溢出边界）、`1566_D1 Seating Arrangements (easy)`（数据结构、排序与严格顺序对统计）。
+- **真实 Linux Docker 沙箱核验分布**：
+  - C++（60 份）：35 全通过（8/8）、22 部分边界缺陷（1~7/8）、1 零分错误答案、2 编译错误（CE）；
+  - Python（60 份）：34 全通过（8/8）、18 部分边界缺陷（1~7/8）、6 零分错误答案、2 运行时异常（RE）。
+- **量规命名注意项**：后端 `isFunctionalityCriterion` 通过匹配 key/名称中的 `correct`/`function`/`功能`/`正确`/`实现` 识别功能维度并按沙箱测试权重覆写分数，因此非功能维度（如效率维度）名称应写为“算法效率”而非“算法与实现效率”，避免被误判为功能项。
+
+### 学术规范提醒
+
+- [`pilot-db/`](../server/eval-bench-data/pilot-db/README.md) 中的 `human_ratings.csv`（`stage=pilot_baseline`）仅作联调与预实验演示，**不可直接充当毕业论文正式实验的人工盲评数据**。
+- 开展正式论文实验时，请基于 [`codecontests-120/`](../server/eval-bench-data/codecontests-120/README.md)（或另建独立目录）由两位评分人在完全隐藏 AI 输出的条件下填写 `human_ratings_template.csv` 并另存为 `human_ratings.csv`，再运行 `analyze` 生成正式误差对比表；预实验结束后冻结提示词与量规再运行正式集。
