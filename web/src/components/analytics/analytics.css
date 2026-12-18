@@ -1,0 +1,599 @@
+/* Class score analytics & longitudinal trend visualizations (design.md 1.24).
+   Uses shared CSS variables so light and dark themes stay consistent. */
+
+.analytics-panel {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.analytics-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.analytics-section-head h3 {
+  margin: 0;
+  font-size: var(--font-size-subheading);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.analytics-section-head p {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.analytics-scope-note {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+/* Continuous metric bar (mirrors .course-progress without stacked cards) */
+.analytics-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.analytics-strip > div {
+  padding: 0 var(--space-5);
+  min-width: 0;
+}
+
+.analytics-strip > div:first-child {
+  padding-left: 0;
+}
+
+.analytics-strip > div:last-child {
+  padding-right: 0;
+}
+
+.analytics-strip > div + div {
+  border-left: 1px solid var(--color-border);
+}
+
+.analytics-strip dt {
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.analytics-strip dd {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-metric);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+  line-height: 1.25;
+}
+
+.analytics-strip dd small {
+  margin-left: var(--space-1);
+  font-size: var(--font-size-small);
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.analytics-strip .analytics-sub {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--font-size-small);
+  font-weight: 400;
+  color: var(--color-text-tertiary);
+}
+
+/* Longitudinal SVG trend chart */
+.trend-chart-wrap {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.trend-chart-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.trend-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trend-legend-line {
+  width: 16px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--color-brand);
+}
+
+.trend-legend-band {
+  width: 14px;
+  height: 10px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--color-brand) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-brand) 32%, transparent);
+}
+
+.trend-legend-pass {
+  width: 16px;
+  border-top: 1.5px dashed var(--color-warning);
+}
+
+.trend-chart-svg-box {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.trend-chart-svg {
+  display: block;
+  width: 100%;
+  min-width: 320px;
+  height: auto;
+  overflow: visible;
+}
+
+.trend-grid-line {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.trend-pass-line {
+  stroke: var(--color-warning);
+  stroke-width: 1.25;
+  stroke-dasharray: 5 4;
+  opacity: 0.72;
+}
+
+.trend-axis-label {
+  fill: var(--color-text-tertiary);
+  font-size: 11px;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.trend-band-area {
+  fill: var(--color-brand);
+  opacity: 0.11;
+}
+
+.trend-path {
+  fill: none;
+  stroke: var(--color-brand);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trend-node-group {
+  cursor: pointer;
+  outline: none;
+}
+
+.trend-node-halo {
+  fill: var(--color-brand);
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--ease-standard);
+}
+
+.trend-node-group:hover .trend-node-halo,
+.trend-node-group:focus-visible .trend-node-halo,
+.trend-node-group.is-active .trend-node-halo {
+  opacity: 0.16;
+}
+
+.trend-node-dot {
+  fill: var(--color-surface);
+  stroke: var(--color-brand);
+  stroke-width: 2.5;
+}
+
+.trend-node-group.is-active .trend-node-dot {
+  fill: var(--color-brand);
+}
+
+.trend-node-group:focus-visible .trend-node-dot {
+  stroke-width: 3.5;
+}
+
+.trend-value-label {
+  fill: var(--color-text);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.trend-selected-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-subtle);
+  font-size: var(--font-size-body);
+}
+
+.trend-selected-main {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.trend-selected-main strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.trend-selected-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.trend-selected-stats b {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* Two-column analytics grid */
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.analytics-block {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+/* Distribution & dimension bars */
+.analytics-bars {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.analytics-bar-row {
+  display: grid;
+  gap: 6px;
+}
+
+.analytics-bar-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--font-size-small);
+}
+
+.analytics-bar-head strong {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.analytics-bar-head span {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.analytics-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-surface-subtle);
+  overflow: hidden;
+}
+
+.analytics-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-brand);
+  transition: width var(--motion-base) var(--ease-standard);
+}
+
+.analytics-bar-fill.is-danger {
+  background: var(--color-danger);
+}
+
+.analytics-bar-fill.is-warning {
+  background: var(--color-warning);
+}
+
+.analytics-bar-fill.is-success {
+  background: var(--color-success);
+}
+
+.analytics-divider {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  margin: var(--space-2) 0;
+}
+
+/* Common issues list (design.md 7.6: white surface + left semantic accent) */
+.common-issue-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.common-issue-item {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-brand);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.common-issue-item.is-warning {
+  border-left-color: var(--color-warning);
+}
+
+.common-issue-item.is-danger {
+  border-left-color: var(--color-danger);
+}
+
+.common-issue-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.common-issue-top strong {
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.common-issue-top span {
+  flex-shrink: 0;
+  font-size: var(--font-size-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+
+.common-issue-sample {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-small);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* Complexity inline summary */
+.complexity-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.complexity-mini-grid > div {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-subtle);
+}
+
+.complexity-mini-grid dt {
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.complexity-mini-grid dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-subheading);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+/* Course trend table (desktop table -> mobile labeled cards) */
+.trend-table-wrap {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.trend-table-head {
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.trend-table-head h3 {
+  margin: 0;
+  font-size: var(--font-size-subheading);
+  color: var(--color-text);
+}
+
+.trend-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-body);
+}
+
+.trend-table th,
+.trend-table td {
+  padding: 13px var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  font-variant-numeric: tabular-nums;
+}
+
+.trend-table th {
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  font-weight: 500;
+  text-align: left;
+}
+
+.trend-table th.is-num,
+.trend-table td.is-num {
+  text-align: right;
+}
+
+.trend-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.trend-table tbody tr:hover {
+  background: var(--color-surface-subtle);
+}
+
+.trend-title-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trend-title-btn:hover {
+  color: var(--color-brand);
+}
+
+.trend-title-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--font-size-small);
+  font-weight: 400;
+  color: var(--color-text-tertiary);
+}
+
+/* Student home learning trend section */
+.student-trend-section {
+  margin-top: var(--space-6);
+}
+
+.analytics-empty-note {
+  padding: var(--space-5);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: 1.7;
+}
+
+.analytics-empty-note strong {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--color-text);
+}
+
+/* Dark theme harmonization with glass surfaces */
+:root[data-theme="dark"] :is(
+  .trend-chart-wrap,
+  .analytics-block,
+  .trend-table-wrap,
+  .common-issue-item
+) {
+  background: var(--color-glass);
+  border-color: var(--color-glass-border);
+}
+
+@media (max-width: 960px) {
+  .analytics-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) 0;
+  }
+  .analytics-strip > div {
+    padding: 0 var(--space-4);
+  }
+  .analytics-strip > div:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .analytics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .trend-chart-wrap,
+  .analytics-block {
+    padding: var(--space-4);
+  }
+  .trend-table thead {
+    display: none;
+  }
+  .trend-table,
+  .trend-table tbody,
+  .trend-table tr,
+  .trend-table td {
+    display: block;
+    width: 100%;
+  }
+  .trend-table tr {
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .trend-table tr:last-child {
+    border-bottom: 0;
+  }
+  .trend-table td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 6px 0;
+    border-bottom: 0;
+    text-align: right;
+  }
+  .trend-table td:first-child {
+    display: block;
+    text-align: left;
+    padding-bottom: var(--space-2);
+    margin-bottom: var(--space-1);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .trend-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-small);
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .analytics-bar-fill,
+  .trend-node-halo {
+    transition: none;
+  }
+}

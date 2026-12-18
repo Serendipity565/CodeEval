@@ -21,13 +21,37 @@ type TestResult struct {
 	DurationMS int64  `json:"durationMs"`
 	Error      string `json:"error,omitempty"`
 }
+type StaticFunctionMetric struct {
+	Name       string `json:"name"`
+	StartLine  int    `json:"startLine"`
+	EndLine    int    `json:"endLine"`
+	LineCount  int    `json:"lineCount"`
+	Cyclomatic int    `json:"cyclomatic"`
+	MaxNesting int    `json:"maxNesting"`
+}
+type StaticDiagnostics struct {
+	Tool                 string                 `json:"tool,omitempty"`
+	SyntaxChecked        bool                   `json:"syntaxChecked,omitempty"`
+	SyntaxValid          bool                   `json:"syntaxValid,omitempty"`
+	SyntaxErrors         []string               `json:"syntaxErrors,omitempty"`
+	CompilerWarnings     []string               `json:"compilerWarnings,omitempty"`
+	Warnings             []string               `json:"warnings,omitempty"`
+	FunctionCount        int                    `json:"functionCount,omitempty"`
+	BranchCount          int                    `json:"branchCount,omitempty"`
+	LoopCount            int                    `json:"loopCount,omitempty"`
+	CyclomaticComplexity int                    `json:"cyclomaticComplexity,omitempty"`
+	MaxNestingDepth      int                    `json:"maxNestingDepth,omitempty"`
+	MaxFunctionLines     int                    `json:"maxFunctionLines,omitempty"`
+	Functions            []StaticFunctionMetric `json:"functions,omitempty"`
+}
 type Response struct {
-	Language     string       `json:"language"`
-	CompileOK    bool         `json:"compileOk"`
-	CompileError string       `json:"compileError,omitempty"`
-	Passed       int          `json:"passed"`
-	Total        int          `json:"total"`
-	PassedWeight int          `json:"passedWeight"`
-	TotalWeight  int          `json:"totalWeight"`
-	Results      []TestResult `json:"results"`
+	Language     string             `json:"language"`
+	CompileOK    bool               `json:"compileOk"`
+	CompileError string             `json:"compileError,omitempty"`
+	Passed       int                `json:"passed"`
+	Total        int                `json:"total"`
+	PassedWeight int                `json:"passedWeight"`
+	TotalWeight  int                `json:"totalWeight"`
+	Results      []TestResult       `json:"results"`
+	Static       *StaticDiagnostics `json:"static,omitempty"`
 }

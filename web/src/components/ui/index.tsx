@@ -26,7 +26,8 @@ export type IconName =
   | "arrowDown"
   | "refresh"
   | "eye"
-  | "eyeOff";
+  | "eyeOff"
+  | "download";
 
 const paths: Record<IconName, ReactNode> = {
   courses: (
@@ -143,6 +144,13 @@ const paths: Record<IconName, ReactNode> = {
   eyeOff: (
     <>
       <path d="m3 3 18 18M10.6 5.1 12 5c6.5 0 10 7 10 7a19 19 0 0 1-3 4.1M6.3 6.3A20.2 20.2 0 0 0 2 12s3.5 7 10 7a11.8 11.8 0 0 0 5.7-1.7M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+    </>
+  ),
+  download: (
+    <>
+      <path d="M12 3v12" />
+      <path d="m7 10 5 5 5-5" />
+      <path d="M5 21h14" />
     </>
   ),
 };

@@ -146,20 +146,76 @@ func (s *MySQLStore) PopulateAssignmentCourse(a *domain.Assignment) error {
 	}
 	return nil
 }
+
+type assignmentStudentRow struct {
+	ID               string
+	Name             string
+	Username         string
+	SubmissionCount  int64
+	SubmissionID     string
+	SubmittedAt      *time.Time
+	SubmissionStatus string
+	EvaluationJSON   []byte
+}
+
 func (s *MySQLStore) AssignmentStudents(assignmentID, teacherID uint) ([]domain.AssignmentStudent, error) {
 	var a AssignmentRecord
 	if err := s.db.Where("id = ? AND teacher_id = ?", assignmentID, teacherID).First(&a).Error; err != nil {
 		return nil, err
 	}
-	out := make([]domain.AssignmentStudent, 0)
+	rows := make([]assignmentStudentRow, 0)
 	err := s.db.Table("enrollment_records e").
-		Select(`u.id, u.display_name AS name, u.username, COALESCE(totals.submission_count, 0) AS submission_count, COALESCE(CAST(s.id AS CHAR), '') AS submission_id, s.submitted_at`).
+		Select(`u.id, u.display_name AS name, u.username, COALESCE(totals.submission_count, 0) AS submission_count, COALESCE(CAST(s.id AS CHAR), '') AS submission_id, s.submitted_at, COALESCE(s.status, '') AS submission_status, s.evaluation_json`).
 		Joins("JOIN users u ON u.id=e.student_id").
 		Joins(`LEFT JOIN submission_records s ON s.id=(SELECT latest.id FROM submission_records latest WHERE latest.assignment_id=? AND latest.student_id=e.student_id ORDER BY latest.submitted_at DESC, latest.id DESC LIMIT 1)`, assignmentID).
 		Joins(`LEFT JOIN (SELECT student_id, COUNT(*) AS submission_count FROM submission_records WHERE assignment_id=? GROUP BY student_id) totals ON totals.student_id=e.student_id`, assignmentID).
 		Where("e.course_id = ?", a.CourseID).
-		Order("u.display_name, u.id").Scan(&out).Error
-	return out, err
+		Order("u.display_name, u.id").Scan(&rows).Error
+	if err != nil {
+		return nil, err
+	}
+	out := make([]domain.AssignmentStudent, len(rows))
+	submissions := make([]domain.Submission, 0)
+	rowIndex := make([]int, 0)
+	for i, row := range rows {
+		out[i] = domain.AssignmentStudent{
+			ID:               row.ID,
+			Name:             row.Name,
+			Username:         row.Username,
+			SubmissionCount:  row.SubmissionCount,
+			SubmissionID:     row.SubmissionID,
+			SubmittedAt:      row.SubmittedAt,
+			SubmissionStatus: row.SubmissionStatus,
+		}
+		if row.SubmissionID != "" {
+			sub := submissionFrom(SubmissionRecord{
+				ID:             mustID(row.SubmissionID),
+				Status:         row.SubmissionStatus,
+				EvaluationJSON: row.EvaluationJSON,
+			}, row.Name)
+			submissions = append(submissions, sub)
+			rowIndex = append(rowIndex, i)
+		}
+	}
+	if err := attachLatestReviews(s.db, submissions); err != nil {
+		return nil, err
+	}
+	for idx, sub := range submissions {
+		target := &out[rowIndex[idx]]
+		target.HasEvaluation = sub.Evaluation != nil
+		if total, _, ok := domain.FinalScores(sub); ok {
+			score := total
+			maxScore := 100
+			if sub.Review != nil && sub.Review.MaxTotal > 0 {
+				maxScore = sub.Review.MaxTotal
+			} else if sub.Evaluation != nil && sub.Evaluation.MaxTotal > 0 {
+				maxScore = sub.Evaluation.MaxTotal
+			}
+			target.Score = &score
+			target.MaxScore = &maxScore
+		}
+	}
+	return out, nil
 }
 
 // CourseStudents includes every enrollment, regardless of assignments or submissions.

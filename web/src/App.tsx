@@ -493,7 +493,11 @@ function Workspace({
                     </dl>
                   </div>
                   {teacher ? (
-                    <TeacherCourse course={course} token={auth.token}>
+                    <TeacherCourse
+                      course={course}
+                      token={auth.token}
+                      openAssignment={(id) => navigate(assignmentPath(id))}
+                    >
                       <TeacherAssignments
                         course={course}
                         as={courseAssignments}
@@ -1484,6 +1488,7 @@ function Detail({
                             starter_code: "公开参考框架",
                             course_knowledge_base: "课程知识库",
                             knowledge_base: "课程知识库",
+                            calibration_memory: "校准记忆",
                             test_cases: "测试用例",
                           }[source] || source}
                         </span>

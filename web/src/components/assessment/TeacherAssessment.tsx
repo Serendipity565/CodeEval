@@ -17,7 +17,10 @@ export function FinalReview({ review }: { review: Review }) {
           <span className="eyebrow">最终成绩</span>
           <h3>教师已复核</h3>
         </div>
-        <Score n={review.total} max={review.maxTotal} />
+        <div className="assessment-final-score">
+          <small>复核总分</small>
+          <Score n={review.total} max={review.maxTotal} />
+        </div>
       </div>
       <p>{review.comment}</p>
       <div className="assessment-dimension-chips">

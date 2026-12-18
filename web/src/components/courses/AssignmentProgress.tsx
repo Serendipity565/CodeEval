@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 import type { Assignment, AssignmentStudent } from "../../types";
 import { apiRequest } from "../../api/client";
-import { Empty, Icon, Title } from "../ui";
+import {
+  exportAssignmentGrades,
+  type GradeExportFormat,
+} from "../../api/export";
+import AssignmentAnalyticsSection from "../analytics/AssignmentAnalyticsSection";
+import { Empty, Icon, Score, Title } from "../ui";
 
 export function SubmissionMetrics({
   assignment: a,
@@ -60,6 +65,25 @@ export default function AssignmentProgress({
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
   const [retry, setRetry] = useState(0);
+  const [exporting, setExporting] = useState<GradeExportFormat | null>(null);
+  const [exportError, setExportError] = useState("");
+
+  async function handleExport(format: GradeExportFormat) {
+    setExporting(format);
+    setExportError("");
+    try {
+      await exportAssignmentGrades(
+        assignment.id,
+        format,
+        token,
+        assignment.title,
+      );
+    } catch (e) {
+      setExportError(e instanceof Error ? e.message : "导出成绩报表失败");
+    } finally {
+      setExporting(null);
+    }
+  }
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -95,14 +119,40 @@ export default function AssignmentProgress({
         title={assignment.title}
         note={`${assignment.courseTitle} · ${assignment.language}`}
       >
-        <button className="primary" onClick={edit}>
-          修改作业
-        </button>
+        <div className="course-export-actions">
+          <button
+            type="button"
+            className="course-button"
+            disabled={exporting !== null}
+            onClick={() => handleExport("xlsx")}
+          >
+            <Icon name="download" />
+            {exporting === "xlsx" ? "正在导出…" : "导出 Excel"}
+          </button>
+          <button
+            type="button"
+            className="course-button"
+            disabled={exporting !== null}
+            onClick={() => handleExport("csv")}
+          >
+            <Icon name="download" />
+            {exporting === "csv" ? "正在导出…" : "导出 CSV"}
+          </button>
+          <button className="primary" onClick={edit}>
+            修改作业
+          </button>
+        </div>
       </Title>
+      {exportError && (
+        <div className="alert" role="alert">
+          {exportError}
+        </div>
+      )}
       <SubmissionMetrics assignment={assignment} />
       <p className="course-note">
         按当前选课学生统计；每名学生提交多次只计一人。选课后可提交课程已有作业。
       </p>
+      <AssignmentAnalyticsSection assignmentId={assignment.id} token={token} />
       <section className="panel list-page">
         <Title title="学生提交情况" note="查看所有选课学生及其最近一次提交" />
         <label className="course-filter">
@@ -126,6 +176,7 @@ export default function AssignmentProgress({
               <div className="srow th course-student">
                 <span>学生</span>
                 <span>提交状态</span>
+                <span>得分</span>
                 <span>最近提交</span>
                 <span>操作</span>
               </div>
@@ -156,6 +207,19 @@ export default function AssignmentProgress({
                     提交 {s.submissionCount ?? "—"} /{" "}
                     {assignment.maxSubmissions} 次
                   </span>
+                </div>
+                <div className="course-student-score">
+                  {s.score !== undefined ? (
+                    <Score n={s.score} max={s.maxScore ?? 100} />
+                  ) : s.submissionId &&
+                    (s.submissionStatus === "queued" ||
+                      s.submissionStatus === "evaluating") ? (
+                    <span className="score-placeholder">评估中</span>
+                  ) : s.hasEvaluation ? (
+                    <span className="score-placeholder">待评分</span>
+                  ) : (
+                    <span className="score-placeholder">—</span>
+                  )}
                 </div>
                 <div className="course-student-latest">
                   {s.submittedAt ? (

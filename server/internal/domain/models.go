@@ -1,6 +1,9 @@
 package domain
 
-import "time"
+import (
+	"encoding/json"
+	"time"
+)
 
 type RubricItem struct {
 	Key         string `json:"key"`
@@ -27,15 +30,70 @@ type TestResult struct {
 	DurationMS int64  `json:"durationMs"`
 	Error      string `json:"error,omitempty"`
 }
+type StaticFunctionMetric struct {
+	Name       string `json:"name"`
+	StartLine  int    `json:"startLine"`
+	EndLine    int    `json:"endLine"`
+	LineCount  int    `json:"lineCount"`
+	Cyclomatic int    `json:"cyclomatic"`
+	MaxNesting int    `json:"maxNesting"`
+}
+type StaticDiagnostics struct {
+	Tool                 string                 `json:"tool,omitempty"`
+	SyntaxChecked        bool                   `json:"syntaxChecked,omitempty"`
+	SyntaxValid          bool                   `json:"syntaxValid,omitempty"`
+	SyntaxErrors         []string               `json:"syntaxErrors,omitempty"`
+	CompilerWarnings     []string               `json:"compilerWarnings,omitempty"`
+	Warnings             []string               `json:"warnings,omitempty"`
+	FunctionCount        int                    `json:"functionCount,omitempty"`
+	BranchCount          int                    `json:"branchCount,omitempty"`
+	LoopCount            int                    `json:"loopCount,omitempty"`
+	CyclomaticComplexity int                    `json:"cyclomaticComplexity,omitempty"`
+	MaxNestingDepth      int                    `json:"maxNestingDepth,omitempty"`
+	MaxFunctionLines     int                    `json:"maxFunctionLines,omitempty"`
+	Functions            []StaticFunctionMetric `json:"functions,omitempty"`
+}
+type StaticEvidence struct {
+	Language             string                 `json:"language"`
+	Analyzer             string                 `json:"analyzer,omitempty"`
+	TotalLines           int                    `json:"totalLines"`
+	NonEmptyLines        int                    `json:"nonEmptyLines"`
+	CodeLines            int                    `json:"codeLines"`
+	CommentLines         int                    `json:"commentLines"`
+	CommentRatio         float64                `json:"commentRatio"`
+	MaxLineLength        int                    `json:"maxLineLength"`
+	BranchCount          int                    `json:"branchCount"`
+	LoopCount            int                    `json:"loopCount"`
+	FunctionHints        int                    `json:"functionHints"`
+	FunctionCount        int                    `json:"functionCount"`
+	CyclomaticHint       int                    `json:"cyclomaticHint"`
+	CyclomaticComplexity int                    `json:"cyclomaticComplexity"`
+	MaxNestingDepth      int                    `json:"maxNestingDepth"`
+	MaxFunctionLines     int                    `json:"maxFunctionLines"`
+	Functions            []StaticFunctionMetric `json:"functions,omitempty"`
+	SyntaxChecked        bool                   `json:"syntaxChecked"`
+	SyntaxValid          bool                   `json:"syntaxValid"`
+	SyntaxErrors         []string               `json:"syntaxErrors"`
+	CompilerWarnings     []string               `json:"compilerWarnings,omitempty"`
+	Warnings             []string               `json:"warnings"`
+	Limitations          []string               `json:"limitations"`
+}
+
+func (s StaticEvidence) JSON() string {
+	b, _ := json.Marshal(s)
+	return string(b)
+}
+
 type ExecutionEvidence struct {
-	Language     string       `json:"language"`
-	CompileOK    bool         `json:"compileOk"`
-	CompileError string       `json:"compileError,omitempty"`
-	Passed       int          `json:"passed"`
-	Total        int          `json:"total"`
-	PassedWeight int          `json:"passedWeight"`
-	TotalWeight  int          `json:"totalWeight"`
-	Results      []TestResult `json:"results"`
+	Language     string             `json:"language"`
+	CompileOK    bool               `json:"compileOk"`
+	CompileError string             `json:"compileError,omitempty"`
+	Passed       int                `json:"passed"`
+	Total        int                `json:"total"`
+	PassedWeight int                `json:"passedWeight"`
+	TotalWeight  int                `json:"totalWeight"`
+	Results      []TestResult       `json:"results"`
+	Static       *StaticDiagnostics `json:"static,omitempty"`
 }
 type Course struct {
 	ID              string `json:"id"`
@@ -54,12 +112,16 @@ type CourseStudent struct {
 	EnrolledAt time.Time `json:"enrolledAt"`
 }
 type AssignmentStudent struct {
-	ID              string     `json:"id"`
-	Name            string     `json:"name"`
-	Username        string     `json:"username"`
-	SubmissionCount int64      `json:"submissionCount"`
-	SubmissionID    string     `json:"submissionId,omitempty"`
-	SubmittedAt     *time.Time `json:"submittedAt,omitempty"`
+	ID               string     `json:"id"`
+	Name             string     `json:"name"`
+	Username         string     `json:"username"`
+	SubmissionCount  int64      `json:"submissionCount"`
+	SubmissionID     string     `json:"submissionId,omitempty"`
+	SubmittedAt      *time.Time `json:"submittedAt,omitempty"`
+	SubmissionStatus string     `json:"submissionStatus,omitempty"`
+	Score            *int       `json:"score,omitempty"`
+	MaxScore         *int       `json:"maxScore,omitempty"`
+	HasEvaluation    bool       `json:"hasEvaluation,omitempty"`
 }
 type Assignment struct {
 	CourseID          string   `json:"courseId"`
@@ -132,6 +194,7 @@ type Evaluation struct {
 	ModelCalls         int                `json:"modelCalls"`
 	ContextSources     []string           `json:"contextSources,omitempty"`
 	Execution          *ExecutionEvidence `json:"execution,omitempty"`
+	Static             *StaticEvidence    `json:"static,omitempty"`
 }
 type Submission struct {
 	ID           string      `json:"id"`

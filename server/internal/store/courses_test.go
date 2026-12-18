@@ -85,23 +85,38 @@ func TestProgressCountsDistinctEnrolledStudentsAndHandlesEmptyCourse(t *testing.
 }
 func TestRosterUsesLatestSubmissionAndIncludesNonSubmitters(t *testing.T) {
 	now := time.Now().Truncate(time.Second)
+	evalJSON := `{"total":82,"maxTotal":100,"provider":"llm","dimensions":[{"key":"func","name":"功能","score":82,"maxScore":100}]}`
+	reviewDims := `[{"key":"func","name":"功能","score":91,"maxScore":100}]`
 	s := assessmentTestStore(t, []assessmentStep{
 		{kind: "query", contains: []string{"FROM `assignment_records`", "id = ? AND teacher_id = ?"}, columns: []string{"id", "course_id"}, rows: [][]driver.Value{{int64(8), int64(9)}}},
 		{
 			kind: "query",
 			contains: []string{
 				"u.username", "COALESCE(totals.submission_count, 0)",
+				"COALESCE(s.status, '') AS submission_status", "s.evaluation_json",
 				"LEFT JOIN submission_records", "latest.assignment_id=? AND latest.student_id=e.student_id",
 				"ORDER BY latest.submitted_at DESC, latest.id DESC LIMIT 1",
 				"COUNT(*) AS submission_count FROM submission_records WHERE assignment_id=? GROUP BY student_id",
 				"totals.student_id=e.student_id", "e.course_id = ?",
 			},
-			columns: []string{"id", "name", "username", "submission_count", "submission_id", "submitted_at"},
-			rows:    [][]driver.Value{{int64(3), "学生甲", "student_a", int64(3), "12", now}, {int64(4), "学生乙", "student_b", int64(0), "", nil}},
+			columns: []string{"id", "name", "username", "submission_count", "submission_id", "submitted_at", "submission_status", "evaluation_json"},
+			rows: [][]driver.Value{
+				{int64(3), "学生甲", "student_a", int64(3), "12", now, "graded", []byte(evalJSON)},
+				{int64(5), "学生丙", "student_c", int64(1), "15", now, "graded", []byte(evalJSON)},
+				{int64(4), "学生乙", "student_b", int64(0), "", nil, "", nil},
+			},
 			check: func(args []driver.NamedValue) {
 				if len(args) != 3 || args[0].Value != int64(8) || args[1].Value != int64(8) || args[2].Value != int64(9) {
 					t.Fatalf("roster must scope latest submission and counts to the assignment and students to the course: %+v", args)
 				}
+			},
+		},
+		{
+			kind:     "query",
+			contains: []string{"FROM `review_records`", "MAX(id)"},
+			columns:  []string{"id", "submission_id", "reviewer_id", "reviewer_name", "comment", "dimensions_json", "total", "max_total", "created_at"},
+			rows: [][]driver.Value{
+				{int64(1), int64(15), int64(7), "张老师", "复核完成", []byte(reviewDims), int64(91), int64(100), now},
 			},
 		},
 	})
@@ -109,11 +124,20 @@ func TestRosterUsesLatestSubmissionAndIncludesNonSubmitters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 2 || rows[0].SubmissionID != "12" || rows[0].SubmittedAt == nil || rows[1].SubmissionID != "" || rows[1].SubmittedAt != nil {
+	if len(rows) != 3 || rows[0].SubmissionID != "12" || rows[0].SubmittedAt == nil || rows[2].SubmissionID != "" || rows[2].SubmittedAt != nil {
 		t.Fatalf("incorrect roster: %+v", rows)
 	}
-	if rows[0].Username != "student_a" || rows[0].SubmissionCount != 3 || rows[1].Username != "student_b" || rows[1].SubmissionCount != 0 {
+	if rows[0].Username != "student_a" || rows[0].SubmissionCount != 3 || rows[2].Username != "student_b" || rows[2].SubmissionCount != 0 {
 		t.Fatalf("incorrect student identity or submission counts: %+v", rows)
+	}
+	if rows[0].Score == nil || *rows[0].Score != 82 || rows[0].MaxScore == nil || *rows[0].MaxScore != 100 {
+		t.Fatalf("expected evaluation score 82/100 for student_a: %+v", rows[0])
+	}
+	if rows[1].Score == nil || *rows[1].Score != 91 || rows[1].MaxScore == nil || *rows[1].MaxScore != 100 {
+		t.Fatalf("expected teacher review score 91/100 for student_c: %+v", rows[1])
+	}
+	if rows[2].Score != nil || rows[2].MaxScore != nil || rows[2].HasEvaluation {
+		t.Fatalf("expected no score for unsubmitted student_b: %+v", rows[2])
 	}
 }
 func TestLegacyMigrationPreservesAssignmentsAndEnrollsSubmitters(t *testing.T) {

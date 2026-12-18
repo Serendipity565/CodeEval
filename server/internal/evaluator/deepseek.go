@@ -134,7 +134,7 @@ func (c *DeepSeekClient) Evaluate(ctx context.Context, assignment domain.Assignm
 }
 
 func (c *DeepSeekClient) EvaluateWithCalibration(ctx context.Context, assignment domain.Assignment, code string, history []domain.Submission, execution *domain.ExecutionEvidence, calibration *domain.CalibrationMemory) (domain.Evaluation, error) {
-	staticEvidence := AnalyzeStatic(assignment.Language, code)
+	staticEvidence := MergeStaticEvidence(AnalyzeStatic(assignment.Language, code), execution)
 	analysis, analysisCalls, err := c.analyze(ctx, assignment, code, staticEvidence, calibration)
 	if err != nil {
 		return domain.Evaluation{}, fmt.Errorf("analysis stage: %w", err)
@@ -148,6 +148,7 @@ func (c *DeepSeekClient) EvaluateWithCalibration(ctx context.Context, assignment
 	result.Model = c.model
 	result.ReviewedAt = time.Now()
 	result.Analysis = analysis.Findings
+	result.Static = &staticEvidence
 	result.PromptVersion = promptVersion
 	result.EvaluatorVersion = evaluatorVersion
 	result.ModelCalls = analysisCalls + gradingCalls

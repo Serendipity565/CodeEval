@@ -45,6 +45,10 @@ func applyExecutionEvidence(result *domain.Evaluation, assignment domain.Assignm
 		return
 	}
 	result.Execution = execution
+	if result.Static != nil {
+		merged := MergeStaticEvidence(*result.Static, execution)
+		result.Static = &merged
+	}
 	result.Verified = false
 	for i := range result.Dimensions {
 		item := assignment.Rubric[i]

@@ -84,6 +84,10 @@ export default function CalibrationMemoryDialog({
     }
   }
 
+  const rubricNameByKey = new Map(
+    (assignment.rubric ?? []).map((item) => [item.key, item.name]),
+  );
+
   return (
     <Dialog
       title="作业校准记忆（自进化）"
@@ -91,7 +95,7 @@ export default function CalibrationMemoryDialog({
       wide
       onClose={onClose}
     >
-      <div className="evaluation-evidence-list">
+      <div className="calibration-memory-list">
         {notice && (
           <p className="assessment-success" role="status">
             {notice}
@@ -103,7 +107,9 @@ export default function CalibrationMemoryDialog({
           </p>
         )}
         {loading ? (
-          <p role="status">正在加载校准记忆版本…</p>
+          <p className="calibration-loading" role="status">
+            正在加载校准记忆版本…
+          </p>
         ) : memories.length === 0 ? (
           <p className="assessment-note">
             当前作业尚无自进化校准记忆。当您对启用了大模型评估的学生提交进行复核修改并填写理由后，系统会自动触发反思并生成待审核的校准候选版本。
@@ -118,25 +124,35 @@ export default function CalibrationMemoryDialog({
               (e) => e.status !== "deprecated",
             );
             return (
-              <article key={mem.id}>
-                <header>
-                  <div>
-                    <h3>
-                      版本 v{mem.version} · {STATUS_LABEL[mem.status] ?? mem.status}
-                    </h3>
-                    <small>
-                      生成于 {formatDate(mem.createdAt)}
-                      {mem.scoreDelta > 0 ? ` · 触发分差 ${mem.scoreDelta} 分` : ""}
-                      {mem.activatedBy && mem.activatedAt
-                        ? ` · ${mem.activatedBy} 启用于 ${formatDate(mem.activatedAt)}`
-                        : ""}
-                    </small>
+              <article
+                key={mem.id}
+                className={`calibration-card is-${mem.status}`}
+              >
+                <header className="calibration-card-header">
+                  <div className="calibration-card-heading">
+                    <div className="calibration-card-title">
+                      <h3>版本 v{mem.version}</h3>
+                      <span className={`calibration-status is-${mem.status}`}>
+                        {STATUS_LABEL[mem.status] ?? mem.status}
+                      </span>
+                    </div>
+                    <p className="calibration-card-meta">
+                      <span>生成于 {formatDate(mem.createdAt)}</span>
+                      {mem.scoreDelta > 0 && (
+                        <span>触发分差 {mem.scoreDelta} 分</span>
+                      )}
+                      {mem.activatedBy && mem.activatedAt && (
+                        <span>
+                          {mem.activatedBy} 启用于 {formatDate(mem.activatedAt)}
+                        </span>
+                      )}
+                    </p>
                   </div>
-                  <div className="assignment-row-actions">
+                  <div className="calibration-card-actions">
                     {mem.status !== "active" && (
                       <button
                         type="button"
-                        className="primary"
+                        className="primary calibration-primary"
                         disabled={busyId === mem.id}
                         onClick={() => handleActivate(mem)}
                       >
@@ -146,7 +162,7 @@ export default function CalibrationMemoryDialog({
                     {mem.status !== "archived" && (
                       <button
                         type="button"
-                        className="secondary"
+                        className="calibration-secondary"
                         disabled={busyId === mem.id}
                         onClick={() => handleArchive(mem)}
                       >
@@ -155,51 +171,84 @@ export default function CalibrationMemoryDialog({
                     )}
                   </div>
                 </header>
-                {mem.summary && <p>{mem.summary}</p>}
+                {mem.summary && (
+                  <p className="calibration-summary">{mem.summary}</p>
+                )}
                 {activeRules.length > 0 && (
-                  <div>
-                    <small>评分校准规则（{activeRules.length} 条）</small>
-                    <ul>
+                  <section className="calibration-section">
+                    <h4 className="calibration-section-title">
+                      评分校准规则
+                      <span>{activeRules.length} 条</span>
+                    </h4>
+                    <ul className="calibration-item-list">
                       {activeRules.map((rule) => (
-                        <li key={rule.id}>
-                          <b>[{rule.dimensionKey}]</b>{" "}
-                          {BIAS_LABEL[rule.biasType]
-                            ? `(${BIAS_LABEL[rule.biasType]}) `
-                            : ""}
-                          {rule.triggerPattern} → {rule.calibrationRule}
-                          {rule.supportCount > 1
-                            ? `（支持 ${rule.supportCount} 次）`
-                            : ""}
+                        <li key={rule.id} className="calibration-item">
+                          <div className="calibration-item-tags">
+                            <span className="calibration-tag is-dimension">
+                              {rubricNameByKey.get(rule.dimensionKey) ??
+                                rule.dimensionKey}
+                            </span>
+                            {BIAS_LABEL[rule.biasType] && (
+                              <span className="calibration-tag is-bias">
+                                {BIAS_LABEL[rule.biasType]}
+                              </span>
+                            )}
+                            {rule.supportCount > 1 && (
+                              <span className="calibration-tag">
+                                支持 {rule.supportCount} 次
+                              </span>
+                            )}
+                          </div>
+                          <p className="calibration-item-text">
+                            {rule.triggerPattern} → {rule.calibrationRule}
+                          </p>
                         </li>
                       ))}
                     </ul>
-                  </div>
+                  </section>
                 )}
                 {activeFocus.length > 0 && (
-                  <div>
-                    <small>第一阶段易漏检清单（{activeFocus.length} 项）</small>
-                    <ul>
+                  <section className="calibration-section">
+                    <h4 className="calibration-section-title">
+                      第一阶段易漏检清单
+                      <span>{activeFocus.length} 项</span>
+                    </h4>
+                    <ul className="calibration-item-list">
                       {activeFocus.map((item) => (
-                        <li key={item.id}>
-                          <b>[{item.category}]</b> {item.checkItem}
+                        <li key={item.id} className="calibration-item">
+                          <div className="calibration-item-tags">
+                            <span className="calibration-tag">
+                              {item.category}
+                            </span>
+                          </div>
+                          <p className="calibration-item-text">
+                            {item.checkItem}
+                          </p>
                         </li>
                       ))}
                     </ul>
-                  </div>
+                  </section>
                 )}
                 {activeExemplars.length > 0 && (
-                  <div>
-                    <small>典型校准锚点（{activeExemplars.length} 例）</small>
-                    <ul>
+                  <section className="calibration-section">
+                    <h4 className="calibration-section-title">
+                      典型校准锚点
+                      <span>{activeExemplars.length} 例</span>
+                    </h4>
+                    <ul className="calibration-item-list">
                       {activeExemplars.map((ex) => (
-                        <li key={ex.id}>
-                          {ex.codeSummary}
-                          {ex.executionSummary ? `（${ex.executionSummary}）` : ""}
-                          ：{ex.rationale}
+                        <li key={ex.id} className="calibration-item">
+                          <p className="calibration-item-text">
+                            {ex.codeSummary}
+                            {ex.executionSummary
+                              ? `（${ex.executionSummary}）`
+                              : ""}
+                            ：{ex.rationale}
+                          </p>
                         </li>
                       ))}
                     </ul>
-                  </div>
+                  </section>
                 )}
               </article>
             );

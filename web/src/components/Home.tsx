@@ -1,5 +1,6 @@
 import { evaluationIncomplete, finalScore } from "../assessment";
 import SubmissionScore from "./assessment/SubmissionScore";
+import ScoreTrendChart, { type TrendPoint } from "./analytics/ScoreTrendChart";
 import type { CSSProperties } from "react";
 import type { Assignment, Submission, View } from "../types";
 import { Empty, Head, Icon, SubmissionStatus } from "./ui";
@@ -48,6 +49,34 @@ export default function Home({
         )),
   );
   const evaluated = ss.filter((s) => finalScore(s) !== undefined);
+  const studentTrendPoints: TrendPoint[] = teacher
+    ? []
+    : [...evaluated]
+        .sort(
+          (a, b) =>
+            new Date(a.submittedAt).getTime() -
+            new Date(b.submittedAt).getTime(),
+        )
+        .slice(-12)
+        .map((s) => {
+          const assignment = as.find((a) => a.id === s.assignmentId);
+          const score = finalScore(s)!;
+          return {
+            id: s.id,
+            label: assignment?.title ?? "作业提交",
+            shortLabel: date(s.submittedAt).split(" ")[0],
+            value: score,
+            meta: `${assignment?.language ?? ""} · ${date(s.submittedAt)}`,
+            details: [
+              {
+                label: "成绩来源",
+                value: s.review ? "教师复核" : "自动评估",
+              },
+            ],
+            onOpen: () => pick(s),
+            openLabel: "查看该次反馈",
+          };
+        });
   const average = evaluated.length
     ? Math.round(
         evaluated.reduce((sum, s) => sum + finalScore(s)!, 0) /
@@ -403,6 +432,20 @@ export default function Home({
           </p>
         )}
       </section>
+
+      {!teacher && (
+        <div className="student-trend-section">
+          <ScoreTrendChart
+            title="个人学习趋势"
+            subtitle="按提交时间追踪最近有效评估成绩变化（优先采用教师复核成绩）；点击节点可回顾当次反馈。"
+            points={studentTrendPoints}
+            minPoints={3}
+            ariaLabel={`个人成绩趋势图，包含最近 ${studentTrendPoints.length} 次有效评估。`}
+            emptyTitle={`当前已有 ${studentTrendPoints.length} 次有效评估`}
+            emptyDescription="完成至少 3 次形成完整成绩的提交后，将在此展示个人历次得分变化趋势。"
+          />
+        </div>
+      )}
     </div>
   );
 }

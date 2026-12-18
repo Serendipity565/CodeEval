@@ -34,7 +34,7 @@ func evaluateLocal(language, code string, rubric []domain.RubricItem) domain.Eva
 		Strengths:    []string{"已完成代码提交，可按教师量规进一步复核。"},
 		Issues:       []string{"尚无执行证据，无法确认功能正确性。"},
 		Improvements: []string{"结合测试结果和评分量规改进代码；未评分项由教师复核。"},
-		ReviewedAt:   time.Now(), Dimensions: dimensions, Analysis: findings,
+		ReviewedAt:   time.Now(), Dimensions: dimensions, Analysis: findings, Static: &evidence,
 		Confidence: 0, Verified: false, EvidenceType: "static", PromptVersion: promptVersion, EvaluatorVersion: evaluatorVersion, ModelCalls: 0,
 	}
 }

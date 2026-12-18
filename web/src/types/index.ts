@@ -35,6 +35,101 @@ export type AssignmentStudent = {
   submissionCount: number;
   submissionId?: string;
   submittedAt?: string;
+  submissionStatus?: Submission["status"];
+  score?: number;
+  maxScore?: number;
+  hasEvaluation?: boolean;
+};
+export type ScoreBucket = {
+  key: string;
+  label: string;
+  count: number;
+  ratio: number;
+};
+export type DimensionStat = {
+  key: string;
+  name: string;
+  maxScore: number;
+  count: number;
+  mean: number;
+  rate: number;
+  stdDev: number;
+  variance: number;
+};
+export type CommonIssueStat = {
+  category: string;
+  label: string;
+  count: number;
+  ratio: number;
+  sample?: string;
+};
+export type ComplexitySummary = {
+  analyzedCount: number;
+  meanCyclomatic: number;
+  maxCyclomatic: number;
+  meanNesting: number;
+  warningSubmissions: number;
+};
+export type AssignmentAnalytics = {
+  assignmentId: string;
+  title: string;
+  language: string;
+  expectedStudents: number;
+  submittedStudents: number;
+  submissionRate: number | null;
+  gradedCount: number;
+  needsReviewCount: number;
+  failedCount: number;
+  mean: number | null;
+  stdDev: number | null;
+  variance: number | null;
+  minScore: number | null;
+  maxScore: number | null;
+  passRate: number | null;
+  excellentRate: number | null;
+  buckets: ScoreBucket[];
+  dimensions: DimensionStat[];
+  commonIssues: CommonIssueStat[];
+  complexity?: ComplexitySummary;
+};
+export type CourseAssignmentTrend = {
+  assignmentId: string;
+  title: string;
+  language: string;
+  dueAt: string;
+  expectedStudents: number;
+  submittedStudents: number;
+  submissionRate: number | null;
+  gradedCount: number;
+  needsReviewCount: number;
+  mean: number | null;
+  stdDev: number | null;
+  variance: number | null;
+  minScore: number | null;
+  maxScore: number | null;
+  passRate: number | null;
+  dimensions: DimensionStat[];
+};
+export type CourseDimensionSummary = {
+  key: string;
+  name: string;
+  assignmentCount: number;
+  sampleCount: number;
+  meanRate: number;
+  stdDevRate: number;
+};
+export type CourseAnalytics = {
+  courseId: string;
+  courseTitle: string;
+  studentCount: number;
+  assignmentCount: number;
+  gradedAssignmentCount: number;
+  averageSubmissionRate: number | null;
+  overallMean: number | null;
+  overallStdDev: number | null;
+  overallVariance: number | null;
+  assignments: CourseAssignmentTrend[];
+  dimensions: CourseDimensionSummary[];
 };
 export type Assignment = {
   courseId: string;
@@ -59,6 +154,39 @@ export type Assignment = {
   referenceSolution?: string;
   starterCode?: string;
   knowledgeBase?: string;
+};
+export type StaticFunctionMetric = {
+  name: string;
+  startLine: number;
+  endLine: number;
+  lineCount: number;
+  cyclomatic: number;
+  maxNesting: number;
+};
+export type StaticEvidence = {
+  language: string;
+  analyzer?: string;
+  totalLines: number;
+  nonEmptyLines: number;
+  codeLines: number;
+  commentLines: number;
+  commentRatio: number;
+  maxLineLength: number;
+  branchCount: number;
+  loopCount: number;
+  functionHints: number;
+  functionCount: number;
+  cyclomaticHint: number;
+  cyclomaticComplexity: number;
+  maxNestingDepth: number;
+  maxFunctionLines: number;
+  functions?: StaticFunctionMetric[];
+  syntaxChecked: boolean;
+  syntaxValid: boolean;
+  syntaxErrors: string[];
+  compilerWarnings?: string[];
+  warnings: string[];
+  limitations: string[];
 };
 export type Evaluation = {
   incomplete?: boolean;
@@ -105,6 +233,7 @@ export type Evaluation = {
     evidence: string;
     explanation: string;
   }[];
+  static?: StaticEvidence;
   dimensions: {
     unscored?: boolean;
     key: string;

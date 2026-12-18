@@ -17,11 +17,133 @@ import (
 func TestAnalyzeStatic(t *testing.T) {
 	code := "// TODO: explain\nfunc solve() {\n for i := 0; i < 3; i++ {\n  if i > 0 {}\n }\n}\n"
 	got := AnalyzeStatic("Go", code)
-	if got.NonEmptyLines != 6 || got.CommentLines != 1 || got.FunctionHints != 1 || got.LoopCount != 1 || got.BranchCount != 1 {
+	if got.NonEmptyLines != 6 || got.CommentLines != 1 || got.FunctionHints != 1 || got.FunctionCount != 1 || got.LoopCount != 1 || got.BranchCount != 1 {
 		t.Fatalf("unexpected report: %+v", got)
+	}
+	if got.CyclomaticComplexity != 3 || got.MaxNestingDepth != 2 || len(got.Functions) != 1 || got.Functions[0].Name != "solve" {
+		t.Fatalf("unexpected go complexity metrics: %+v", got)
 	}
 	if len(got.Warnings) != 1 || !strings.Contains(got.Warnings[0], "TODO") {
 		t.Fatalf("expected TODO warning, got %+v", got.Warnings)
+	}
+}
+
+func TestAnalyzeStaticPythonIgnoresCommentsAndStrings(t *testing.T) {
+	code := `# if for while comment
+def solve(nums, memo=[]):
+    """if for while docstring"""
+    msg = "if a and b: for x in y"
+    total = 0
+    for x in nums:
+        if x > 0 and x < 10:
+            total += x
+    try:
+        return total
+    except:
+        return 0
+`
+	got := AnalyzeStatic("Python", code)
+	if !got.SyntaxChecked || !got.SyntaxValid {
+		t.Fatalf("expected valid python syntax, got %+v", got)
+	}
+	if got.FunctionCount != 1 || got.LoopCount != 1 || got.BranchCount != 2 || got.CyclomaticComplexity != 5 || got.MaxNestingDepth != 2 {
+		t.Fatalf("unexpected python metrics: %+v", got)
+	}
+	if len(got.Functions) != 1 || got.Functions[0].Name != "solve" || got.Functions[0].Cyclomatic != 5 {
+		t.Fatalf("unexpected python function metrics: %+v", got.Functions)
+	}
+	joined := strings.Join(got.Warnings, "\n")
+	if !strings.Contains(joined, "可变对象") || !strings.Contains(joined, "裸 except") {
+		t.Fatalf("expected mutable default and bare except warnings, got %+v", got.Warnings)
+	}
+
+	broken := AnalyzeStatic("Python", "def bad(x:\n    return x\n")
+	if !broken.SyntaxChecked || broken.SyntaxValid || len(broken.SyntaxErrors) == 0 {
+		t.Fatalf("expected unclosed bracket error, got %+v", broken)
+	}
+}
+
+func TestAnalyzeStaticCppAndJava(t *testing.T) {
+	cpp := `#include <iostream>
+#include <cstring>
+/* if (a) for (;;) while (1) */
+int helper(int n) {
+    const char* s = "if (x && y) for (;;)";
+    const char* r = R"raw(if while for switch)raw";
+    int sum = 0;
+    for (int i = 0; i < n; i++) {
+        if (i % 2 == 0 && i > 0) {
+            sum += i;
+        }
+    }
+    return sum;
+}
+int main() {
+    char buf[16];
+    strcpy(buf, "hi");
+    try { return helper(5); } catch (...) {}
+}
+`
+	gotCpp := AnalyzeStatic("C++", cpp)
+	if !gotCpp.SyntaxChecked || !gotCpp.SyntaxValid {
+		t.Fatalf("expected valid cpp syntax, got %+v", gotCpp)
+	}
+	if gotCpp.FunctionCount != 2 || gotCpp.LoopCount != 1 || gotCpp.BranchCount != 2 || gotCpp.CyclomaticComplexity != 5 || gotCpp.MaxNestingDepth != 2 {
+		t.Fatalf("unexpected cpp metrics: %+v", gotCpp)
+	}
+	if len(gotCpp.Functions) != 2 || gotCpp.Functions[0].Name != "helper" || gotCpp.Functions[1].Name != "main" {
+		t.Fatalf("unexpected cpp functions: %+v", gotCpp.Functions)
+	}
+	cppWarn := strings.Join(gotCpp.Warnings, "\n")
+	if !strings.Contains(cppWarn, "strcpy") || !strings.Contains(cppWarn, "空的 catch") {
+		t.Fatalf("expected unsafe strcpy and empty catch warnings, got %+v", gotCpp.Warnings)
+	}
+
+	java := `public class Main {
+    // if for while
+    static int compute(int[] arr) {
+        String block = """
+            if (x) for (;;) while (true)
+            """;
+        int res = 0;
+        for (int v : arr) {
+            if (v > 0 || v == -1) {
+                res += v;
+            }
+        }
+        return res;
+    }
+    public static void main(String[] args) {
+        try { compute(new int[]{1, 2}); } catch (Exception e) {}
+    }
+}
+`
+	gotJava := AnalyzeStatic("Java", java)
+	if !gotJava.SyntaxChecked || !gotJava.SyntaxValid {
+		t.Fatalf("expected valid java syntax, got %+v", gotJava)
+	}
+	if gotJava.FunctionCount != 2 || gotJava.LoopCount != 1 || gotJava.BranchCount != 2 || gotJava.CyclomaticComplexity != 5 || gotJava.MaxNestingDepth != 2 {
+		t.Fatalf("unexpected java metrics: %+v", gotJava)
+	}
+	if len(gotJava.Functions) != 2 || gotJava.Functions[0].Name != "compute" || gotJava.Functions[1].Name != "main" {
+		t.Fatalf("unexpected java functions: %+v", gotJava.Functions)
+	}
+}
+
+func TestMergeStaticEvidenceCombinesSandboxDiagnostics(t *testing.T) {
+	base := AnalyzeStatic("C++", "int main() { int x = 1; return 0; }\n")
+	exec := &domain.ExecutionEvidence{
+		CompileOK: true,
+		Static: &domain.StaticDiagnostics{
+			Tool:             "g++ -Wall -Wextra",
+			SyntaxChecked:    true,
+			SyntaxValid:      true,
+			CompilerWarnings: []string{"main.cpp:1:18: warning: unused variable 'x' [-Wunused-variable]"},
+		},
+	}
+	merged := MergeStaticEvidence(base, exec)
+	if !strings.Contains(merged.Analyzer, "g++ -Wall -Wextra") || len(merged.CompilerWarnings) != 1 {
+		t.Fatalf("expected merged compiler warnings, got %+v", merged)
 	}
 }
 
