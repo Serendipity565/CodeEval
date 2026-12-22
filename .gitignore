@@ -9,3 +9,11 @@ web/vite.config.d.ts
 /backups/
 /detector/.venv/
 /detector/__pycache__/
+**/__pycache__/
+**/.pytest_cache/
+/server/eval-bench-data/**/out/
+*.log
+*.test
+coverage.out
+.env
+.env.local

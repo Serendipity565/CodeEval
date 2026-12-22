@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
 
@@ -120,5 +121,86 @@ func TestBenchmarkEvaluateB1AndB2ControlledCalls(t *testing.T) {
 	}
 	if len(b2.Evaluation.Analysis) != 1 || b2.Evaluation.Total != 95 {
 		t.Fatalf("expected B2 analysis findings and total 95: %+v", b2.Evaluation)
+	}
+}
+
+func TestBenchmarkRetriesOutOfRangePercentageScoresAndTruncatedAnalysis(t *testing.T) {
+	var callNum atomic.Int32
+	var seenRequests []chatRequest
+
+	percentageGradeJSON := `{"summary":"存在缺陷","strengths":["可编译"],"issues":["边界失败","O(n^2)"],"improvements":["改用哈希表"],"confidence":0.7,"dimensions":[{"key":"correctness","score":65,"evidence":"部分通过","suggestion":"修复边界","confidence":0.8,"verified":true,"evidenceType":"execution"},{"key":"robustness","score":60,"evidence":"无解场景失败","suggestion":"补充边界","confidence":0.7,"verified":false,"evidenceType":"llm_inference"},{"key":"quality","score":70,"evidence":"缺少注释","suggestion":"补充注释","confidence":0.7,"verified":false,"evidenceType":"static"},{"key":"efficiency","score":50,"evidence":"双重循环 O(n^2)","suggestion":"改用哈希表","confidence":0.7,"verified":false,"evidenceType":"llm_inference"}]}`
+	fixedGradeJSON := `{"summary":"存在缺陷","strengths":["可编译"],"issues":["边界失败","O(n^2)"],"improvements":["改用哈希表"],"confidence":0.7,"dimensions":[{"key":"correctness","score":30,"evidence":"部分通过","suggestion":"修复边界","confidence":0.8,"verified":true,"evidenceType":"execution"},{"key":"robustness","score":12,"evidence":"无解场景失败","suggestion":"补充边界","confidence":0.7,"verified":false,"evidenceType":"llm_inference"},{"key":"quality","score":14,"evidence":"缺少注释","suggestion":"补充注释","confidence":0.7,"verified":false,"evidenceType":"static"},{"key":"efficiency","score":8,"evidence":"双重循环 O(n^2)","suggestion":"改用哈希表","confidence":0.7,"verified":false,"evidenceType":"llm_inference"}]}`
+	analysisJSON := `{"summary":"双重循环实现","strengths":["逻辑直观"],"findings":[{"category":"efficiency","severity":"medium","location":"main","evidence":"嵌套循环","explanation":"时间复杂度 O(n^2)"}],"limitations":[]}`
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var req chatRequest
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			t.Fatalf("decode request: %v", err)
+		}
+		seenRequests = append(seenRequests, req)
+		n := callNum.Add(1)
+		finishReason := "stop"
+		var content string
+		switch n {
+		case 1:
+			// B2 stage 1 attempt 1: truncated runaway output
+			finishReason = "length"
+			content = `{"summary":"truncated garbage repeated...`
+		case 2:
+			// B2 stage 1 attempt 2: concise valid analysis
+			content = analysisJSON
+		case 3:
+			// B2 stage 2 attempt 1: mistakenly uses 0-100 percentage scores
+			content = percentageGradeJSON
+		default:
+			// B2 stage 2 attempt 2: fixed raw rubric scores
+			content = fixedGradeJSON
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"choices": []map[string]any{{
+				"finish_reason": finishReason,
+				"message":       map[string]any{"content": content},
+			}},
+		})
+	}))
+	defer server.Close()
+
+	var cfg config.Config
+	cfg.DeepSeek.BaseURL = server.URL
+	cfg.DeepSeek.APIKey = "test-key"
+	cfg.DeepSeek.Model = "deepseek-v4-flash"
+	cfg.DeepSeek.TimeoutSecs = 10
+	cfg.DeepSeek.MaxTokens = 2048
+	cfg.DeepSeek.MaxCodeBytes = 100000
+	svc := NewService(cfg)
+
+	assignment := benchmarkTestAssignment()
+	exec := &domain.ExecutionEvidence{
+		Language: "C++", CompileOK: true, Passed: 4, Total: 6, PassedWeight: 8, TotalWeight: 12,
+	}
+
+	b2, err := svc.EvaluateB2(context.Background(), assignment, "int main(){return 0;}", exec)
+	if err != nil {
+		t.Fatalf("B2 failed: %v", err)
+	}
+	if b2.Stage1Calls != 2 || b2.Stage2Calls != 2 || b2.Evaluation.ModelCalls != 4 {
+		t.Fatalf("expected 2 calls per stage after retries, got %+v", b2)
+	}
+	// Verify truncated stage-1 retry did NOT replay truncated assistant content.
+	if len(seenRequests) < 4 {
+		t.Fatalf("expected 4 requests, got %d", len(seenRequests))
+	}
+	stage1Retry := seenRequests[1]
+	if len(stage1Retry.Messages) != 2 || !strings.Contains(stage1Retry.Messages[1].Content, "超出长度上限被截断") {
+		t.Fatalf("expected truncated retry to keep 2 messages with concise reminder, got %+v", stage1Retry.Messages)
+	}
+	// Verify stage-2 retry sent explicit anti-percentage correction prompt.
+	stage2Retry := seenRequests[3]
+	if len(stage2Retry.Messages) != 4 || !strings.Contains(stage2Retry.Messages[3].Content, "严禁使用百分制打分") {
+		t.Fatalf("expected out-of-range retry correction prompt, got %+v", stage2Retry.Messages)
+	}
+	// Sandbox overrides correctness to 8/12*45 = 30; non-functional scores stay raw 12+14+8 = 34 (total 64), NOT clamped 55.
+	if b2.Evaluation.Total != 30+12+14+8 {
+		t.Fatalf("expected total 64 after retry, got %d (%+v)", b2.Evaluation.Total, b2.Evaluation.Dimensions)
 	}
 }

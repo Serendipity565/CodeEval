@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"reflect"
@@ -149,15 +150,27 @@ func TestMergeStaticEvidenceCombinesSandboxDiagnostics(t *testing.T) {
 
 func TestValidateAndNormalize(t *testing.T) {
 	rubric := []domain.RubricItem{{Key: "correctness", Name: "正确性", Weight: 60}, {Key: "quality", Name: "质量", Weight: 40}}
-	result := domain.Evaluation{Summary: "评估完成", Strengths: []string{"结构清晰"}, Issues: []string{"缺少测试"}, Improvements: []string{"补充测试"}, Confidence: 0.7, Dimensions: []domain.DimensionScore{
+	valid := domain.Evaluation{Summary: "评估完成", Strengths: []string{"结构清晰"}, Issues: []string{"缺少测试"}, Improvements: []string{"补充测试"}, Confidence: 0.7, Dimensions: []domain.DimensionScore{
+		{Key: "quality", Score: 32, Evidence: "命名清晰", Suggestion: "补充注释", Confidence: 0.8, EvidenceType: "static"},
+		{Key: "correctness", Score: 50, Evidence: "未经执行验证", Suggestion: "运行测试", Confidence: 0.4, EvidenceType: "llm_inference"},
+	}}
+	if err := validateAndNormalize(&valid, rubric); err != nil {
+		t.Fatal(err)
+	}
+	if valid.Total != 82 || valid.Dimensions[0].Key != "correctness" || valid.Dimensions[1].Score != 32 || valid.Dimensions[1].MaxScore != 40 {
+		t.Fatalf("unexpected normalized result: %+v", valid)
+	}
+
+	outOfRange := domain.Evaluation{Summary: "评估完成", Strengths: []string{"结构清晰"}, Issues: []string{"缺少测试"}, Improvements: []string{"补充测试"}, Confidence: 0.7, Dimensions: []domain.DimensionScore{
 		{Key: "quality", Score: 99, Evidence: "命名清晰", Suggestion: "补充注释", Confidence: 0.8, EvidenceType: "static"},
 		{Key: "correctness", Score: -2, Evidence: "未经执行验证", Suggestion: "运行测试", Confidence: 0.4, EvidenceType: "llm_inference"},
 	}}
-	if err := validateAndNormalize(&result, rubric); err != nil {
-		t.Fatal(err)
+	err := validateAndNormalize(&outOfRange, rubric)
+	if !errors.Is(err, ErrRubricScoreOutOfRange) {
+		t.Fatalf("expected ErrRubricScoreOutOfRange, got %v", err)
 	}
-	if result.Total != 40 || result.Dimensions[0].Key != "correctness" || result.Dimensions[1].Score != 40 {
-		t.Fatalf("unexpected normalized result: %+v", result)
+	if !strings.Contains(err.Error(), "correctness=-2(允许0..60)") || !strings.Contains(err.Error(), "quality=99(允许0..40)") {
+		t.Fatalf("expected all out-of-range dimensions reported, got %v", err)
 	}
 }
 
