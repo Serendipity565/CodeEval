@@ -23,8 +23,9 @@ import (
 
 func main() {
 	if len(os.Args) < 2 {
-		printUsage()
-		os.Exit(2)
+		fmt.Println("No subcommand specified; defaulting to 'serve' (run 'eval-bench help' for all subcommands).")
+		cmdServe(nil)
+		return
 	}
 	sub := os.Args[1]
 	args := os.Args[2:]
@@ -37,6 +38,8 @@ func main() {
 		cmdAnalyze(args)
 	case "export-blind":
 		cmdExportBlind(args)
+	case "serve":
+		cmdServe(args)
 	case "-h", "--help", "help":
 		printUsage()
 	default:
@@ -54,6 +57,7 @@ Subcommands:
   run           Run B0 / B1 / B2 controlled experiments + repeatability runs (with sandbox cache & resume)
   analyze       Compute Chapter-6 metrics (reusing comparison.go) and export summary.md / JSON / CSVs
   export-blind  Export randomized A/B feedback blind-evaluation CSV and key
+  serve         Launch interactive benchmark visualization dashboard (or export standalone HTML)
 
 Data Input Modes (supported by run / analyze / export-blind):
   1. Directory mode:    --dataset <dir>
@@ -98,9 +102,25 @@ func (f datasetFlags) toSource() DatasetSource {
 		RatingsFile:     strings.TrimSpace(*f.ratingsFile),
 	}
 	if src.DatasetDir == "" && src.DataFile == "" && src.AssignmentsFile == "" && src.SamplesFile == "" {
-		src.DatasetDir = "eval-bench-data/pilot-db"
+		src.DatasetDir = detectDefaultDatasetDir()
 	}
 	return src
+}
+
+func detectDefaultDatasetDir() string {
+	for _, cand := range []string{"eval-bench-data/codecontests-180", "eval-bench-data/codecontests-120"} {
+		if st, err := os.Stat(cand); err == nil && st.IsDir() {
+			return cand
+		}
+	}
+	if entries, err := os.ReadDir("eval-bench-data"); err == nil {
+		for _, e := range entries {
+			if e.IsDir() && !strings.HasPrefix(e.Name(), ".") {
+				return filepath.Join("eval-bench-data", e.Name())
+			}
+		}
+	}
+	return "eval-bench-data/codecontests-180"
 }
 
 func resolveRatingsPath(src DatasetSource, ds *Dataset) string {

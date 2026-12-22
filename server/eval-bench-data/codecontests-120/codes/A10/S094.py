@@ -1,1 +1,0 @@
-for s in[*open(0)][2::2]:a=s.split();print(a.count('1')<<a.count('0'))

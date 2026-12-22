@@ -30,6 +30,7 @@
 | `run` | 执行 B0 / B1 / B2 及 3 次重复性评测（支持中断续跑、并发限流与沙箱缓存复用），完成后自动汇总指标 | 是（可复用缓存） | 是（B1/B2） |
 | `analyze` | 读取已有 `runs.jsonl` 与人工盲评 CSV 重算全套指标与汇总表（零 API 费用、秒级出表） | 否 | 否 |
 | `export-blind` | 抽取同一份代码的 B1 / B2 反馈，去除来源标签并随机打乱为 `Feedback_A` / `Feedback_B`，导出盲评 CSV 与映射密钥 | 否 | 否 |
+| `serve` | 启动离线评测结果可视化看板（复用 CodeEval Design System 深浅主题与原生 SVG 图表，支持单图导出 SVG/PNG 及 `--export-html` 离线单文件报告） | 否 | 否 |
 
 ---
 
@@ -107,6 +108,16 @@ go run ./cmd/eval-bench analyze \
 go run ./cmd/eval-bench export-blind \
   --dataset eval-bench-data/pilot-db \
   --runs eval-bench-data/pilot-db/out/runs.jsonl
+
+# 6. 启动离线可视化看板（自动发现 eval-bench-data 下所有实验批次）
+go run ./cmd/eval-bench serve \
+  --root eval-bench-data \
+  --addr 127.0.0.1:8090
+
+# 7. 导出零依赖单文件离线 HTML 看板（可直接双击在浏览器查看或分享）
+go run ./cmd/eval-bench serve \
+  --root eval-bench-data \
+  --export-html eval-bench-data/dashboard-report.html
 ```
 
 如需在中断后仅重跑此前失败的条目，给 `run` 增加 `--retry-failed` 即可；如需过滤某个阶段的人工评分（例如仅用最终协商分 `final`），给 `run` 或 `analyze` 传 `--rating-stage final`。
@@ -164,17 +175,15 @@ S001,A01,ExpertB,independent,210,45,18,18,15,96,结构清晰
 | 数据集目录 | 来源与协议 | 规模与语言 | 重复性抽样 | 定位与用途 |
 | --- | --- | --- | ---: | --- |
 | [`pilot-db/`](../server/eval-bench-data/pilot-db/README.md) | 本地 MySQL 只读导出并去标识化（2 道 C++ 作业） | 16 份 C++ | 6 份 | 工具链路联调、小样本预实验验证（其 `human_ratings.csv` 标记为 `stage=pilot_baseline`，不可充当正式论文盲评基准） |
-| [`codecontests-120/`](../server/eval-bench-data/codecontests-120/README.md) | 公开学术基准 **DeepMind CodeContests**（Li et al., *Science* 2022，Apache-2.0） | 120 份（6 题 × 10 C++ + 10 Python；另附分层 60 份子集 `samples_60.csv`） | 30 份（15 C++ + 15 Python） | 对应开题报告第 5 节的正式多语言对照实验集，全部 120 份已经真实 Linux Docker 沙箱逐份核验并预热 `sandbox_cache.jsonl`，含完整溯源 `provenance.json` 与双专家空白盲评表 `human_ratings_template.csv` |
+| [`codecontests-180/`](../server/eval-bench-data/codecontests-180/README.md) | 单一公开学术基准 **DeepMind CodeContests**（Li et al., *Science* 2022，Apache-2.0） | 180 份（6 题 × 10 C++ + 10 Python + 10 Java；另附均衡 90 份子集 `samples_90.csv`） | 45 份（各语言 15 份） | 对应开题报告第 5 节的正式多语言对照实验集，同源覆盖 C++ / Python / Java 三种语言，含完整溯源 `provenance.json` 与双专家空白盲评表 `human_ratings_template.csv`（不含预跑输出，按需从零运行） |
 
-### `codecontests-120` 题目覆盖与沙箱分布
+### `codecontests-180` 题目覆盖与设计要点
 
 - **6 道经典题（全纯整数输出，无大小写或浮点判题歧义）**：`1591_A Life of a Flower`（基础控制流与状态模拟）、`1607_A Linear Keyboard`（字符串与字符位置映射）、`1551_B1 Wonderful Coloring - 1`（哈希频次统计与贪心）、`1591_B Array Eversion`（数组遍历与效率对比）、`1582_B Luntik and Subsequences`（组合计数与 64 位整数溢出边界）、`1566_D1 Seating Arrangements (easy)`（数据结构、排序与严格顺序对统计）。
-- **真实 Linux Docker 沙箱核验分布**：
-  - C++（60 份）：35 全通过（8/8）、22 部分边界缺陷（1~7/8）、1 零分错误答案、2 编译错误（CE）；
-  - Python（60 份）：34 全通过（8/8）、18 部分边界缺陷（1~7/8）、6 零分错误答案、2 运行时异常（RE）。
+- **三语言严格控变量配对**：每种语言（C++、Python、Java）均在相同的 6 道题与相同的 8 组公开/隐藏测试用例上各选 60 份真实人类代码，每组涵盖规范正确、风格/实现差异、部分边界缺陷与严重错误样本；Java 样本均已筛选为无 `package` 且主类名为 `Main` 的完整程序，直接适配沙箱 `javac Main.java` / `java Main`。
 - **量规命名注意项**：后端 `isFunctionalityCriterion` 通过匹配 key/名称中的 `correct`/`function`/`功能`/`正确`/`实现` 识别功能维度并按沙箱测试权重覆写分数，因此非功能维度（如效率维度）名称应写为“算法效率”而非“算法与实现效率”，避免被误判为功能项。
 
 ### 学术规范提醒
 
 - [`pilot-db/`](../server/eval-bench-data/pilot-db/README.md) 中的 `human_ratings.csv`（`stage=pilot_baseline`）仅作联调与预实验演示，**不可直接充当毕业论文正式实验的人工盲评数据**。
-- 开展正式论文实验时，请基于 [`codecontests-120/`](../server/eval-bench-data/codecontests-120/README.md)（或另建独立目录）由两位评分人在完全隐藏 AI 输出的条件下填写 `human_ratings_template.csv` 并另存为 `human_ratings.csv`，再运行 `analyze` 生成正式误差对比表；预实验结束后冻结提示词与量规再运行正式集。
+- 开展正式论文实验时，请基于 [`codecontests-180/`](../server/eval-bench-data/codecontests-180/README.md)（或另建独立目录）由两位评分人在完全隐藏 AI 输出的条件下填写 `human_ratings_template.csv` 并另存为 `human_ratings.csv`，再运行 `analyze` 生成正式误差对比表；预实验结束后冻结提示词与量规再运行正式集。
