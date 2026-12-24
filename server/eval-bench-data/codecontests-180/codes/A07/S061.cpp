@@ -1,25 +1,25 @@
 #include <bits/stdc++.h>
 using namespace std;
 int main() {
-  int t;
-  cin >> t;
-  while (t--) {
-    long long int n;
-    cin >> n;
-    long long int a[n];
-    for (int i = 0; i < n; i++) {
-      cin >> a[i];
+  long long test;
+  cin >> test;
+  while (test--) {
+    string s;
+    cin >> s;
+    int g = 0, r = 0;
+    bool fg = true;
+    int hash[26] = {0};
+    for (int i = 0; i < s.length(); i++) {
+      hash[int(s[i]) - 97]++;
     }
-    long long int count = 0, current = n - 1;
-    long long int maxn = *max_element(a, a + n);
-    while (a[current] != maxn) {
-      int i = current - 1;
-      while (a[i] <= a[current]) {
-        i--;
-      }
-      current = i;
-      count++;
+    for (int i = 0; i < 26; i++) {
+      if (hash[i] > 1)
+        g++;
+      else if (hash[i] == 1)
+        r++;
     }
-    cout << count << endl;
+    g += floor(r / 2);
+    cout << g << endl;
   }
+  return 0;
 }

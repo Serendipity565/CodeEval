@@ -1,38 +1,59 @@
 #include <bits/stdc++.h>
 using namespace std;
-int main() {
-  ios_base::sync_with_stdio(false);
-  cin.tie(0);
-  int t;
-  cin >> t;
-  while (t--) {
-    int n;
-    cin >> n;
-    vector<int> v(n);
-    int mx = 0;
-    for (int i = 0; i < n; i++) {
-      cin >> v[i];
-      mx = max(v[i], mx);
-    }
-    int cnt = 0;
-    for (int i = 0; i < n; i++) {
-      if (v[i] == mx) {
-        cnt++;
-      }
-    }
-    if (cnt == n) {
-      cout << "0\n";
-      continue;
-    }
-    if (cnt >= 2) {
-      cout << "1\n";
-    } else if (v.back() == mx) {
-      cout << "0\n";
-    } else if (v.front() == mx) {
-      cout << "2\n";
-    } else {
-      cout << "1\n";
-    }
+template <typename T>
+T min_(T a, T b) {
+  return a > b ? b : a;
+}
+template <typename T, typename... Ts>
+T min_(T first, Ts... last) {
+  return min_(first, min_(last...));
+}
+template <typename T, typename T1>
+T amax(T& a, T1 b) {
+  if (b > a) a = b;
+  return a;
+}
+template <typename T, typename T1>
+T amin(T& a, T1 b) {
+  if (b < a) a = b;
+  return a;
+}
+template <class T, class S>
+std::ostream& operator<<(std::ostream& os, const std::pair<T, S>& t) {
+  os << "(" << t.first << ", " << t.second << ")";
+  return os;
+}
+template <typename T>
+ostream& operator<<(ostream& out, const vector<T>& v) {
+  out << "[";
+  size_t last = v.size() - 1;
+  for (size_t i = 0; i < v.size(); ++i) {
+    out << v[i];
+    if (i != last) out << ", ";
   }
-  return 0;
+  out << "]";
+  return out;
+}
+void solve() {
+  string s;
+  cin >> s;
+  int n = s.length();
+  int cnt[27];
+  memset(cnt, 0, sizeof cnt);
+  int red = 0;
+  for (auto i = 0; i < n; i++) {
+    if (cnt[s[i] - 'a'] > 2) continue;
+    cnt[s[i] - 'a']++;
+    red++;
+  }
+  cout << red / 2 << '\n';
+}
+int32_t main() {
+  ios_base::sync_with_stdio(false);
+  cin.tie(nullptr);
+  int T = 1;
+  cin >> T;
+  while (T--) {
+    solve();
+  }
 }

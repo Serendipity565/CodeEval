@@ -4,21 +4,21 @@ int main() {
   int t;
   cin >> t;
   while (t--) {
-    int n;
-    cin >> n;
-    int a[n], max = -1;
-    for (int i = 0; i < n; i++) {
-      cin >> a[i];
-      if (a[i] > max) max = a[i];
+    string s;
+    cin >> s;
+    int i, n = s.size(), ans = 0, ctr1 = 0;
+    vector<int> hash(26, 0);
+    for (i = 0; i < n; i++) {
+      hash[s[i] - 'a']++;
     }
-    int c = 0, k = a[n - 1];
-    for (int i = n - 2; i >= 0; i--) {
-      if (a[i] > k) {
-        k = a[i];
-        c++;
-      }
+    for (i = 0; i < 26; i++) {
+      if (hash[i] > 1)
+        ans++;
+      else if (hash[i] == 1)
+        ctr1++;
     }
-    cout << c << "\n";
+    ans += (ctr1 / 2);
+    cout << ans << endl;
   }
   return 0;
 }

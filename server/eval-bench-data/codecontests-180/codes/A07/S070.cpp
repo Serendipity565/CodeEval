@@ -1,32 +1,39 @@
-#include <bits/stdc++.h>
+#include <bits\stdc++.h>
 using namespace std;
-const long long INF_ = LONG_LONG_MIN;
-signed main() {
-  long long t;
-  cin >> t;
-  for (long long u = 0; u < t; ++u) {
-    long long n, max_ = -1, ans = 0;
-    cin >> n;
-    vector<long long> b(n);
-    for (long long i = 0; i < n; ++i) {
-      cin >> b[i];
-      max_ = max(max_, b[i]);
+int main(){
+    int i,j,n;
+    cin>>n;
+    while(n--){
+        string a;
+        cin>>a;
+        int e= a.length();
+        int d=0;
+        
+        for(i=0;i<e;i++){
+            int k=0;
+            k=k+count(a.begin(),a.end(),a[i]);
+            if(k==e){
+                d=1;
+                break;
+            }
+            else{
+                continue;
+            }
+            
+        }
+        if(d==1){
+            cout<<1<<endl;
+
+        }
+        else if(e==1){
+            cout<<0<<endl;
+        }
+        else{
+            cout<<e/2<<endl;
+
+        }
+
     }
-    long long a = b[n - 1];
-    for (long long i = n - 2; i >= 0; --i) {
-      if (b[i] > a) {
-        a = b[i];
-        ans++;
-      }
-      if (a == max_) {
-        a = 0;
-        cout << ans << '\n';
-        break;
-      }
-    }
-    if (a == max_) {
-      cout << ans << '\n';
-      break;
-    }
-  }
+    return 0;
+
 }

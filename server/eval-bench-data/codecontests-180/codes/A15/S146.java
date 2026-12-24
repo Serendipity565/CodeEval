@@ -1,113 +1,117 @@
-import java.io.OutputStream;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.PrintStream;
 import java.io.PrintWriter;
-import java.util.InputMismatchException;
-import java.io.IOException;
-import java.io.InputStream;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.StringTokenizer;
+import static java.lang.Math.min;
+import static java.lang.Math.max;
+import static java.lang.Math.abs;
 
-/**
- * Built using CHelper plug-in
- * Actual solution is at the top
- *
- * @author dreamz
- */
+@SuppressWarnings("unused")
 public class Main {
-	public static void main(String[] args) {
-		InputStream inputStream = System.in;
-		OutputStream outputStream = System.out;
-		InputReader in = new InputReader(inputStream);
-		PrintWriter out = new PrintWriter(outputStream);
-		TaskB1 solver = new TaskB1();
-		int testCount = Integer.parseInt(in.next());
-		for (int i = 1; i <= testCount; i++)
-			solver.solve(i, in, out);
-		out.close();
+	static boolean DEBUG = false;
+
+	public static void main(String[] args) throws IOException {
+		Instant start = Instant.now();
+		if (args.length == 2) {
+			System.setIn(new FileInputStream(new File("D://program//javaCPEclipse//MyJava//src//MyJava//input.txt")));
+			// System.setOut(new PrintStream(new File("output.txt")));
+			System.setErr(new PrintStream(new File("D://program//javaCPEclipse//MyJava//src//MyJava//error.txt")));
+			DEBUG = true;
+		}
+		Reader fs = new Reader();
+		PrintWriter pw = new PrintWriter(System.out);
+		int t = fs.nextInt();
+		while (t-- > 0) {
+			int n = fs.nextInt(), a[] = fs.readArray(n);
+			int zero =0, one = 0;
+			for(int i = 0 ; i < n ; i++)
+			{
+				if(a[i] == 0) {
+					zero++;
+				}
+				else if(a[i] == 1) {
+					one++;
+				}
+			}
+			long possible_zero = (long)Math.pow(2, zero);
+			long ans = possible_zero*one;
+			pw.println(ans);
+		}
+		Instant end = Instant.now();
+		if (DEBUG) {
+			pw.println(Duration.between(start, end));
+		}
+		pw.close();
 	}
 
-	static class TaskB1 {
-		public void solve(int testNumber, InputReader in, PrintWriter out) {
-			char s[] = in.readString().toCharArray();
-			int f[] = new int[ 26 ];
-			for (char ch : s) {
-				++f[ ch - 'a' ];
-			}
-
-			int ans = 0;
-			int odd = 0;
-			for (int i = 0; i < 26; i++) {
-				if (f[ i ] == 1) ++odd;
-				else if (f[ i ] >= 2) ++ans;
-			}
-			out.println(ans + (odd / 2));
-		}
-
+	public static void print(long a, long b, long c, PrintWriter pw) {
+		pw.println(a + " " + b + " " + c);
+		return;
 	}
 
-	static class InputReader {
-		private InputStream stream;
-		private byte[] buf = new byte[ 1024 ];
-		private int curChar;
-		private int numChars;
-		private InputReader.SpaceCharFilter filter;
+	static class Reader {
+		BufferedReader br;
+		StringTokenizer st;
 
-		public InputReader(InputStream stream) {
-			this.stream = stream;
+		public Reader() {
+			br = new BufferedReader(new InputStreamReader(System.in));
 		}
 
-		public int read() {
-			if (numChars == -1) {
-				throw new InputMismatchException();
-			}
-			if (curChar >= numChars) {
-				curChar = 0;
+		String next() {
+			while (st == null || !st.hasMoreElements()) {
 				try {
-					numChars = stream.read(buf);
+					st = new StringTokenizer(br.readLine());
 				} catch (IOException e) {
-					throw new InputMismatchException();
-				}
-				if (numChars <= 0) {
-					return -1;
+					e.printStackTrace();
 				}
 			}
-			return buf[ curChar++ ];
+			return st.nextToken();
 		}
 
-		public String readString() {
-			int c = read();
-			while (isSpaceChar(c)) {
-				c = read();
+		int nextInt() {
+			return Integer.parseInt(next());
+		}
+
+		long nextLong() {
+			return Long.parseLong(next());
+		}
+
+		double nextDouble() {
+			return Double.parseDouble(next());
+		}
+
+		String nextLine() {
+			String str = "";
+			try {
+				str = br.readLine();
+			} catch (IOException e) {
+				e.printStackTrace();
 			}
-			StringBuilder res = new StringBuilder();
-			do {
-				if (Character.isValidCodePoint(c)) {
-					res.appendCodePoint(c);
+			return str;
+		}
+
+		int[] readArray(int n) {
+			int a[] = new int[n];
+			for (int i = 0; i < n; i++)
+				a[i] = nextInt();
+			return a;
+		}
+
+		int[][] read2Array(int n, int m) {
+			int a[][] = new int[n][m];
+			for (int i = 0; i < n; i++) {
+				for (int j = 0; j < m; j++) {
+					a[i][j] = nextInt();
 				}
-				c = read();
-			} while (!isSpaceChar(c));
-			return res.toString();
-		}
-
-		public boolean isSpaceChar(int c) {
-			if (filter != null) {
-				return filter.isSpaceChar(c);
 			}
-			return isWhitespace(c);
+			return a;
 		}
-
-		public static boolean isWhitespace(int c) {
-			return c == ' ' || c == '\n' || c == '\r' || c == '\t' || c == -1;
-		}
-
-		public String next() {
-			return readString();
-		}
-
-		public interface SpaceCharFilter {
-			public boolean isSpaceChar(int ch);
-
-		}
-
 	}
 }
-

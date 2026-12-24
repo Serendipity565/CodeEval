@@ -507,7 +507,9 @@
     const opts = [`<option value="all">全部题目（${(p.assignmentOverview || []).length} 题）</option>`];
     (p.assignmentOverview || []).forEach((a) => {
       const sel = state.filters.assignment === a.assignmentId ? " selected" : "";
-      opts.push(`<option value="${esc(a.assignmentId)}"${sel}>${esc(a.assignmentId)} · ${esc(a.title)} [${esc(a.language)}]</option>`);
+      const hasLangTag = a.language && a.title && a.title.includes(`[${a.language}]`);
+      const label = hasLangTag ? `${a.assignmentId} · ${a.title}` : `${a.assignmentId} · ${a.title} [${a.language}]`;
+      opts.push(`<option value="${esc(a.assignmentId)}"${sel}>${esc(label)}</option>`);
     });
     aSel.innerHTML = opts.join("");
 

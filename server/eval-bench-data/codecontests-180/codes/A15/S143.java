@@ -1,39 +1,29 @@
-import java.util.Arrays;
-
-import java.util.Scanner;
-
-public class Main {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        int n = sc.nextInt();
-        while (n-- > 0){
-           String s = sc.next();
-           if (s.length() == 1){
-               System.out.println("0");
-               continue;
-           }
-           int a[] = new int[50];
-           for(int i = 0; i < s.length(); i++){
-               a[s.charAt(i) - 'a']++;
-//               System.out.println(a[s.charAt(i) - 'a']);
-           }
-            Arrays.sort(a);
-           int sum = 0;
-           int ans = 0;
-           for(int i = 49; i >= 0; i--){
-               if(a[i] >= 2){
-                  sum++;
-               }else if(a[i] == 1){
-                   ans++;
-                   if (ans == 2){
-                       ans = 0;
-                       sum++;
-                   }
-               }else{
-                   break;
-               }
-           }
-            System.out.println(sum);
-        }
-    }
+import java.util.*;
+public class Main
+{
+	public static void main(String[] args) {
+		Scanner s = new Scanner(System.in);
+		int t = s.nextInt();
+		for(int i = 0; i<t;i++)
+		{
+		    int n = s.nextInt();
+		    int count1 = 0, count0 = 0, counttot=0;
+		    int[] arr = new int[n];
+		    for(int j = 0 ; j<n;j++)
+		    {
+		       arr[j] = s.nextInt();
+		       if(arr[j] == 0 )
+		       count0++;
+		       if(arr[j] == 1 )
+		       count1++;
+		    }
+		    if(count1 == 0)
+		    System.out.println("0");
+		    else if(count0 == 0 )
+		    System.out.println(count1);
+		    else
+            System.out.println((long)(count1*Math.pow(2,count0)));
+            
+		}
+	}
 }

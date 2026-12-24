@@ -1,101 +1,30 @@
-import math,string,itertools,fractions,heapq,collections,re,array,bisect,sys,random,time, functools,copy,random
-from functools import reduce 
-import operator
- 
-inf = float('inf')
-mod = 10**9+7
-def LI(): return [int(x) for x in sys.stdin.readline().split()]
-def LF(): return [float(x) for x in sys.stdin.readline().split()]
-def I(): return int(sys.stdin.readline())
-def F(): return float(sys.stdin.readline())
-def S(): return input()
-def LS(): return input().split()
-def endl(): return print('\n')
-def lcm(a,b): return (a*b) // fractions.gcd(a,b)
-def grayCode (n): return n ^ (n >> 1);
-sys.setrecursionlimit(20000)    # adjust numbers
-graph = collections.defaultdict(list)
-grid = []
-visited = set()
-ways = ["D","U","R","L"]
-dx =   [1,-1,0,0]
-dy =   [0,0,1,-1]
- 
-def find(i) :
-    if par[i] != i : par[i] = find(par[i]);
-    return par[i]
-def union(a, b) :
-    a = find(a)
-    b = find(b)
-    if a == b : return False
-    par[a] = b
-    return True
-#par = [i for i in range(n)]
-def initGraph(m):
-    for _ in range(m):
-        u,v = LI()
-        graph[u-1].append(v-1)
-        graph[v-1].append(u-1)
-    return graph
-def initGraphW(m):
-    for _ in range(m):
-        a,b,c = LI()
-        graph[a-1].append((b-1,c))
-        graph[b-1].append((a-1,c))
- 
-def initGrid(h,w):
-    for i in range(h):
-        s = S()
-        grid.append(list(s))
-    return grid
- 
-def soe(limit):
-    a = [True] * limit                          # Initialize the primality list
-    a[0] = a[1] = False
- 
-    for (i, isprime) in enumerate(a):
-        if isprime:
-            yield i
-            for n in range(i*i, limit, i):     # Mark factors non-prime
-                a[n] = False
-    return a
-
-################## Main (Author - 9th) ################## 
-
-for _ in range(I()):
-    n = I()
-    a = LI()
-    if a == sorted(a):
-        print(0)
-        continue
-    cnt = 1
-    left = []
-    right = []
-    x = a[-1]
-    for i in range(n):
-        if a[i] == x: continue
-        if a[i] < x:
-            left.append(a[i])
-        else:
-            right.append(a[i])
-    a  = left+[x]+right
-    while True:
-        left = []
-        right = []
-        x = a[-1]
-        for i in range(len(a)):
-            if a[i] == x: continue
-            if a[i] < x:
-                left.append(a[i])
+for _ in range(int(input())):
+    s = input()
+    n = len(s)
+    ans = 0
+    for i in range(1,27):
+        vis = [False for i in range(n)]
+        mapper = {}
+        cnt = 0
+        for j in range(n):
+            if s[j] in mapper:
+                pass
             else:
-                right.append(a[i])
-        if a == left+[x]+right:
+                vis[j] = True
+                mapper[s[j]] = 1
+                cnt+=1
+                if cnt==i:
+                    break
+        if cnt!=i:
             break
-        cnt+=1
-        a = copy.copy(left+[x]+right)
-
-    print(cnt)
-
-        
-
-
+        else:
+            count = 0
+            for j in range(n):
+                if vis[j]==False:
+                    vis[j] = True
+                    count+=1
+                    if count==i:
+                        break
+            if count==i:
+                ans = max(ans,i)
+    print(ans)

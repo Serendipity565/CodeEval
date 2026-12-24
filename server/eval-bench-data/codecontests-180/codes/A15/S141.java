@@ -1,36 +1,32 @@
 import java.util.*;
-public class Main
-{
-    public static void main(String[] args)
-    {
-        Scanner sc=new Scanner(System.in);
-        int t=sc.nextInt();
-        sc.nextLine();
-        while(t!=0)
-        {
-            String s=sc.nextLine();
-            Map<Character,Integer> map=new HashMap<>();
-            int n=s.length();
-            for(int i=0;i<n;i++)
-            {
-                char c=s.charAt(i);
-                map.put(c,map.getOrDefault(c,0)+1);
-            }
-            int sol=0;
-            int temp=0;
-            for(Character c: map.keySet())
-            {
-                if(map.get(c)>=2)
-                {
-                    sol++;
-                }
-                else if(map.get(c)==1)
-                {
-                    temp++;
-                }
-            }
-            System.out.println(sol+temp/2);
-            t--;
-        }
-    }
+public class Main {
+	public static void main(String[] args){
+		Scanner sc = new Scanner(System.in);
+
+		// long mod = 1_000_000_007L;
+		// long mod = 998_244_353L;
+
+		int t = sc.nextInt();
+
+		for ( int zzz=0; zzz<t; zzz++ ) {
+
+			int n = sc.nextInt();
+
+			int cnt0 = 0;
+			int cnt1 = 0;
+			for ( int i=0; i<n; i++ ) {
+				int a = sc.nextInt();
+
+				if ( a==0 ) cnt0++;
+				if ( a==1 ) cnt1++;
+			}
+
+			long ans = (long)cnt1;
+			for ( int i=0; i<cnt0; i++ ) {
+				ans *= 2L;
+			}
+
+			System.out.println(ans);
+		}
+	}
 }

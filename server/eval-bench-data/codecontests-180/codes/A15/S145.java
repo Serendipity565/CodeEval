@@ -1,140 +1,164 @@
-import java.io.OutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.PrintWriter;
-import java.io.BufferedWriter;
-import java.io.Writer;
-import java.io.OutputStreamWriter;
-import java.util.InputMismatchException;
-import java.io.IOException;
-import java.io.InputStream;
+import java.util.*;
+import java.lang.*;
+import java.io.*;
 
-/**
- * Built using CHelper plug-in
- * Actual solution is at the top
- */
 public class Main {
-    public static void main(String[] args) {
-        InputStream inputStream = System.in;
-        OutputStream outputStream = System.out;
-        InputReader in = new InputReader(inputStream);
-        OutputWriter out = new OutputWriter(outputStream);
-        B1WonderfulColoring1 solver = new B1WonderfulColoring1();
-        int testCount = Integer.parseInt(in.next());
-        for (int i = 1; i <= testCount; i++)
-            solver.solve(i, in, out);
+    static FastReader in;
+    static PrintWriter out;
+    static int bit(long n) {
+        return (n == 0) ? 0 : (1 + bit(n & (n - 1)));
+    }
+
+    static void p(Object o) {
+        out.print(o);
+    }
+
+    static void pn(Object o) {
+        out.println(o);
+    }
+
+    static void pni(Object o) {
+        out.println(o);
+        out.flush();
+    }
+
+    static String n() throws Exception {
+        return in.next();
+    }
+
+    static String nln() throws Exception {
+        return in.nextLine();
+    }
+
+    static int ni() throws Exception {
+        return Integer.parseInt(in.next());
+    }
+
+    static long nl() throws Exception {
+        return Long.parseLong(in.next());
+    }
+
+    static double nd() throws Exception {
+        return Double.parseDouble(in.next());
+    }
+
+    static class FastReader {
+        static BufferedReader br;
+        static StringTokenizer st;
+
+        public FastReader() {
+            br = new BufferedReader(new InputStreamReader(System.in));
+        }
+
+        public FastReader(String s) throws Exception {
+            br = new BufferedReader(new FileReader(s));
+        }
+
+        String next() throws Exception {
+            while (st == null || !st.hasMoreElements()) {
+                try {
+                    st = new StringTokenizer(br.readLine());
+                } catch (IOException e) {
+                    throw new Exception(e.toString());
+                }
+            }
+            return st.nextToken();
+        }
+
+        String nextLine() throws Exception {
+            String str = "";
+            try {
+                str = br.readLine();
+            } catch (IOException e) {
+                throw new Exception(e.toString());
+            }
+            return str;
+        }
+    }
+    static long power(long a,long b){
+        if(b==0)return 1;
+        long val=power(a,b/2);
+        val=val*val;
+        if((b%2)!=0)val=val*a;
+        return val;
+    }
+    static ArrayList<Long> prime_factors(long n){
+        ArrayList<Long> ans=new ArrayList<Long>();
+        while(n%2==0){
+            ans.add(2L);
+            n/=2;
+        }
+        for(long i=3;i<=Math.sqrt(n);i++){
+            while(n%i==0){
+                ans.add(i);
+                n/=i;
+            }
+        }
+        if(n>2)ans.add(n);
+        return ans;
+    }
+    static void sort(long[] a){
+        Arrays.sort(a);
+    }
+    static void reverse_sort(long[] a){
+        Arrays.sort(a);
+        for(int i=0;i<a.length;i++){
+            long temp=a[i];
+            a[i]=a[a.length-i-1];
+            a[a.length-i-1]=temp;
+        }
+    }
+    static void sort(ArrayList<Long> a){
+        Collections.sort(a);
+    }
+    static void reverse_sort(ArrayList<Long> a){
+        Collections.sort(a,Collections.reverseOrder());
+    }
+    static void temp(long[] a,int i,int j){
+        long temp=a[i];
+        a[i]=a[j];
+        a[j]=temp;
+    }
+    static void temp(List<Long> a,int i,int j){
+        long temp=a.get(i);
+        a.set(j,a.get(i));
+        a.set(j,temp);
+    }
+    static void sieve(boolean[] prime){
+        int n=prime.length-1;
+        Arrays.fill(prime,true);
+        for(int i=2;i*i<=n;i++){
+            if(prime[i]){
+                for(int j=2*i;j<=n;j+=i){
+                    prime[j]=false;
+                }
+            }
+        }
+    }
+    static long gcd(long a,long b){
+        if(b==0)return a;
+        return gcd(b,a%b);
+    }
+    static long mod=1000000007;
+    public static void main(String[] args) throws Exception {
+        in = new FastReader();
+        out = new PrintWriter(System.out);
+        int t=ni();
+        while(t-->0){
+            int n=ni();
+            long[] a=new long[n];
+            long one=0;
+            long zero=0;
+            for(int i=0;i<n;i++){
+                a[i]=nl();
+                if(a[i]==1)one++;
+                if(a[i]==0)zero++;
+            }
+            pn(one*power(2,zero));
+            
+
+        }
+        out.flush();
         out.close();
     }
-
-    static class B1WonderfulColoring1 {
-        public void solve(int testNumber, InputReader in, OutputWriter out) {
-            String s = in.nextString();
-            int len = s.length();
-            int[] cnt = new int[26];
-            for (int i = 0; i < len; i++) {
-                int t = s.charAt(i) - 'a';
-                cnt[t]++;
-            }
-            int tmp1 = 0;
-            int tmp2 = 0;
-            for (int i = 0; i < 26; i++) {
-                if (cnt[i] >= 2) {
-                    tmp1++;
-                } else if (cnt[i] == 1) {
-                    tmp2++;
-                }
-            }
-            out.println(tmp1 + tmp2 / 2);
-        }
-
-    }
-
-    static class InputReader {
-        private InputStream stream;
-        private byte[] buf = new byte[1024];
-        private int curChar;
-        private int numChars;
-        private InputReader.SpaceCharFilter filter;
-
-        public InputReader(InputStream stream) {
-            this.stream = stream;
-        }
-
-        public int read() {
-            if (numChars == -1) {
-                throw new InputMismatchException();
-            }
-            if (curChar >= numChars) {
-                curChar = 0;
-                try {
-                    numChars = stream.read(buf);
-                } catch (IOException e) {
-                    throw new InputMismatchException();
-                }
-                if (numChars <= 0) {
-                    return -1;
-                }
-            }
-            return buf[curChar++];
-        }
-
-        public String nextString() {
-            int c = read();
-            while (isSpaceChar(c)) {
-                c = read();
-            }
-            StringBuilder res = new StringBuilder();
-            do {
-                if (Character.isValidCodePoint(c)) {
-                    res.appendCodePoint(c);
-                }
-                c = read();
-            } while (!isSpaceChar(c));
-            return res.toString();
-        }
-
-        public boolean isSpaceChar(int c) {
-            if (filter != null) {
-                return filter.isSpaceChar(c);
-            }
-            return isWhitespace(c);
-        }
-
-        public static boolean isWhitespace(int c) {
-            return c == ' ' || c == '\n' || c == '\r' || c == '\t' || c == -1;
-        }
-
-        public String next() {
-            return nextString();
-        }
-
-        public interface SpaceCharFilter {
-            public boolean isSpaceChar(int ch);
-
-        }
-
-    }
-
-    static class OutputWriter {
-        private final PrintWriter writer;
-
-        public OutputWriter(OutputStream outputStream) {
-            writer = new PrintWriter(new BufferedWriter(new OutputStreamWriter(outputStream)));
-        }
-
-        public OutputWriter(Writer writer) {
-            this.writer = new PrintWriter(writer);
-        }
-
-        public void close() {
-            writer.close();
-        }
-
-        public void println(int i) {
-            writer.println(i);
-        }
-
-    }
 }
-

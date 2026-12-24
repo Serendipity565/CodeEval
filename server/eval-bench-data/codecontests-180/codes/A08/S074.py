@@ -1,87 +1,90 @@
-import math,string,itertools,fractions,heapq,collections,re,array,bisect,sys,random,time, functools,copy,random
-from functools import reduce 
-import operator
+#!/usr/bin/env python
+import os
+import sys
+from io import BytesIO, IOBase
+#from bisect import bisect_left as bl                #c++ lowerbound bl(array,element)
+#from bisect import bisect_right as br               #c++ upperbound br(array,element)
  
-inf = float('inf')
-mod = 10**9+7
-def LI(): return [int(x) for x in sys.stdin.readline().split()]
-def LF(): return [float(x) for x in sys.stdin.readline().split()]
-def I(): return int(sys.stdin.readline())
-def F(): return float(sys.stdin.readline())
-def S(): return input()
-def LS(): return input().split()
-def endl(): return print('\n')
-def lcm(a,b): return (a*b) // fractions.gcd(a,b)
-def grayCode (n): return n ^ (n >> 1);
-sys.setrecursionlimit(20000)    # adjust numbers
-graph = collections.defaultdict(list)
-grid = []
-visited = set()
-ways = ["D","U","R","L"]
-dx =   [1,-1,0,0]
-dy =   [0,0,1,-1]
  
-def find(i) :
-    if par[i] != i : par[i] = find(par[i]);
-    return par[i]
-def union(a, b) :
-    a = find(a)
-    b = find(b)
-    if a == b : return False
-    par[a] = b
-    return True
-#par = [i for i in range(n)]
-def initGraph(m):
-    for _ in range(m):
-        u,v = LI()
-        graph[u-1].append(v-1)
-        graph[v-1].append(u-1)
-    return graph
-def initGraphW(m):
-    for _ in range(m):
-        a,b,c = LI()
-        graph[a-1].append((b-1,c))
-        graph[b-1].append((a-1,c))
- 
-def initGrid(h,w):
-    for i in range(h):
-        s = S()
-        grid.append(list(s))
-    return grid
- 
-def soe(limit):
-    a = [True] * limit                          # Initialize the primality list
-    a[0] = a[1] = False
- 
-    for (i, isprime) in enumerate(a):
-        if isprime:
-            yield i
-            for n in range(i*i, limit, i):     # Mark factors non-prime
-                a[n] = False
-    return a
+#-----------------------------BOSS-------------------------------------!
+# region fastio
 
-################## Main (Author - 9th) ################## 
-
-for _ in range(I()):
-    n = I()
-    a = LI()
-    mx = max(a)
-    if a[-1] == mx:
-        print(0)
-        continue
-    cnt = 1
-    temp = a[-1]
-    for i in reversed(range(n-1)):
-        if a[i] == mx: break
-        if a[i] > temp:
-            temp = a[i]
-            cnt+=1
-    print(cnt)
+BUFSIZE = 8192
 
 
+class FastIO(IOBase):
+    newlines = 0
+
+    def __init__(self, file):
+        self._fd = file.fileno()
+        self.buffer = BytesIO()
+        self.writable = "x" in file.mode or "r" not in file.mode
+        self.write = self.buffer.write if self.writable else None
+
+    def read(self):
+        while True:
+            b = os.read(self._fd, max(os.fstat(self._fd).st_size, BUFSIZE))
+            if not b:
+                break
+            ptr = self.buffer.tell()
+            self.buffer.seek(0, 2), self.buffer.write(b), self.buffer.seek(ptr)
+        self.newlines = 0
+        return self.buffer.read()
+
+    def readline(self):
+        while self.newlines == 0:
+            b = os.read(self._fd, max(os.fstat(self._fd).st_size, BUFSIZE))
+            self.newlines = b.count(b"\n") + (not b)
+            ptr = self.buffer.tell()
+            self.buffer.seek(0, 2), self.buffer.write(b), self.buffer.seek(ptr)
+        self.newlines -= 1
+        return self.buffer.readline()
+
+    def flush(self):
+        if self.writable:
+            os.write(self._fd, self.buffer.getvalue())
+            self.buffer.truncate(0), self.buffer.seek(0)
 
 
+class IOWrapper(IOBase):
+    def __init__(self, file):
+        self.buffer = FastIO(file)
+        self.flush = self.buffer.flush
+        self.writable = self.buffer.writable
+        self.write = lambda s: self.buffer.write(s.encode("ascii"))
+        self.read = lambda: self.buffer.read().decode("ascii")
+        self.readline = lambda: self.buffer.readline().decode("ascii")
 
 
+if(os.path.exists('input.txt')):
+    sys.stdin = open('input.txt','r') ; sys.stdout = open('output.txt','w')
+else:
+    sys.stdin, sys.stdout = IOWrapper(sys.stdin), IOWrapper(sys.stdout)
+    input = lambda: sys.stdin.readline().rstrip("\r\n")
 
-
+for t in range(int(input())):
+    s = input()
+    if len(set(s)) == len(s):
+        if len(s)%2 == 0:
+            print(len(s)//2)
+        else:
+            print((len(s)-1)//2)
+    else:
+        red,green = 0,0
+        for unique in set(s):
+            c = s.count(unique)
+            if c == 1:
+                if red < green:
+                    red+=1
+                else:
+                    green += 1
+            elif c == 2:
+                red+=1
+                green+=1
+            else:
+                red+=1
+                green+=1
+        if red==green:
+            print(red)
+        else:
+            print(min(red,green))

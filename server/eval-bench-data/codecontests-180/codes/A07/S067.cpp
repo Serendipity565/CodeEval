@@ -1,23 +1,54 @@
 #include <bits/stdc++.h>
-const int MOD = 1e9 + 7;
-const long long INF = 1e18;
 using namespace std;
 int main() {
-  long long t;
+  int t;
   cin >> t;
   while (t--) {
-    long long n, max = 0;
-    cin >> n;
-    long long a[n];
-    for (int i = (int)0; i < (int)n; ++i) {
-      cin >> a[i];
-      if (a[i] > max) max = a[i];
+    string s;
+    cin >> s;
+    unordered_map<char, int> map;
+    for (auto it = s.begin(); it != s.end(); it++) {
+      if (map.find(*it) == map.end()) {
+        map[*it] = 1;
+      } else {
+        map[*it]++;
+      }
     }
-    if (max == a[n - 1])
-      cout << 0 << endl;
-    else if (max == a[n - 2])
-      cout << 1 << endl;
-    else
-      cout << 2 << endl;
+    int distinct = map.size();
+    int total = s.size();
+    float k = 0;
+    if (distinct * 2 == total) {
+      k = distinct;
+    } else if (distinct * 2 < total) {
+      if (distinct == 1) {
+        k = 1;
+      } else {
+        k = 0;
+        unordered_map<char, int> temp;
+        for (auto it = s.begin(); it != s.end(); it++) {
+          if (temp.find(*it) == temp.end()) {
+            temp[*it] = 1;
+          } else {
+            if (temp[*it] == 1) {
+              temp[*it]++;
+              k++;
+            }
+          }
+        }
+        int x = 0;
+        for (const auto& [key, values] : temp) {
+          if (temp[key] == 1) {
+            x++;
+          }
+        }
+        if (x % 2 == 1) {
+          x--;
+        }
+        k += x / 2;
+      }
+    } else {
+      k = total / 2;
+    }
+    cout << k << "\n";
   }
 }

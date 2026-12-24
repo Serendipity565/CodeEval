@@ -1,131 +1,170 @@
-
+import java.lang.reflect.Array;
 import java.util.*;
 import java.io.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class Main {
 
-	static FastReader in = new FastReader();
-	static final Random random = new Random();
-	static long mod = 1000000007L;
-	static HashMap<String, Integer> map = new HashMap<>();
+    public static void main(String[] args) {
+        // write your code here
+        PrintWriter out = new PrintWriter(System.out);
+        FastReader scan = new FastReader();
+        Task solver = new Task();
+        solver.solve(1,scan,out);
+        out.close();
 
-	public static void main(String args[]) throws IOException {
-		BufferedReader tt = new BufferedReader(new InputStreamReader(System.in));
-		int t = in.nextInt();
-		StringBuilder res = new StringBuilder();
-		int cse = 1;
-		while (t-- > 0) {
-			String s = in.nextLine();
-			Map<Character,Integer> m = new HashMap<>();
-			for(int i = 0;i<s.length();i++) {
-				char c = s.charAt(i);
-				m.put(c,m.getOrDefault(c, 0)+1);
-			}
-			long sum = 0;
-			for(Map.Entry<Character,Integer> mp: m.entrySet()) {
-				if(mp.getValue()<=2) {
-					sum+=mp.getValue();
-				}
-				else sum+=2;
-			}
-			sum = sum/2;
-			res.append("" +sum+"\n");
-		}
-		print(res);
 
-	}
+    }
 
-	static int max(int a, int b) {
-		if (a < b)
-			return b;
-		return a;
-	}
+    static class Task{
 
-	static void ruffleSort(int[] a) {
-		int n = a.length;
-		for (int i = 0; i < n; i++) {
-			int oi = random.nextInt(n), temp = a[oi];
-			a[oi] = a[i];
-			a[i] = temp;
-		}
-		Arrays.sort(a);
-	}
+        public void solve(int testNumber, FastReader scan, PrintWriter out) {
+            int [][] L = {{1,3,3,4,5,5,6},{2,2,4,1,1,4,2}};
 
-	static <E> void print(E res) {
-		System.out.println(res);
-	}
 
-	static int gcd(int a, int b) {
-		if (b == 0) {
-			return a;
-		}
-		return gcd(b, a % b);
-	}
 
-	static int lcm(int a, int b) {
-		return (a / gcd(a, b)) * b;
-	}
 
-	static int abs(int a) {
-		if (a < 0)
-			return -1 * a;
-		return a;
-	}
 
-	static class FastReader {
-		BufferedReader br;
-		StringTokenizer st;
+            int t = scan.nextInt();
 
-		public FastReader() {
-			br = new BufferedReader(new InputStreamReader(System.in));
-		}
 
-		String next() {
-			while (st == null || !st.hasMoreElements()) {
-				try {
-					st = new StringTokenizer(br.readLine());
-				} catch (IOException e) {
-					e.printStackTrace();
-				}
-			}
-			return st.nextToken();
-		}
+            for(int i=0; i<t;i++){
+                int n = scan.nextInt();
+                ArrayList<Integer> list = new ArrayList<>();
 
-		int nextInt() {
-			return Integer.parseInt(next());
-		}
+                int oneCounter=0;
+                int zeroCOunter=0;
+                for(int j=0; j<n;j++){
+                    int current = scan.nextInt();
+                    if(current==1){
+                        oneCounter++;
+                    }
+                    if(current==0){
+                        zeroCOunter++;
+                    }
 
-		long nextLong() {
-			return Long.parseLong(next());
-		}
+                }
+                long answer = (long)Math.pow(2,zeroCOunter)*oneCounter;
+                out.println(answer);
 
-		double nextDouble() {
-			return Double.parseDouble(next());
-		}
 
-		String nextLine() {
-			String str = "";
-			try {
-				str = br.readLine();
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-			return str;
-		}
 
-		int[] readintarray(int n) {
-			int res[] = new int[n];
-			for (int i = 0; i < n; i++)
-				res[i] = nextInt();
-			return res;
-		}
 
-		long[] readlongarray(int n) {
-			long res[] = new long[n];
-			for (int i = 0; i < n; i++)
-				res[i] = nextLong();
-			return res;
-		}
-	}
+
+
+
+
+
+            }
+
+
+        }
+
+        public static String parenthesys(int n){
+            String answer = "";
+            for(int j = 0; j<n;j++){
+                answer+="(";
+            }
+            for(int j = 0; j<n;j++){
+                answer+=")";
+            }
+            return answer;
+        }
+        public static long digitsSum(long n){
+            long sum=0;
+            while(n!=0){
+                sum+=n%10;
+                n=n/10;
+            }
+            return sum;
+        }
+        public static boolean isValid(int x, int y, int n){
+            if(x<0 || y<0 || x>=n || y>=n){
+                return false;
+            }
+            return true;
+        }
+
+        public static int factorial(int n){
+            if(n<=1){
+                return 1;
+            }else{
+                return n*factorial(n-1);
+            }
+        }
+
+        public static long DBD(long a, long b){
+            long answer=1;
+            for(long i=1; i<=Math.min(a,b);i++){
+                if(a%i==0 && b%i==0){
+                    answer=i;
+                }
+            }
+            return answer;
+        }
+        public static boolean isPrime(int n){
+            if(n<2){
+                return false;
+            }
+            for(int i=2; i<Math.sqrt(n)+1 ;i++){
+                if(n%i==0){
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+    static class FastReader {
+        BufferedReader br;
+        StringTokenizer st;
+
+        public FastReader() {
+            br = new BufferedReader(new InputStreamReader(System.in));
+        }
+
+        public FastReader(String s) throws FileNotFoundException {
+            br = new BufferedReader(new FileReader(new File(s)));
+        }
+
+        String next() {
+            while (st == null || !st.hasMoreElements()) {
+                try {
+                    st = new StringTokenizer(br.readLine());
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+            return st.nextToken();
+        }
+
+        int nextInt() {
+            return Integer.parseInt(next());
+        }
+
+        long nextLong() {
+            return Long.parseLong(next());
+        }
+
+        double nextDouble() {
+            return Double.parseDouble(next());
+        }
+
+        String nextLine() {
+            String str = "";
+            try {
+                str = br.readLine();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+            return str;
+        }
+    }
+
+
+
+
+
 
 }
+

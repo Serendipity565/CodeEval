@@ -1,24 +1,23 @@
-from sys import stdin
-input=stdin.readline
-rn=lambda:int(input())
-rns=lambda:map(int,input().split())
-rl=lambda:list(map(int,input().split()))
-rs=lambda:input().strip()
-YN=lambda x:print('YES') if x else print('NO')
-ceil_div=lambda a,b:-(-a//b)
-mod=10**9+7
+import sys
+import heapq
+from collections import defaultdict
+import re
+import math
+input=sys.stdin.readline
 
-for _ in range(rn()):
-    n=rn()
-    a=rl()
-    ans=0
-    m=-1
-    ma=max(a)
-    while a:
-        if a[-1]==ma:
-            break
-        if a[-1]>m:
-            ans+=1
-            m=a[-1]
-        a.pop()
-    print(ans)
+t=int(input())
+for i1 in range(1,t+1):
+    s=input().strip()
+    d={}
+    for i in s:
+        if i in d:
+            d[i]+=1
+        else:
+            d[i]=1
+    cnt=0
+    for i in d:
+        if d[i]>2:
+            cnt+=2
+        else:
+            cnt+=d[i]
+    print(cnt//2)

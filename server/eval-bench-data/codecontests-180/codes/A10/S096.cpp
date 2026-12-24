@@ -1,5 +1,6 @@
 #include <bits/stdc++.h>
 using namespace std;
+const int MOD = 1e9 + 7;
 void _print(long long t) { cerr << t; }
 void _print(int t) { cerr << t; }
 void _print(string t) { cerr << t; }
@@ -61,37 +62,56 @@ void _print(map<T, V> v) {
   }
   cerr << "]";
 }
-void solve() {
-  string str;
-  cin >> str;
-  unordered_map<char, int> make_pair;
-  int count = 0;
-  for (int i = 0; i < str.length(); i++) {
-    make_pair[str[i]]++;
-  }
-  if (str.length() == 1) {
-    cout << 0 << "\n";
-    return;
-  }
-  int rg_count = 0;
-  for (int i = 0; i < str.length(); i++) {
-    if (make_pair[str[i]] != 0) {
-      if (make_pair[str[i]] >= 2) {
-        rg_count += 2;
-        make_pair[str[i]] = 0;
-        continue;
-      }
-      rg_count++;
-      make_pair[str[i]] = 0;
+vector<long long> sieve(int n) {
+  int* arr = new int[n + 1]();
+  vector<long long> vect;
+  for (int i = 2; i <= n; i++)
+    if (arr[i] == 0) {
+      vect.push_back(i);
+      for (int j = 2 * i; j <= n; j += i) arr[j] = 1;
     }
-  }
-  cout << rg_count / 2 << "\n";
+  return vect;
 }
-int main() {
-  long long t = 1;
+void solve() {
+  int t;
   cin >> t;
-  for (long long i = 0; i < t; i++) {
-    solve();
+  while (t--) {
+    int n;
+    cin >> n;
+    vector<int> v(n);
+    for (auto& e : v) {
+      cin >> e;
+    }
+    int mx = *max_element(v.begin(), v.end());
+    int ans = 0;
+    if (v[n - 1] == mx) {
+      cout << 0 << "\n";
+      continue;
+    }
+    int r = v[n - 1];
+    bool breaak = false;
+    while (true) {
+      for (int i = n - 2; i >= 0; i--) {
+        if (v[i] > r) {
+          ans++;
+          r = v[i];
+        }
+        if (r == mx) {
+          breaak = true;
+          break;
+        }
+      }
+      if (breaak) {
+        break;
+      }
+    }
+    cout << ans << "\n";
   }
+}
+int32_t main() {
+  ios_base::sync_with_stdio(false);
+  cin.tie(NULL);
+  cout.tie(NULL);
+  solve();
   return 0;
 }

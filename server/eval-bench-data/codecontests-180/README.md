@@ -14,12 +14,12 @@
 
 | 题号 | 作业 ID (C++ / Python / Java) | 原题编号与名称（CodeContests） | 难度 | 覆盖知识点 | 测试用例 |
 | --- | --- | --- | ---: | --- | --- |
-| P01 | `A01` / `A02` / `A13` | `1591_A. Life of a Flower` (`test[45]`) | 800 | 基础语法、循环分支与连续状态边界 | 2 公开 + 6 隐藏 |
-| P02 | `A03` / `A04` / `A14` | `1607_A. Linear Keyboard` (`test[98]`) | 800 | 字符串处理与字符位置映射表 | 2 公开 + 6 隐藏 |
-| P03 | `A05` / `A06` / `A15` | `1551_B1. Wonderful Coloring - 1` (`valid[9]`) | 800 | 哈希频次统计与贪心策略 | 2 公开 + 6 隐藏 |
-| P04 | `A07` / `A08` / `A16` | `1591_B. Array Eversion` (`test[46]`) | 900 | 数组遍历、贪心与效率对比（$O(n^2)$ vs $O(n)$） | 2 公开 + 6 隐藏 |
-| P05 | `A09` / `A10` / `A17` | `1582_B. Luntik and Subsequences` (`test[29]`) | 900 | 组合计数与 64 位整数溢出边界 | 2 公开 + 6 隐藏 |
-| P06 | `A11` / `A12` / `A18` | `1566_D1. Seating Arrangements (easy)` (`valid[87]`) | 1100 | 数据结构、排序与严格顺序对统计 | 2 公开 + 6 隐藏 |
+| P01 | `A01` / `A02` / `A03` | `1591_A. Life of a Flower` (`test[45]`) | 800 | 基础语法、循环分支与连续状态边界 | 2 公开 + 6 隐藏 |
+| P02 | `A04` / `A05` / `A06` | `1607_A. Linear Keyboard` (`test[98]`) | 800 | 字符串处理与字符位置映射表 | 2 公开 + 6 隐藏 |
+| P03 | `A07` / `A08` / `A09` | `1551_B1. Wonderful Coloring - 1` (`valid[9]`) | 800 | 哈希频次统计与贪心策略 | 2 公开 + 6 隐藏 |
+| P04 | `A10` / `A11` / `A12` | `1591_B. Array Eversion` (`test[46]`) | 900 | 数组遍历、贪心与效率对比（$O(n^2)$ vs $O(n)$） | 2 公开 + 6 隐藏 |
+| P05 | `A13` / `A14` / `A15` | `1582_B. Luntik and Subsequences` (`test[29]`) | 900 | 组合计数与 64 位整数溢出边界 | 2 公开 + 6 隐藏 |
+| P06 | `A16` / `A17` / `A18` | `1566_D1. Seating Arrangements (easy)` (`valid[87]`) | 1100 | 数据结构、排序与严格顺序对统计 | 2 公开 + 6 隐藏 |
 
 > 每组 `(题目, 语言)` 均分层包含 3 份规范正确、3 份风格/实现差异、2~3 份部分边界缺陷与 1~2 份严重错误样本；全部 Java 样本均已筛选为无 `package` 声明且入口类名为 `Main` 的标准完整程序，直接兼容 CodeEval Java 沙箱（`javac Main.java` + `java Main`）。每份代码的精确来源（`split`、`rowIdx`、`sourceBucket`、`solutionIndex`）均记录在 `provenance.json`。
 

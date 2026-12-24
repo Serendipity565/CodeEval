@@ -1,26 +1,23 @@
-cases = int(input())
-for i in range(cases):
-    n = int(input())
-    arr = list(map(int, input().split()))
-    count = 0
-    max = arr[n-1]
-    for i, item in enumerate(reversed(arr)):
-        if item>max:
-            max = item
-            count += 1
-    print(count)
+# -*- coding: utf-8 -*-
+"""
+Created on Fri Jul 23 22:46:32 2021
 
+@author: Kevin Chang
 
-# while flag:
-#     last = new[len(new)-1]
-#     flag = False
-#     new2 = []
-#     if last == max(new):
-#         pass
-#     for item in new:
-#         if item > last:
-#             flag = True
-#             new2.append(item)
-#     new = new2
-#     count += 1
-# print(count-1)
+Project: Codeforces Problem 1551B
+
+"""
+
+for i in range(int(input())):
+    s = input()
+    painted = []
+    for ss in s:
+        if ss not in painted:
+            painted.append(ss)
+        elif ss in painted:
+            sss = ss + ss
+            if sss not in painted:
+                painted.append(sss)
+            else:
+                continue
+    print(len(painted)//2)
