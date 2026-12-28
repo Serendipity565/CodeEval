@@ -1,5 +1,6 @@
 __pycache__/
 .venv/
+finetune/
 *.pth
 *.bin
 .DS_Store

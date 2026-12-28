@@ -9,6 +9,9 @@ web/vite.config.d.ts
 /backups/
 /detector/.venv/
 /detector/__pycache__/
+/detector/finetune/data/
+/detector/finetune/outputs/
+/detector/finetune/models/
 **/__pycache__/
 **/.pytest_cache/
 /server/eval-bench-data/**/out/

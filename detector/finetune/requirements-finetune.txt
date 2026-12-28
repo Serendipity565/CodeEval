@@ -1,0 +1,8 @@
+# Extra dependencies for CodeContests sampling, baseline evaluation, and LoRA fine-tuning.
+# Base inference dependencies (torch, transformers, huggingface-hub, numpy, PyYAML) are in ../requirements.txt.
+datasets>=2.20.0,<4.0.0
+pyarrow>=15.0.0
+peft>=0.13.0
+accelerate>=1.0.0
+scikit-learn>=1.5.0
+tqdm>=4.66.0
