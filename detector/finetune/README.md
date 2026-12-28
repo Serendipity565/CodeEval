@@ -77,8 +77,8 @@ uv run python sample_codecontests.py `
 
 脚本默认自动读取 `../../server/config.yaml` 中的 `deepseek.base_url` 与 `deepseek.api_key`（也可通过 `$env:MAAS_BASE_URL` / `$env:MAAS_API_KEY` 覆盖）。
 
-- **Seen 模型（训练/验证 + 测试 Seen）**：`deepseek-v4.1-flash-1214`, `qwen3-coder-flash`, `ZHIPU/GLM-5.3-Flash`, `kimi/kimi-k2.7-code-highspeed`
-- **Unseen 模型（仅测试集）**：`MiniMax/MiniMax-M4`, `stepfun/step-5`
+- **Seen 模型（训练/验证 + 测试 Seen）**：`deepseek-v4.1-flash-1214`, `qwen3-coder-flash`, `glm-5.3`, `kimi-k2.7-code`
+- **Unseen 模型（仅测试集）**：`MiniMax-M2.5`, `deepseek-v4-pro`
 
 ```powershell
 # 先跑 20 条冒烟测试，确认 6 个模型都能正常返回代码：

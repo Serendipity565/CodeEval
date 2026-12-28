@@ -53,12 +53,12 @@ DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "data" / "codecontests_da
 DEFAULT_SEEN_MODELS = (
     "deepseek-v4.1-flash-1214",
     "qwen3-coder-flash",
-    "ZHIPU/GLM-5.3-Flash",
-    "kimi/kimi-k2.7-code-highspeed",
+    "glm-5.3",
+    "kimi-k2.7-code",
 )
 DEFAULT_UNSEEN_MODELS = (
-    "MiniMax/MiniMax-M4",
-    "stepfun/step-5",
+    "MiniMax-M2.5",
+    "deepseek-v4-pro",
 )
 SUPPORTED_LANGS = ("cpp", "python", "java")
 LANG_DISPLAY = {"cpp": "C++17", "python": "Python 3", "java": "Java"}
@@ -555,8 +555,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--max-tokens",
         type=int,
-        default=2048,
-        help="Max completion tokens per request (default: 2048).",
+        default=4096,
+        help="Max completion tokens per request (default: 4096).",
     )
     parser.add_argument(
         "--concurrency",
