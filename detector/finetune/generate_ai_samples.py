@@ -272,18 +272,36 @@ def call_chat_completion(
     max_tokens: int,
     timeout: float,
     max_retries: int,
+    models_omit_temperature: set[str] | None = None,
+    flag_lock: threading.Lock | None = None,
 ) -> tuple[str, str | None]:
     endpoint = base_url.rstrip("/") + "/chat/completions"
-    body = json.dumps({
-        "model": model,
-        "messages": messages,
-        "temperature": temperature,
-        "max_tokens": max_tokens,
-    }).encode("utf-8")
+
+    def should_send_temperature() -> bool:
+        if temperature < 0:
+            return False
+        if models_omit_temperature is None:
+            return True
+        if flag_lock is not None:
+            with flag_lock:
+                return model not in models_omit_temperature
+        return model not in models_omit_temperature
+
+    def build_body(send_temp: bool) -> bytes:
+        payload: dict[str, Any] = {
+            "model": model,
+            "messages": messages,
+            "max_tokens": max_tokens,
+        }
+        if send_temp:
+            payload["temperature"] = temperature
+        return json.dumps(payload).encode("utf-8")
 
     last_err = ""
     timeout_retries_used = 0
-    for attempt in range(max_retries + 1):
+    for attempt in range(max_retries + 2):
+        send_temp = should_send_temperature()
+        body = build_body(send_temp)
         req = urllib.request.Request(
             endpoint,
             data=body,
@@ -313,6 +331,15 @@ def call_chat_completion(
         except urllib.error.HTTPError as exc:
             err_body = exc.read().decode("utf-8", errors="replace")[:400]
             last_err = f"HTTP {exc.code}: {err_body}"
+            # If this model rejects custom temperature (e.g. kimi-k3.1-pro), omit it and retry.
+            if exc.code == 400 and send_temp and "temperature" in err_body.lower():
+                if models_omit_temperature is not None:
+                    if flag_lock is not None:
+                        with flag_lock:
+                            models_omit_temperature.add(model)
+                    else:
+                        models_omit_temperature.add(model)
+                continue
             if exc.code in (429, 500, 502, 503, 504) and attempt < max_retries:
                 backoff = min(30.0, (2.0 ** attempt) + random.uniform(0.2, 1.0))
                 time.sleep(backoff)
@@ -556,8 +583,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--temperature",
         type=float,
-        default=0.7,
-        help="Sampling temperature for LLM generation (default: 0.7 for natural diversity).",
+        default=1.0,
+        help="Sampling temperature for LLM generation (default: 1.0, unified across all models; pass <0 to omit).",
     )
     parser.add_argument(
         "--max-tokens",
@@ -701,6 +728,8 @@ def main() -> int:
     print(f"[info] Unseen models: {unseen_models}", flush=True)
 
     write_lock = threading.Lock()
+    flag_lock = threading.Lock()
+    models_omit_temperature: set[str] = set()
     counter = {"ok": 0, "err": 0, "dup": 0, "next_id": existing_count}
     start_ts = time.perf_counter()
 
@@ -731,6 +760,8 @@ def main() -> int:
                 max_tokens=args.max_tokens,
                 timeout=args.timeout,
                 max_retries=args.max_retries,
+                models_omit_temperature=models_omit_temperature,
+                flag_lock=flag_lock,
             )
             if finish_reason == "length":
                 raise RuntimeError("Generation truncated (finish_reason=length)")

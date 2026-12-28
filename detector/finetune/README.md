@@ -86,6 +86,7 @@ uv run python generate_ai_samples.py `
   --problems data/codecontests_human_400/problems.jsonl `
   --human-samples data/codecontests_human_400/human_samples.jsonl `
   --output-dir data/codecontests_dataset_400 `
+  --temperature 1.0 `
   --max-tokens 12288 `
   --timeout 180 `
   --concurrency 12 `
@@ -97,6 +98,7 @@ uv run python generate_ai_samples.py `
   --problems data/codecontests_human_400/problems.jsonl `
   --human-samples data/codecontests_human_400/human_samples.jsonl `
   --output-dir data/codecontests_dataset_400 `
+  --temperature 1.0 `
   --max-tokens 12288 `
   --timeout 180 `
   --concurrency 12
