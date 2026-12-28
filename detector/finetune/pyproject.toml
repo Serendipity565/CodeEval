@@ -7,7 +7,7 @@ dependencies = [
     "torch==2.6.0",
     "transformers==4.48.3",
     "huggingface-hub==0.28.1",
-    "numpy==1.26.4",
+    "numpy>=2.0.0,<3.0.0",
     "PyYAML==6.0.2",
     "fastapi==0.115.6",
     "pydantic==2.10.4",

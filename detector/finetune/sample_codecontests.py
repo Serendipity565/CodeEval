@@ -247,11 +247,12 @@ def iter_dataset_rows(
 ) -> Iterable[tuple[str, int, dict[str, Any]]]:
     try:
         from datasets import load_dataset
-    except ImportError as exc:
-        raise RuntimeError(
-            "Missing dependency `datasets`. Install with: "
-            "pip install -r detector/finetune/requirements-finetune.txt"
-        ) from exc
+    except ModuleNotFoundError as exc:
+        if exc.name == "datasets":
+            raise RuntimeError(
+                "Missing dependency `datasets`. Run `uv sync` in detector/finetune/."
+            ) from exc
+        raise
 
     if local_parquet_dir is not None:
         if not local_parquet_dir.is_dir():
