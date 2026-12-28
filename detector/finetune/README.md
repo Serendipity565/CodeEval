@@ -77,17 +77,19 @@ uv run python sample_codecontests.py `
 
 脚本默认自动读取 `../../server/config.yaml` 中的 `deepseek.base_url` 与 `deepseek.api_key`（也可通过 `$env:MAAS_BASE_URL` / `$env:MAAS_API_KEY` 覆盖）。
 
-- **Seen 模型（训练/验证 + 测试 Seen）**：`deepseek-v4.1-flash-1214`, `qwen3-coder-flash`, `glm-5.3`, `kimi-k2.7-code`
+- **Seen 模型（训练/验证 + 测试 Seen，4 个家族最新代）**：`deepseek-v4.1-flash-1214`, `qwen4-35b-a3b`, `glm-5.4`, `kimi-k3.1-pro`
 - **Unseen 模型（仅测试集）**：`MiniMax-M2.5`, `deepseek-v4-pro`
 
 ```powershell
-# 先跑 20 条冒烟测试，确认 6 个模型都能正常返回代码：
+# 先跑 12 条冒烟测试，确认 4 个 Seen 新模型都能正常返回代码：
 uv run python generate_ai_samples.py `
   --problems data/codecontests_human_400/problems.jsonl `
   --human-samples data/codecontests_human_400/human_samples.jsonl `
   --output-dir data/codecontests_dataset_400 `
-  --concurrency 6 `
-  --limit-tasks 20 `
+  --max-tokens 12288 `
+  --timeout 180 `
+  --concurrency 12 `
+  --limit-tasks 12 `
   --skip-merge
 
 # 冒烟通过后跑全量（支持随时中断、重跑自动续传，跑完自动生成 train/val/test.jsonl）：
@@ -95,7 +97,9 @@ uv run python generate_ai_samples.py `
   --problems data/codecontests_human_400/problems.jsonl `
   --human-samples data/codecontests_human_400/human_samples.jsonl `
   --output-dir data/codecontests_dataset_400 `
-  --concurrency 6
+  --max-tokens 12288 `
+  --timeout 180 `
+  --concurrency 12
 ```
 
 ---

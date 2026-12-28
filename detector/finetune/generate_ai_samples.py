@@ -52,9 +52,9 @@ DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "data" / "codecontests_da
 
 DEFAULT_SEEN_MODELS = (
     "deepseek-v4.1-flash-1214",
-    "qwen3-coder-flash",
-    "glm-5.3",
-    "kimi-k2.7-code",
+    "qwen4-35b-a3b",
+    "glm-5.4",
+    "kimi-k3.1-pro",
 )
 DEFAULT_UNSEEN_MODELS = (
     "MiniMax-M2.5",
@@ -272,38 +272,18 @@ def call_chat_completion(
     max_tokens: int,
     timeout: float,
     max_retries: int,
-    disable_thinking: bool = True,
-    models_no_thinking_flag: set[str] | None = None,
-    flag_lock: threading.Lock | None = None,
 ) -> tuple[str, str | None]:
     endpoint = base_url.rstrip("/") + "/chat/completions"
-
-    def should_send_disable_thinking() -> bool:
-        if not disable_thinking:
-            return False
-        if models_no_thinking_flag is None:
-            return True
-        if flag_lock is not None:
-            with flag_lock:
-                return model not in models_no_thinking_flag
-        return model not in models_no_thinking_flag
-
-    def build_body(send_flag: bool) -> bytes:
-        payload: dict[str, Any] = {
-            "model": model,
-            "messages": messages,
-            "temperature": temperature,
-            "max_tokens": max_tokens,
-        }
-        if send_flag:
-            payload["enable_thinking"] = False
-        return json.dumps(payload).encode("utf-8")
+    body = json.dumps({
+        "model": model,
+        "messages": messages,
+        "temperature": temperature,
+        "max_tokens": max_tokens,
+    }).encode("utf-8")
 
     last_err = ""
     timeout_retries_used = 0
-    for attempt in range(max_retries + 2):
-        send_flag = should_send_disable_thinking()
-        body = build_body(send_flag)
+    for attempt in range(max_retries + 1):
         req = urllib.request.Request(
             endpoint,
             data=body,
@@ -333,15 +313,6 @@ def call_chat_completion(
         except urllib.error.HTTPError as exc:
             err_body = exc.read().decode("utf-8", errors="replace")[:400]
             last_err = f"HTTP {exc.code}: {err_body}"
-            # If this model rejects `enable_thinking`, remember and retry cleanly without it.
-            if exc.code == 400 and send_flag and "thinking" in err_body.lower():
-                if models_no_thinking_flag is not None:
-                    if flag_lock is not None:
-                        with flag_lock:
-                            models_no_thinking_flag.add(model)
-                    else:
-                        models_no_thinking_flag.add(model)
-                continue
             if exc.code in (429, 500, 502, 503, 504) and attempt < max_retries:
                 backoff = min(30.0, (2.0 ** attempt) + random.uniform(0.2, 1.0))
                 time.sleep(backoff)
@@ -591,32 +562,26 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--max-tokens",
         type=int,
-        default=4096,
-        help="Max completion tokens per request (default: 4096).",
+        default=12288,
+        help="Max completion tokens per request (default: 12288).",
     )
     parser.add_argument(
         "--concurrency",
         type=int,
-        default=6,
-        help="Parallel API worker threads (default: 6).",
+        default=12,
+        help="Parallel API worker threads (default: 12).",
     )
     parser.add_argument(
         "--timeout",
         type=float,
-        default=90.0,
-        help="Per-request HTTP timeout in seconds (default: 90).",
+        default=180.0,
+        help="Per-request HTTP timeout in seconds (default: 180).",
     )
     parser.add_argument(
         "--max-retries",
         type=int,
         default=3,
         help="Max retries on transient errors (default: 3).",
-    )
-    parser.add_argument(
-        "--disable-thinking",
-        action=argparse.BooleanOptionalAction,
-        default=True,
-        help="Send `enable_thinking: false` to avoid slow reasoning chains & length truncation (auto-falls back on HTTP 400; default: True).",
     )
     parser.add_argument(
         "--min-chars",
@@ -647,6 +612,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
         type=int,
         default=42,
         help="Deterministic random seed (default: 42).",
+    )
+    parser.add_argument(
+        "--log-every",
+        type=int,
+        default=1,
+        help="Print progress every N completed tasks (default: 1 = print every task immediately).",
     )
     return parser
 
@@ -730,16 +701,25 @@ def main() -> int:
     print(f"[info] Unseen models: {unseen_models}", flush=True)
 
     write_lock = threading.Lock()
-    flag_lock = threading.Lock()
-    models_no_thinking_flag: set[str] = set()
     counter = {"ok": 0, "err": 0, "dup": 0, "next_id": existing_count}
     start_ts = time.perf_counter()
 
-    def run_task(task: dict[str, Any]) -> None:
+    def format_duration(seconds: float) -> str:
+        secs = max(0, int(round(seconds)))
+        h, rem = divmod(secs, 3600)
+        m, s = divmod(rem, 60)
+        if h > 0:
+            return f"{h}h{m:02d}m{s:02d}s"
+        if m > 0:
+            return f"{m}m{s:02d}s"
+        return f"{s}s"
+
+    def run_task(task: dict[str, Any]) -> dict[str, Any]:
         prob = task["problem"]
         lang = task["language"]
         model = task["model"]
         style = task["style"]
+        t0 = time.perf_counter()
         messages = build_messages(prob, lang, style)
         try:
             raw_reply, finish_reason = call_chat_completion(
@@ -751,9 +731,6 @@ def main() -> int:
                 max_tokens=args.max_tokens,
                 timeout=args.timeout,
                 max_retries=args.max_retries,
-                disable_thinking=args.disable_thinking,
-                models_no_thinking_flag=models_no_thinking_flag,
-                flag_lock=flag_lock,
             )
             if finish_reason == "length":
                 raise RuntimeError("Generation truncated (finish_reason=length)")
@@ -767,7 +744,16 @@ def main() -> int:
             with write_lock:
                 if digest in seen_hashes:
                     counter["dup"] += 1
-                    return
+                    return {
+                        "status": "DUP",
+                        "problem_id": prob["problem_id"],
+                        "language": lang,
+                        "model": model,
+                        "style": style,
+                        "code_len": len(code),
+                        "task_sec": time.perf_counter() - t0,
+                        "error": None,
+                    }
                 seen_hashes.add(digest)
                 counter["next_id"] += 1
                 sample_id = f"A{counter['next_id']:05d}"
@@ -795,7 +781,18 @@ def main() -> int:
                 with ai_path.open("a", encoding="utf-8") as fh:
                     fh.write(json.dumps(record, ensure_ascii=False) + "\n")
                 counter["ok"] += 1
+            return {
+                "status": "OK",
+                "problem_id": prob["problem_id"],
+                "language": lang,
+                "model": model,
+                "style": style,
+                "code_len": len(code),
+                "task_sec": time.perf_counter() - t0,
+                "error": None,
+            }
         except Exception as exc:
+            err_msg = str(exc)
             with write_lock:
                 err_rec = {
                     "task_key": task["task_key"],
@@ -803,25 +800,48 @@ def main() -> int:
                     "language": lang,
                     "model": model,
                     "style": style,
-                    "error": str(exc),
+                    "error": err_msg,
                     "failed_at": datetime.now(timezone.utc).isoformat(),
                 }
                 with err_path.open("a", encoding="utf-8") as fh:
                     fh.write(json.dumps(err_rec, ensure_ascii=False) + "\n")
                 counter["err"] += 1
+            return {
+                "status": "ERR",
+                "problem_id": prob["problem_id"],
+                "language": lang,
+                "model": model,
+                "style": style,
+                "code_len": 0,
+                "task_sec": time.perf_counter() - t0,
+                "error": err_msg,
+            }
 
     if pending:
         done = 0
+        total_pending = len(pending)
+        log_every = max(1, args.log_every)
         with ThreadPoolExecutor(max_workers=max(1, args.concurrency)) as pool:
             futures = [pool.submit(run_task, t) for t in pending]
             for fut in as_completed(futures):
-                fut.result()
+                info = fut.result()
                 done += 1
-                if done % 20 == 0 or done == len(pending):
+                should_log = (done % log_every == 0) or (done == total_pending) or (info["status"] == "ERR")
+                if should_log:
                     elapsed = time.perf_counter() - start_ts
+                    pct = 100.0 * done / total_pending
+                    eta_sec = (elapsed / done) * (total_pending - done) if done > 0 else 0.0
+                    detail = (
+                        f"len={info['code_len']}"
+                        if info["status"] != "ERR"
+                        else f"-> {info['error'][:90]}"
+                    )
                     print(
-                        f"[progress] {done}/{len(pending)} "
-                        f"(ok={counter['ok']}, dup={counter['dup']}, err={counter['err']}, {elapsed:.1f}s)",
+                        f"[{done}/{total_pending} {pct:5.1f}%] {info['status']:<3} "
+                        f"{info['problem_id']} {info['language']:<6} {info['model']} ({info['style']}) "
+                        f"{info['task_sec']:.1f}s {detail} | "
+                        f"ok={counter['ok']} dup={counter['dup']} err={counter['err']} | "
+                        f"ETA {format_duration(eta_sec)}",
                         flush=True,
                     )
 
