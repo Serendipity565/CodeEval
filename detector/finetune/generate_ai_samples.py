@@ -272,17 +272,38 @@ def call_chat_completion(
     max_tokens: int,
     timeout: float,
     max_retries: int,
+    disable_thinking: bool = True,
+    models_no_thinking_flag: set[str] | None = None,
+    flag_lock: threading.Lock | None = None,
 ) -> tuple[str, str | None]:
     endpoint = base_url.rstrip("/") + "/chat/completions"
-    body = json.dumps({
-        "model": model,
-        "messages": messages,
-        "temperature": temperature,
-        "max_tokens": max_tokens,
-    }).encode("utf-8")
+
+    def should_send_disable_thinking() -> bool:
+        if not disable_thinking:
+            return False
+        if models_no_thinking_flag is None:
+            return True
+        if flag_lock is not None:
+            with flag_lock:
+                return model not in models_no_thinking_flag
+        return model not in models_no_thinking_flag
+
+    def build_body(send_flag: bool) -> bytes:
+        payload: dict[str, Any] = {
+            "model": model,
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+        }
+        if send_flag:
+            payload["enable_thinking"] = False
+        return json.dumps(payload).encode("utf-8")
 
     last_err = ""
-    for attempt in range(max_retries + 1):
+    timeout_retries_used = 0
+    for attempt in range(max_retries + 2):
+        send_flag = should_send_disable_thinking()
+        body = build_body(send_flag)
         req = urllib.request.Request(
             endpoint,
             data=body,
@@ -312,7 +333,15 @@ def call_chat_completion(
         except urllib.error.HTTPError as exc:
             err_body = exc.read().decode("utf-8", errors="replace")[:400]
             last_err = f"HTTP {exc.code}: {err_body}"
-            # Retry transient rate limits and 5xx errors
+            # If this model rejects `enable_thinking`, remember and retry cleanly without it.
+            if exc.code == 400 and send_flag and "thinking" in err_body.lower():
+                if models_no_thinking_flag is not None:
+                    if flag_lock is not None:
+                        with flag_lock:
+                            models_no_thinking_flag.add(model)
+                    else:
+                        models_no_thinking_flag.add(model)
+                continue
             if exc.code in (429, 500, 502, 503, 504) and attempt < max_retries:
                 backoff = min(30.0, (2.0 ** attempt) + random.uniform(0.2, 1.0))
                 time.sleep(backoff)
@@ -320,6 +349,13 @@ def call_chat_completion(
             raise RuntimeError(last_err) from exc
         except Exception as exc:
             last_err = str(exc)
+            is_timeout = "timed out" in last_err.lower()
+            if is_timeout:
+                if timeout_retries_used < 1 and attempt < max_retries:
+                    timeout_retries_used += 1
+                    time.sleep(1.0)
+                    continue
+                raise RuntimeError(last_err) from exc
             if attempt < max_retries:
                 backoff = min(20.0, (1.5 ** attempt) + random.uniform(0.2, 1.0))
                 time.sleep(backoff)
@@ -577,6 +613,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Max retries on transient errors (default: 3).",
     )
     parser.add_argument(
+        "--disable-thinking",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Send `enable_thinking: false` to avoid slow reasoning chains & length truncation (auto-falls back on HTTP 400; default: True).",
+    )
+    parser.add_argument(
         "--min-chars",
         type=int,
         default=50,
@@ -688,6 +730,8 @@ def main() -> int:
     print(f"[info] Unseen models: {unseen_models}", flush=True)
 
     write_lock = threading.Lock()
+    flag_lock = threading.Lock()
+    models_no_thinking_flag: set[str] = set()
     counter = {"ok": 0, "err": 0, "dup": 0, "next_id": existing_count}
     start_ts = time.perf_counter()
 
@@ -707,6 +751,9 @@ def main() -> int:
                 max_tokens=args.max_tokens,
                 timeout=args.timeout,
                 max_retries=args.max_retries,
+                disable_thinking=args.disable_thinking,
+                models_no_thinking_flag=models_no_thinking_flag,
+                flag_lock=flag_lock,
             )
             if finish_reason == "length":
                 raise RuntimeError("Generation truncated (finish_reason=length)")
