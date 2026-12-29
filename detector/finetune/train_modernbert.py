@@ -32,6 +32,8 @@ import random
 import statistics
 import sys
 import time
+import urllib.parse
+import urllib.request
 from typing import Any
 
 # Auto-fallback to a writable local cache if default ~/.cache/huggingface has permission issues on Windows.
@@ -66,6 +68,7 @@ OVERLAP = 64
 PROJECTION_DIM = 256
 MODERNBERT_LORA_TARGETS = ("Wqkv", "Wo", "Wi")
 DEFAULT_DATA_DIR = Path(__file__).resolve().parent / "data" / "droidcollection_binary"
+DEFAULT_ENCODER_CACHE_DIR = Path(__file__).resolve().parent / "models" / "modernbert-base"
 DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "outputs" / "modernbert_droidcollection_v1"
 
 # Standard metadata columns preserved across Parquet / JSONL inputs
@@ -357,22 +360,170 @@ def verify_tokenizer_special_tokens(tokenizer: Any) -> tuple[int, int, int]:
     return int(cls_id), int(sep_id), int(pad_id)
 
 
+REQUIRED_ENCODER_FILES = (
+    "config.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "special_tokens_map.json",
+)
+
+
+def _direct_download_model_file(
+    repo_id: str,
+    revision: str,
+    filename: str,
+    dest: Path,
+    max_retries: int = 4,
+) -> None:
+    """Direct resumable HTTP GET download for model files when hf-mirror omits ETag headers."""
+    endpoint = os.environ.get("HF_ENDPOINT", "https://huggingface.co").rstrip("/")
+    encoded_file = "/".join(urllib.parse.quote(part, safe="") for part in filename.split("/"))
+    url = f"{endpoint}/{repo_id}/resolve/{urllib.parse.quote(revision, safe='')}/{encoded_file}"
+    token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    part_path = dest.with_suffix(dest.suffix + ".part")
+
+    for attempt in range(1, max_retries + 1):
+        existing = part_path.stat().st_size if part_path.is_file() else 0
+        headers = {"User-Agent": "codeeval-train-modernbert/1.0"}
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        if existing > 0:
+            headers["Range"] = f"bytes={existing}-"
+
+        req = urllib.request.Request(url, headers=headers, method="GET")
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                status = getattr(resp, "status", 200)
+                mode = "ab" if (existing > 0 and status == 206) else "wb"
+                if mode == "wb":
+                    existing = 0
+                content_len = resp.headers.get("Content-Length")
+                total = (existing + int(content_len)) if content_len and content_len.isdigit() else None
+
+                downloaded = existing
+                t0 = time.perf_counter()
+                last_log = t0
+                with part_path.open(mode) as fh:
+                    while True:
+                        chunk = resp.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        fh.write(chunk)
+                        downloaded += len(chunk)
+                        now = time.perf_counter()
+                        if now - last_log >= 2.0:
+                            mb = downloaded / (1024 * 1024)
+                            speed = (downloaded - existing) / max(1e-6, now - t0) / (1024 * 1024)
+                            if total:
+                                pct = 100.0 * downloaded / total
+                                print(
+                                    f"  [download] {filename}: {mb:.1f}/{total / (1024 * 1024):.1f} MB "
+                                    f"({pct:.1f}%, {speed:.1f} MB/s)",
+                                    flush=True,
+                                )
+                            else:
+                                print(f"  [download] {filename}: {mb:.1f} MB ({speed:.1f} MB/s)", flush=True)
+                            last_log = now
+
+            if dest.suffix == ".json":
+                json.loads(part_path.read_text(encoding="utf-8"))
+            elif part_path.stat().st_size < 1024:
+                raise RuntimeError(f"Downloaded {filename} looks too small ({part_path.stat().st_size} bytes)")
+            part_path.replace(dest)
+            print(f"  [ok] {filename} ({dest.stat().st_size / (1024 * 1024):.2f} MB)", flush=True)
+            return
+        except Exception as exc:
+            if attempt >= max_retries:
+                raise RuntimeError(f"Failed direct download of {url}: {exc}") from exc
+            wait = min(30, 2 ** attempt)
+            print(f"  [retry {attempt}/{max_retries}] {filename} failed ({exc}); waiting {wait}s...", flush=True)
+            time.sleep(wait)
+
+
+def ensure_local_encoder(encoder_repo: str, encoder_revision: str, cache_dir: Path) -> Path:
+    """Ensure base ModernBERT weights/tokenizer exist locally (handles hf-mirror ETag omission)."""
+    repo_as_path = Path(encoder_repo)
+    if repo_as_path.is_dir() and (repo_as_path / "config.json").is_file():
+        return repo_as_path
+
+    def is_ready(directory: Path) -> bool:
+        has_meta = all((directory / f).is_file() and (directory / f).stat().st_size > 0 for f in REQUIRED_ENCODER_FILES)
+        has_weights = (
+            ((directory / "model.safetensors").is_file() and (directory / "model.safetensors").stat().st_size > 1024)
+            or ((directory / "pytorch_model.bin").is_file() and (directory / "pytorch_model.bin").stat().st_size > 1024)
+        )
+        return has_meta and has_weights
+
+    if is_ready(cache_dir):
+        print(f"[info] Using cached base encoder in {cache_dir}", flush=True)
+        return cache_dir
+
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    # Discover weight filename (prefer model.safetensors)
+    weight_file = "model.safetensors"
+    try:
+        from huggingface_hub import HfApi
+        files = set(HfApi().list_repo_files(repo_id=encoder_repo, revision=encoder_revision))
+        if "model.safetensors" in files:
+            weight_file = "model.safetensors"
+        elif "pytorch_model.bin" in files:
+            weight_file = "pytorch_model.bin"
+    except Exception:
+        pass
+
+    target_files = [*REQUIRED_ENCODER_FILES, weight_file]
+    print(f"[info] Downloading {encoder_repo}@{encoder_revision} to {cache_dir}...", flush=True)
+    try:
+        from huggingface_hub import hf_hub_download
+        for fname in target_files:
+            dest = cache_dir / fname
+            if dest.is_file() and dest.stat().st_size > 0:
+                continue
+            try:
+                hf_hub_download(
+                    repo_id=encoder_repo,
+                    revision=encoder_revision,
+                    filename=fname,
+                    local_dir=str(cache_dir),
+                )
+            except Exception as exc:
+                print(
+                    f"  [warn] huggingface_hub download failed for {fname} ({type(exc).__name__}); "
+                    "falling back to direct resumable HTTP download...",
+                    flush=True,
+                )
+                _direct_download_model_file(encoder_repo, encoder_revision, fname, dest)
+    except ImportError:
+        for fname in target_files:
+            dest = cache_dir / fname
+            if not (dest.is_file() and dest.stat().st_size > 0):
+                _direct_download_model_file(encoder_repo, encoder_revision, fname, dest)
+
+    if not is_ready(cache_dir):
+        raise RuntimeError(f"Base encoder download in {cache_dir} is incomplete.")
+    return cache_dir
+
+
 def build_modernbert_model(
     encoder_repo: str,
     encoder_revision: str,
+    encoder_cache_dir: Path,
     finetune_mode: str,
     lora_r: int,
     lora_alpha: int,
     lora_dropout: float,
     grad_checkpointing: bool,
 ) -> tuple[ModernBertBinaryClassifier, Any, bool]:
-    print(f"[info] Loading {encoder_repo} (revision={encoder_revision})...", flush=True)
-    tokenizer = AutoTokenizer.from_pretrained(encoder_repo, revision=encoder_revision, use_fast=True)
-    config = AutoConfig.from_pretrained(encoder_repo, revision=encoder_revision)
+    local_dir = ensure_local_encoder(encoder_repo, encoder_revision, encoder_cache_dir)
+    print(f"[info] Loading {encoder_repo} from {local_dir}...", flush=True)
+    tokenizer = AutoTokenizer.from_pretrained(local_dir, local_files_only=True, use_fast=True)
+    config = AutoConfig.from_pretrained(local_dir, local_files_only=True)
     config.reference_compile = False
     encoder = AutoModel.from_pretrained(
-        encoder_repo,
-        revision=encoder_revision,
+        local_dir,
+        local_files_only=True,
         config=config,
         attn_implementation="sdpa",
     )
@@ -918,8 +1069,14 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default=1,
         help="Repeat factor for --extra-data-dir train split when mixing domain data (default: 1).",
     )
-    parser.add_argument("--encoder-repo", default=ENCODER_REPO, help=f"Base encoder repo (default: {ENCODER_REPO}).")
+    parser.add_argument("--encoder-repo", default=ENCODER_REPO, help=f"Base encoder repo or local path (default: {ENCODER_REPO}).")
     parser.add_argument("--encoder-revision", default=ENCODER_REVISION, help=f"Pinned encoder revision (default: {ENCODER_REVISION}).")
+    parser.add_argument(
+        "--encoder-cache-dir",
+        type=Path,
+        default=DEFAULT_ENCODER_CACHE_DIR,
+        help=f"Local cache directory for downloaded ModernBERT-base weights (default: {DEFAULT_ENCODER_CACHE_DIR}).",
+    )
     parser.add_argument(
         "--finetune-mode",
         choices=("full", "lora"),
@@ -1106,6 +1263,7 @@ def main() -> int:
     model, tokenizer, is_lora = build_modernbert_model(
         encoder_repo=args.encoder_repo,
         encoder_revision=args.encoder_revision,
+        encoder_cache_dir=args.encoder_cache_dir,
         finetune_mode=args.finetune_mode,
         lora_r=args.lora_r,
         lora_alpha=args.lora_alpha,
