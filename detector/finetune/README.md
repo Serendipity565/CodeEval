@@ -33,9 +33,10 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 # 2. 进入 finetune 目录
 cd SourceCode\detector\finetune
 
-# 3. 国内建议先设 PyPI 与 Hugging Face 镜像
+# 3. 国内建议先设 PyPI、Hugging Face 镜像与本地可写缓存目录（避免 Windows C:\Users\...\.cache 权限问题）
 $env:UV_DEFAULT_INDEX="https://pypi.tuna.tsinghua.edu.cn/simple"
 $env:HF_ENDPOINT="https://hf-mirror.com"
+$env:HF_HOME="$PWD\.hf_cache"
 
 # 4. 一键同步独立 Python 3.11 + CUDA 12.4 PyTorch + 全部依赖
 uv sync

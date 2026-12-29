@@ -23,11 +23,29 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import random
 import re
 import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from typing import Any
+
+# Auto-fallback to a writable local cache if default ~/.cache/huggingface has permission issues on Windows.
+if not os.environ.get("HF_HOME"):
+    _default_hf = Path.home() / ".cache" / "huggingface"
+    try:
+        _default_hf.mkdir(parents=True, exist_ok=True)
+        _probe = _default_hf / ".codeeval_write_test"
+        _probe.write_text("ok", encoding="utf-8")
+        _probe.unlink(missing_ok=True)
+    except OSError:
+        _local_cache = Path(__file__).resolve().parent / ".hf_cache"
+        _local_cache.mkdir(parents=True, exist_ok=True)
+        os.environ["HF_HOME"] = str(_local_cache)
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -203,9 +221,75 @@ def normalize_split_value(val: Any) -> str | None:
     return None
 
 
+def _direct_download_parquet(dataset_repo: str, rel_path: str, dest: Path, max_retries: int = 4) -> None:
+    """Direct resumable HTTP GET fallback when hf-mirror omits ETag/X-Linked-Etag headers."""
+    endpoint = os.environ.get("HF_ENDPOINT", "https://huggingface.co").rstrip("/")
+    encoded_rel = "/".join(urllib.parse.quote(part, safe="") for part in rel_path.split("/"))
+    url = f"{endpoint}/datasets/{dataset_repo}/resolve/main/{encoded_rel}"
+    token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    part_path = dest.with_suffix(dest.suffix + ".part")
+
+    for attempt in range(1, max_retries + 1):
+        existing = part_path.stat().st_size if part_path.is_file() else 0
+        headers = {"User-Agent": "codeeval-prepare-droidcollection/1.0"}
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        if existing > 0:
+            headers["Range"] = f"bytes={existing}-"
+
+        req = urllib.request.Request(url, headers=headers, method="GET")
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                status = getattr(resp, "status", 200)
+                mode = "ab" if (existing > 0 and status == 206) else "wb"
+                if mode == "wb":
+                    existing = 0
+                content_len = resp.headers.get("Content-Length")
+                total = (existing + int(content_len)) if content_len and content_len.isdigit() else None
+
+                downloaded = existing
+                t0 = time.perf_counter()
+                last_log = t0
+                with part_path.open(mode) as fh:
+                    while True:
+                        chunk = resp.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        fh.write(chunk)
+                        downloaded += len(chunk)
+                        now = time.perf_counter()
+                        if now - last_log >= 2.0:
+                            mb = downloaded / (1024 * 1024)
+                            speed = (downloaded - existing) / max(1e-6, now - t0) / (1024 * 1024)
+                            if total:
+                                pct = 100.0 * downloaded / total
+                                print(
+                                    f"  [download] {rel_path}: {mb:.1f}/{total / (1024 * 1024):.1f} MB "
+                                    f"({pct:.1f}%, {speed:.1f} MB/s)",
+                                    flush=True,
+                                )
+                            else:
+                                print(f"  [download] {rel_path}: {mb:.1f} MB ({speed:.1f} MB/s)", flush=True)
+                            last_log = now
+
+            # Verify valid Parquet magic/footer before replacing destination
+            pq.ParquetFile(part_path)
+            part_path.replace(dest)
+            print(f"  [ok] {rel_path} ({dest.stat().st_size / (1024 * 1024):.1f} MB)", flush=True)
+            return
+        except Exception as exc:
+            if attempt >= max_retries:
+                raise RuntimeError(f"Failed direct download of {url}: {exc}") from exc
+            wait = min(30, 2 ** attempt)
+            print(f"  [retry {attempt}/{max_retries}] {rel_path} failed ({exc}); waiting {wait}s...", flush=True)
+            time.sleep(wait)
+
+
 def download_droidcollection(dataset_repo: str, raw_dir: Path, dry_run: bool) -> list[Path]:
     try:
-        from huggingface_hub import HfApi, snapshot_download
+        from huggingface_hub import HfApi, hf_hub_download
     except ImportError as exc:
         raise RuntimeError(
             "Missing dependency `huggingface_hub`. Run `uv sync` in detector/finetune first."
@@ -228,13 +312,37 @@ def download_droidcollection(dataset_repo: str, raw_dir: Path, dry_run: bool) ->
         return []
 
     raw_dir.mkdir(parents=True, exist_ok=True)
-    snapshot_download(
-        repo_id=dataset_repo,
-        repo_type="dataset",
-        local_dir=str(raw_dir),
-        allow_patterns=repo_files,
-    )
-    return sorted(raw_dir / rel for rel in repo_files)
+    local_paths: list[Path] = []
+    for idx, rel in enumerate(repo_files, start=1):
+        dest = raw_dir / rel
+        if dest.is_file() and dest.stat().st_size > 0:
+            try:
+                pq.ParquetFile(dest)
+                print(f"[cache {idx}/{len(repo_files)}] Valid local file: {rel}", flush=True)
+                local_paths.append(dest)
+                continue
+            except Exception:
+                dest.unlink(missing_ok=True)
+
+        print(f"[fetch {idx}/{len(repo_files)}] Downloading {rel}...", flush=True)
+        try:
+            hf_hub_download(
+                repo_id=dataset_repo,
+                repo_type="dataset",
+                filename=rel,
+                local_dir=str(raw_dir),
+            )
+            pq.ParquetFile(dest)
+            print(f"  [ok] {rel} ({dest.stat().st_size / (1024 * 1024):.1f} MB)", flush=True)
+        except Exception as exc:
+            print(
+                f"  [warn] huggingface_hub download failed for {rel} ({type(exc).__name__}: {exc}); "
+                "falling back to direct resumable HTTP download...",
+                flush=True,
+            )
+            _direct_download_parquet(dataset_repo, rel, dest)
+        local_paths.append(dest)
+    return sorted(local_paths)
 
 
 def load_excluded_hashes(paths: list[Path]) -> tuple[set[bytes], set[bytes]]:

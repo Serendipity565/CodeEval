@@ -10,6 +10,7 @@ web/vite.config.d.ts
 /detector/.venv/
 /detector/__pycache__/
 /detector/finetune/.venv/
+/detector/finetune/.hf_cache/
 /detector/finetune/data/
 /detector/finetune/outputs/
 /detector/finetune/models/

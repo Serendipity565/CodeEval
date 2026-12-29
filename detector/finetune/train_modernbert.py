@@ -26,12 +26,26 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import random
 import statistics
 import sys
 import time
 from typing import Any
+
+# Auto-fallback to a writable local cache if default ~/.cache/huggingface has permission issues on Windows.
+if not os.environ.get("HF_HOME"):
+    _default_hf = Path.home() / ".cache" / "huggingface"
+    try:
+        _default_hf.mkdir(parents=True, exist_ok=True)
+        _probe = _default_hf / ".codeeval_write_test"
+        _probe.write_text("ok", encoding="utf-8")
+        _probe.unlink(missing_ok=True)
+    except OSError:
+        _local_cache = Path(__file__).resolve().parent / ".hf_cache"
+        _local_cache.mkdir(parents=True, exist_ok=True)
+        os.environ["HF_HOME"] = str(_local_cache)
 
 import pyarrow as pa
 import pyarrow.parquet as pq
