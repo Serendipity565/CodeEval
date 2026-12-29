@@ -1,7 +1,7 @@
 [project]
-name = "codeeval-droiddetect-finetune"
-version = "0.1.0"
-description = "CodeContests sampling, multi-LLM generation, baseline eval, and LoRA fine-tuning for CodeEval DroidDetect"
+name = "codeeval-modernbert-detector"
+version = "0.2.0"
+description = "DroidCollection preparation, ModernBERT-base binary fine-tuning with triplet loss, calibration, and offline evaluation for CodeEval"
 requires-python = ">=3.11,<3.13"
 dependencies = [
     "torch==2.6.0",

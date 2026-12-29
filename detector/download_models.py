@@ -26,7 +26,24 @@ def download(settings=None):
     manifest_path = root / "manifest.json"
     if manifest_path.exists():
         try:
-            if json.loads(manifest_path.read_text()) == expected and all(p.is_file() and p.stat().st_size > 0 for p in required):
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            ckpt_repo = (manifest.get("checkpoint") or {}).get("repo", "")
+            # Preserve any locally fine-tuned ModernBERT binary checkpoint mounted into /models.
+            if ckpt_repo and ckpt_repo != CHECKPOINT_REPO:
+                local_required = [
+                    root / "encoder" / "config.json",
+                    root / "droiddetect" / "config.json",
+                    root / "droiddetect" / "pytorch_model.bin",
+                    root / "droiddetect" / "tokenizer.json",
+                ]
+                if all(p.is_file() and p.stat().st_size > 0 for p in local_required):
+                    print(
+                        f"Local fine-tuned checkpoint detected ({ckpt_repo}: "
+                        f"{(manifest.get('checkpoint') or {}).get('revision', '')}); skipping remote download.",
+                        flush=True,
+                    )
+                    return
+            if manifest == expected and all(p.is_file() and p.stat().st_size > 0 for p in required):
                 print("Pinned model volume is complete; no network download needed.", flush=True)
                 return
         except (OSError, ValueError):

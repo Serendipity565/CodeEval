@@ -1,50 +1,35 @@
 # Model provenance
 
-This service adapts [DroidDetect](https://aclanthology.org/2025.emnlp-main.1593/),
-by Daniil Orel, Indraneil Paul, Iryna Gurevych and Preslav Nakov, for CodeEval inference.
-It uses **Base Binary**, not the four-class or Large checkpoint. Models are downloaded
-on the deployment host and are not committed to this repository.
+This service runs CodeEval's locally fine-tuned **ModernBERT-base binary code classifier**,
+following the detection methodology and resource suite of
+[Droid](https://aclanthology.org/2025.emnlp-main.1593/) (`arXiv:2507.10583`,
+by Daniil Orel, Indraneil Paul, Iryna Gurevych, and Preslav Nakov).
 
-| Artifact | Source | Pinned revision |
-| --- | --- | --- |
-| Encoder architecture config only | [answerdotai/ModernBERT-base](https://huggingface.co/answerdotai/ModernBERT-base) | `8949b909ec900327062f0ebf497f51aef5e6f0c8` |
-| Full fine-tuned encoder, binary head, tokenizer, model card | [project-droid/DroidDetect-Base-Binary](https://huggingface.co/project-droid/DroidDetect-Base-Binary) | `4328ba9443dd870cf7b645571ab9a96e5eed4c2a` |
+Models and training datasets are not committed to this repository.
 
-Both upstream model repositories declare Apache-2.0. The checkpoint model card is
-retained with the artifacts. Applicable upstream terms govern those artifacts.
-The pretrained encoder weights are not separately downloaded: the classifier state
-dictionary already contains the full fine-tuned encoder.
+| Artifact | Source | License | Role |
+| --- | --- | --- | --- |
+| Base bidirectional encoder | [answerdotai/ModernBERT-base](https://huggingface.co/answerdotai/ModernBERT-base) (`8949b909ec900327062f0ebf497f51aef5e6f0c8`) | Apache-2.0 | Backbone fine-tuned directly into a binary classifier |
+| Training dataset | [project-droid/DroidCollection](https://huggingface.co/datasets/project-droid/DroidCollection) | Apache-2.0 | Full multi-language, multi-model code corpus mapped to binary (`0=HUMAN`, `1=AI`) |
+| External zero-shot baseline (optional) | [project-droid/DroidDetect-Base-Binary](https://huggingface.co/project-droid/DroidDetect-Base-Binary) (`4328ba9443dd870cf7b645571ab9a96e5eed4c2a`) | Apache-2.0 | Retained only for backward-compatible offline baseline comparison |
 
-## Verified checkpoint differences
+## Architecture & calibration
 
-The pinned checkpoint's `text_projection` is **768 -> 256**, and its binary
-`classifier` is **256 -> 2**, despite the model card and custom config describing
-128 projection dimensions. CodeEval implements the actual tensor architecture.
-The state dictionary also contains `additional_loss.sentence_embedder.*` aliases
-of `text_encoder.*`. These are represented by a shared module, checked for tensor
-equality, and loaded with strict key/shape validation using `weights_only=True`.
-No training loss dependency or remote model code is executed.
+- Architecture: `ModernBERT-base` -> masked mean pooling -> `Linear(768, 256)` -> `ReLU` -> `Linear(256, 2)`.
+- Training objective: Cross-Entropy (with label smoothing and automatic class balancing)
+  plus `0.1 * BatchHardSoftMarginTripletLoss` on L2-normalized projected embeddings.
+- Calibration: Post-hoc scalar Temperature Scaling (`calibration.json`, $T > 0$) fitted on
+  the validation split and automatically applied by `engine.py` (`softmax(logits / T)[1]`).
+- Class convention: `0 = HUMAN_GENERATED`, `1 = AI_GENERATED` (merging machine-generated,
+  machine-refined, and adversarial machine-generated code).
 
-Inference uses mean pooling over each unpadded window, ReLU projection, and
-**softmax(logits)[1]**: class 0 is HUMAN_GENERATED, class 1 is MACHINE_GENERATED.
-This is not the former LLMSniffer sigmoid/reversed-score convention.
-The raw source, comments, docstrings, blank lines and original offsets are retained.
-One shared model handles Python, Java, C++ and Go; language aliases are normalized.
-
-## CodeEval adaptations and limits
+## CodeEval inference contract
 
 CodeEval uses at most 512 tokens including special tokens per window, a 64 content
-token overlap, and a weighted average based on newly covered tokens. The window
-limit stays conservative even though the base encoder supports longer inputs.
-Over-limit inputs fail explicitly instead of silently truncating. Runtime stays
-float32, one request and window at a time, with SDPA attention and no optional
-FlashAttention or torch.compile dependency. All inference artifacts load offline.
+token overlap, and a weighted average based on newly covered tokens. Over-limit inputs
+fail explicitly instead of silently truncating. Raw source, comments, docstrings, blank
+lines, and original offsets are retained. Runtime stays float32, one request and window
+at a time, with SDPA attention and offline local loading.
 
-Reports identify `droiddetect-binary-chunks-v1`, `raw-source-v1`, both pinned
-revisions, actual device/name and precision. Historical LLMSniffer reports remain
-readable and are not rewritten. Old model cache files are not used by this loader.
-CPU smoke tests verify loading, finite scores and complete source coverage; they
-are not accuracy benchmarks. Course-specific detection quality, long-code
-aggregation, short programs, Chinese comments and modern unseen generators still
-require independent labeled evaluation. A score is not a calibrated probability,
-AI-written line fraction, or evidence of authorship for individual lines.
+All detection scores serve solely as review-prioritization signals for instructors and
+never automatically deduct grades.

@@ -6,11 +6,10 @@ chat completions endpoint (reads `deepseek.base_url` and `deepseek.api_key` from
 `server/config.yaml` or `MAAS_BASE_URL` / `MAAS_API_KEY` env vars — never hardcodes keys),
 and builds balanced AI positive samples (`label=1`) with:
 
-  - Seen model families (used on train / val / test):
-      deepseek-v4.1-flash-1214, qwen3-coder-flash, ZHIPU/GLM-5.3-Flash,
-      kimi/kimi-k2.7-code-highspeed
-  - Unseen model families (held out strictly for test split generalization):
-      MiniMax/MiniMax-M4, stepfun/step-5
+  - Primary model families:
+      deepseek-v4.1-flash-1214, qwen4-35b-a3b, glm-5.4, kimi-k3.1-pro
+  - Extra held-out model families (for test split):
+      MiniMax-M2.5, deepseek-v4-pro
   - Three anti-shortcut styles:
       1. direct           : standard direct solution request
       2. concise_cp       : competitive-programming terse style, explicitly no comments
@@ -46,9 +45,9 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG_PATH = REPO_ROOT / "server" / "config.yaml"
-DEFAULT_PROBLEMS_PATH = Path(__file__).resolve().parent / "data" / "codecontests_human_400" / "problems.jsonl"
-DEFAULT_HUMAN_PATH = Path(__file__).resolve().parent / "data" / "codecontests_human_400" / "human_samples.jsonl"
-DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "data" / "codecontests_dataset_400"
+DEFAULT_PROBLEMS_PATH = Path(__file__).resolve().parent / "data" / "codecontests_test" / "problems.jsonl"
+DEFAULT_HUMAN_PATH = Path(__file__).resolve().parent / "data" / "codecontests_test" / "human_samples.jsonl"
+DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "data" / "codecontests_test_dataset"
 
 DEFAULT_SEEN_MODELS = (
     "deepseek-v4.1-flash-1214",

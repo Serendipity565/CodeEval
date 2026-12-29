@@ -77,9 +77,13 @@ func (c *LocalDetectorClient) Detect(ctx context.Context, language, code string)
 	if c.requiredDevice == "cpu" && local.Device != "cpu" {
 		return domain.AIDetection{}, fmt.Errorf("CPU detection was requested but the detector did not report CPU execution")
 	}
+	modelPrefix := "DroidDetect-Base-Binary/"
+	if strings.HasPrefix(local.CheckpointRevision, "modernbert-binary-") {
+		modelPrefix = "ModernBERT-Base-Binary/"
+	}
 	result := domain.AIDetection{
 		Status: "insufficient_evidence", Evidence: []domain.AIEvidence{}, LocalDetection: &local,
-		Model: "DroidDetect-Base-Binary/" + local.CheckpointRevision, ModelCalls: len(local.Chunks),
+		Model: modelPrefix + local.CheckpointRevision, ModelCalls: len(local.Chunks),
 		ScoringVersion: local.Version, GeneratedAt: time.Now().UTC(),
 		Summary: "没有可检测的非空白源码，未生成倾向分。",
 		Checks: []string{

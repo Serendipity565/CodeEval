@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline batch baseline evaluator for DroidDetect-Base-Binary (or fine-tuned checkpoints).
+"""Offline batch evaluator for CodeEval's local ModernBERT-base binary detector (or DroidDetect baseline).
 
 Supports two inference backends:
   1. --mode http  : Calls an already-running CodeEval `droiddetect` Docker container
@@ -192,6 +192,7 @@ class LocalDetectorClient:
         cpu_threads: int,
         max_chunks: int,
         download_if_missing: bool,
+        apply_calibration: bool = False,
     ) -> None:
         if str(DETECTOR_DIR) not in sys.path:
             sys.path.insert(0, str(DETECTOR_DIR))
@@ -217,9 +218,9 @@ class LocalDetectorClient:
                 raise FileNotFoundError(
                     f"Model artifacts not found in {model_dir}. "
                     "Pass --download-if-missing to download pinned DroidDetect weights, "
-                    "or use --mode http to call your running Docker container."
+                    "or point --model-dir to your exported ModernBERT model."
                 )
-        self.engine = Engine(settings)
+        self.engine = Engine(settings, apply_calibration=apply_calibration)
 
     def healthz(self) -> dict[str, Any]:
         info = self.engine.runtime_info()
@@ -341,7 +342,7 @@ def render_markdown_report(summary: dict[str, Any]) -> str:
     lines: list[str] = []
     meta = summary["meta"]
     overall = summary["overall"]
-    lines.append("# DroidDetect 基线评测报告")
+    lines.append("# 本地代码检测模型评测报告")
     lines.append("")
     lines.append(f"- 评测时间：`{meta['evaluated_at']}`")
     lines.append(f"- 输入文件：`{meta['input']}`")
@@ -467,13 +468,13 @@ def render_markdown_report(summary: dict[str, Any]) -> str:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Run offline batch baseline evaluation with DroidDetect-Base-Binary."
+        description="Run offline batch evaluation for local ModernBERT-base binary detector (or DroidDetect baseline)."
     )
     parser.add_argument(
         "--input",
         type=Path,
         default=DEFAULT_INPUT_PATH,
-        help=f"Input JSONL file (default: {DEFAULT_INPUT_PATH}).",
+        help=f"Input JSONL or Parquet file (default: {DEFAULT_INPUT_PATH}).",
     )
     parser.add_argument(
         "--output-dir",
@@ -577,30 +578,43 @@ def build_arg_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main() -> int:
-    args = build_arg_parser().parse_args()
-    if not args.input.is_file():
-        raise FileNotFoundError(f"Input JSONL not found: {args.input}")
-    if args.temperature <= 0:
-        raise ValueError("--temperature must be > 0")
-    effective_temp = args.temperature
-    if args.mode == "local" and args.use_model_calibration:
-        cal_path = args.model_dir / "calibration.json"
-        if cal_path.is_file():
-            cal_data = json.loads(cal_path.read_text(encoding="utf-8"))
-            if cal_data.get("temperature"):
-                effective_temp = float(cal_data["temperature"])
-                print(f"[info] Loaded calibrated temperature T={effective_temp} from {cal_path}", flush=True)
-
-    lang_filter = {normalize_language(x) for x in args.languages.split(",") if x.strip()}
+def load_eval_rows(
+    path: Path,
+    split_filter: str,
+    lang_filter: set[str],
+    default_label: int | None,
+    limit: int,
+) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
-    with args.input.open("r", encoding="utf-8") as fh:
+    if path.suffix.lower() == ".parquet":
+        import pyarrow.parquet as pq
+        table = pq.read_table(path)
+        cols = table.column_names
+        py_cols = {c: table.column(c).to_pylist() for c in cols}
+        for idx in range(table.num_rows):
+            obj = {c: py_cols[c][idx] for c in cols}
+            if split_filter != "all" and obj.get("dataset_split") != split_filter:
+                continue
+            lang = normalize_language(str(obj.get("language") or ""))
+            if lang_filter and lang not in lang_filter:
+                continue
+            obj["language"] = lang
+            if not obj.get("sample_id"):
+                obj["sample_id"] = f"ROW{idx + 1:05d}"
+            if obj.get("label") is None and default_label is not None:
+                obj["label"] = default_label
+            rows.append(obj)
+            if limit > 0 and len(rows) >= limit:
+                break
+        return rows
+
+    with path.open("r", encoding="utf-8") as fh:
         for idx, line in enumerate(fh, start=1):
             line = line.strip()
             if not line:
                 continue
             obj = json.loads(line)
-            if args.split_filter != "all" and obj.get("dataset_split") != args.split_filter:
+            if split_filter != "all" and obj.get("dataset_split") != split_filter:
                 continue
             lang = normalize_language(str(obj.get("language") or ""))
             if lang_filter and lang not in lang_filter:
@@ -608,11 +622,23 @@ def main() -> int:
             obj["language"] = lang
             if "sample_id" not in obj:
                 obj["sample_id"] = f"ROW{idx:05d}"
-            if "label" not in obj and args.default_label is not None:
-                obj["label"] = args.default_label
+            if "label" not in obj and default_label is not None:
+                obj["label"] = default_label
             rows.append(obj)
-            if args.limit > 0 and len(rows) >= args.limit:
+            if limit > 0 and len(rows) >= limit:
                 break
+    return rows
+
+
+def main() -> int:
+    args = build_arg_parser().parse_args()
+    if not args.input.is_file():
+        raise FileNotFoundError(f"Input file not found: {args.input}")
+    if args.temperature <= 0:
+        raise ValueError("--temperature must be > 0")
+
+    lang_filter = {normalize_language(x) for x in args.languages.split(",") if x.strip()}
+    rows = load_eval_rows(args.input, args.split_filter, lang_filter, args.default_label, args.limit)
 
     if not rows:
         raise RuntimeError("No samples matched the input file and filters.")
@@ -621,17 +647,39 @@ def main() -> int:
         token = args.token.strip() or derive_token_from_config(args.config)
         client: HttpDetectorClient | LocalDetectorClient = HttpDetectorClient(args.api_url, token)
     else:
+        # When --use-model-calibration is set, apply calibration directly inside Engine (on exact chunk logits).
         client = LocalDetectorClient(
             model_dir=args.model_dir,
             device=args.device,
             cpu_threads=args.cpu_threads,
             max_chunks=args.max_chunks,
             download_if_missing=args.download_if_missing,
+            apply_calibration=args.use_model_calibration,
         )
 
     runtime_info = client.healthz()
+    effective_temp = args.temperature
+    post_temp = args.temperature
+    if runtime_info.get("calibrationApplied") and runtime_info.get("temperature"):
+        engine_temp = float(runtime_info["temperature"])
+        print(f"[info] Engine applied model calibration.json temperature T={engine_temp}", flush=True)
+        if args.temperature == 1.0:
+            effective_temp = engine_temp
+            post_temp = 1.0  # Already scaled inside Engine; never double-scale.
+        else:
+            effective_temp = engine_temp * args.temperature
+            post_temp = args.temperature
+    elif args.mode == "local" and args.use_model_calibration:
+        cal_path = args.model_dir / "calibration.json"
+        if cal_path.is_file():
+            cal_data = json.loads(cal_path.read_text(encoding="utf-8"))
+            if cal_data.get("temperature"):
+                effective_temp = float(cal_data["temperature"])
+                post_temp = effective_temp
+                print(f"[info] Loaded calibrated temperature T={effective_temp} from {cal_path}", flush=True)
+
     print(f"[info] Connected ({args.mode}): {json.dumps(runtime_info, ensure_ascii=False)}", flush=True)
-    print(f"[info] Evaluating {len(rows)} samples (threshold={args.threshold}, T={effective_temp})...", flush=True)
+    print(f"[info] Evaluating {len(rows)} samples (threshold={args.threshold}, effective_T={effective_temp})...", flush=True)
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     predictions: list[dict[str, Any]] = []
@@ -650,7 +698,7 @@ def main() -> int:
             res = client.detect(code, lang)
             raw_score = res.get("aiScore")
             if raw_score is not None:
-                cal_score = apply_temperature(float(raw_score), effective_temp)
+                cal_score = apply_temperature(float(raw_score), post_temp)
             total_tokens = res.get("totalTokens")
             chunk_count = len(res.get("chunks") or [])
         except Exception as exc:

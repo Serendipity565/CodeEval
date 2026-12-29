@@ -149,3 +149,20 @@ func TestLocalOnlyProviderRejectsUnsupportedLanguage(t *testing.T) {
 		t.Fatalf("unexpected routing: %+v", options)
 	}
 }
+
+func TestLocalModernBERTCheckpointUsesModernBERTModelLabel(t *testing.T) {
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fixture := localFixture()
+		fixture.CheckpointRevision = "modernbert-binary-20261229-abcdef123456"
+		json.NewEncoder(w).Encode(fixture)
+	}))
+	defer upstream.Close()
+	client := NewLocalDetectorClient(upstream.URL, "test", time.Second)
+	result, err := client.Detect(context.Background(), "Python", "print(1)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Model != "ModernBERT-Base-Binary/modernbert-binary-20261229-abcdef123456" {
+		t.Fatalf("unexpected model label: %+v", result.Model)
+	}
+}
