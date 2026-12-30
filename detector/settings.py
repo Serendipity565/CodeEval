@@ -33,8 +33,6 @@ def load_settings(path="/app/config.yaml"):
     provider = str(detection.get("provider") or "auto").strip().lower() or "auto"
     if provider == "ds":
         provider = "deepseek"
-    if provider == "llmsniffer":  # Compatibility with existing shared YAML files.
-        provider = "droiddetect"
     if provider not in ("auto", "droiddetect", "deepseek"):
         raise RuntimeError("ai_detection.provider must be auto, droiddetect or deepseek (ds)")
     threads = int(detection.get("cpu_threads") or 4)

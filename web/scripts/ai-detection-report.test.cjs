@@ -1049,8 +1049,8 @@ test("v7 zero matching statistics retain the independent LLM assessment and stre
   assert.equal(item.result.dimensions[0].evidence.length, 0);
 });
 
-for (const version of ["llmsniffer-chunks-v1", "droiddetect-binary-chunks-v1"]) {
-test(`local classifier ${version} exports preserve coverage without fabricated explanations`, () => {
+test("local classifier droiddetect-binary-chunks-v1 exports preserve coverage without fabricated explanations", () => {
+  const version = "droiddetect-binary-chunks-v1";
   const item = row("51", 80);
   item.result.scoringVersion = version;
   item.result.evidence = [];
@@ -1066,10 +1066,10 @@ test(`local classifier ${version} exports preserve coverage without fabricated e
     overlapTokens: 64,
     encoderRepo: "private-internal-encoder-repo",
     temperature: 0.764778,
-    calibrationApplied: version === "droiddetect-binary-chunks-v1",
+    calibrationApplied: true,
     encoderRevision: "private-internal-encoder-revision",
     checkpointRevision: "private-internal-checkpoint-revision",
-    preprocessingVersion: version.startsWith("droiddetect") ? "raw-source-v1" : "comments-preserve-strings-v1",
+    preprocessingVersion: "raw-source-v1",
     chunks: [
       { index: 1, startLine: 1, endLine: 8, tokenCount: 510, weightTokens: 510, aiScore: 0.9 },
       { index: 2, startLine: 7, endLine: 12, tokenCount: 254, weightTokens: 190, aiScore: 101 / 190 },
@@ -1088,5 +1088,3 @@ test(`local classifier ${version} exports preserve coverage without fabricated e
   assert.doesNotMatch(html, /private-internal-|DO-NOT-DISCLOSE-MODEL/);
   assert.equal(JSON.stringify(item.result), original);
 });
-
-}

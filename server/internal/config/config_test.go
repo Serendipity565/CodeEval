@@ -74,12 +74,12 @@ func TestDetectorRejectsInvalidLocalURL(t *testing.T) {
 	}
 }
 
-func TestLegacyLocalDetectorConfigMigratesToDroidDetect(t *testing.T) {
-	cfg, err := Load(writeConfig(t, "jwt:\n  secret: test-secret\nai_detection:\n  provider: llmsniffer\n  url: http://llmsniffer:8010\n"))
+func TestDetectorAcceptsDroidDetectProvider(t *testing.T) {
+	cfg, err := Load(writeConfig(t, "jwt:\n  secret: test-secret\nai_detection:\n  provider: droiddetect\n"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if cfg.AIDetection.Provider != "droiddetect" || cfg.AIDetection.URL != "http://droiddetect:8010" {
-		t.Fatalf("legacy detector config was not migrated: %+v", cfg.AIDetection)
+		t.Fatalf("unexpected droiddetect config: %+v", cfg.AIDetection)
 	}
 }

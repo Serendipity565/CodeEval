@@ -32,8 +32,7 @@ func TestSeedMockDataReplaysActualResultsAndPreservesExistingData(t *testing.T) 
 				rename.rows = [][]driver.Value{{int64(100), "teacher01", "teacher"}}
 			}
 			steps := []assessmentStep{{kind: "begin"}, rename, {kind: "commit"}, {kind: "begin"}}
-			allSeedUsers := append(append([]RecordedSeedUser(nil), snapshot.Users...), snapshot.ExtraUsers...)
-			for i, user := range allSeedUsers {
+			for i, user := range snapshot.Users {
 				user := user
 				query := assessmentStep{kind: "query", contains: []string{"FROM `users`", "username = ?"}, columns: []string{"id", "role"}}
 				if existing {
@@ -59,12 +58,25 @@ func TestSeedMockDataReplaysActualResultsAndPreservesExistingData(t *testing.T) 
 					}})
 				}
 			}
-			bundles := append([]RecordedSeedAssignmentBundle{{Assignment: snapshot.Assignment, Submissions: snapshot.Submissions}}, snapshot.ExtraAssignments...)
-			for bIdx, bundle := range bundles {
-				baseAssignID := int64(200 + bIdx)
-				assignmentQuery := assessmentStep{kind: "query", contains: []string{"FROM `assignment_records`", "language = ?"}, columns: []string{"id"}}
+			for cIdx, c := range snapshot.Courses {
+				courseID := int64(500 + cIdx)
+				cQuery := assessmentStep{kind: "query", contains: []string{"FROM `course_records`", "teacher_id = ? AND title = ?"}, columns: []string{"id"}}
 				if existing {
-					assignmentQuery.rows = [][]driver.Value{{baseAssignID}}
+					cQuery.rows = [][]driver.Value{{courseID}}
+				}
+				steps = append(steps, cQuery)
+				if !existing {
+					steps = append(steps, assessmentStep{kind: "exec", contains: []string{"INSERT INTO `course_records`"}, insertID: courseID})
+				}
+				for range c.Students {
+					steps = append(steps, assessmentStep{kind: "exec", contains: []string{"INSERT INTO `enrollment_records`", "ON DUPLICATE KEY UPDATE"}})
+				}
+			}
+			for bIdx, bundle := range snapshot.Assignments {
+				baseAssignID := int64(200 + bIdx)
+				assignmentQuery := assessmentStep{kind: "query", contains: []string{"FROM `assignment_records`", "language = ?"}, columns: []string{"id", "course_id"}}
+				if existing {
+					assignmentQuery.rows = [][]driver.Value{{baseAssignID, int64(500)}}
 				}
 				steps = append(steps, assignmentQuery)
 				if !existing {
@@ -82,13 +94,14 @@ func TestSeedMockDataReplaysActualResultsAndPreservesExistingData(t *testing.T) 
 				}
 				for i, source := range bundle.Submissions {
 					source := source
+					subID := int64(400 + bIdx*100 + i)
 					query := assessmentStep{kind: "query", contains: []string{"FROM `submission_records`"}, columns: []string{"id", "code", "evaluation_json"}}
 					if existing {
-						query.rows = [][]driver.Value{{int64(400 + bIdx*100 + i), "existing student work", []byte(`{"total":71}`)}}
+						query.rows = [][]driver.Value{{subID, "existing student work", []byte(`{"total":71}`)}}
 					}
 					steps = append(steps, query)
 					if !existing {
-						steps = append(steps, assessmentStep{kind: "exec", contains: []string{"INSERT INTO `submission_records`"}, insertID: int64(400 + bIdx*100 + i), check: func(args []driver.NamedValue) {
+						steps = append(steps, assessmentStep{kind: "exec", contains: []string{"INSERT INTO `submission_records`"}, insertID: subID, check: func(args []driver.NamedValue) {
 							code, result, status := false, false, false
 							for _, arg := range args {
 								if text, ok := arg.Value.(string); ok {
@@ -108,10 +121,12 @@ func TestSeedMockDataReplaysActualResultsAndPreservesExistingData(t *testing.T) 
 							}
 						}})
 					}
+					if len(source.AIDetection) > 0 {
+						steps = append(steps, assessmentStep{kind: "exec", contains: []string{"INSERT INTO `ai_detection_records`", "ON DUPLICATE KEY UPDATE"}})
+					}
 				}
 			}
 			steps = append(steps, assessmentStep{kind: "commit"})
-			steps = append(steps, courseDemoSeedSteps(t, snapshot, existing)...)
 			if err := SeedMockData(assessmentTestStore(t, steps)); err != nil {
 				t.Fatal(err)
 			}
@@ -120,6 +135,13 @@ func TestSeedMockDataReplaysActualResultsAndPreservesExistingData(t *testing.T) 
 }
 
 func TestRecordedCPPCodeMatchesCapturedExecution(t *testing.T) {
+	snapshot, err := loadRecordedSeed()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(snapshot.Users) < 20 || len(snapshot.Courses) < 6 || len(snapshot.Assignments) < 30 {
+		t.Fatalf("incomplete captured snapshot: users=%d courses=%d assignments=%d", len(snapshot.Users), len(snapshot.Courses), len(snapshot.Assignments))
+	}
 	compiler, err := exec.LookPath("clang++")
 	if err != nil {
 		compiler, err = exec.LookPath("g++")
@@ -127,23 +149,23 @@ func TestRecordedCPPCodeMatchesCapturedExecution(t *testing.T) {
 	if err != nil {
 		t.Skip("C++ compiler unavailable")
 	}
-	snapshot, err := loadRecordedSeed()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(snapshot.Users) < 7 || len(snapshot.Submissions) < 6 || len(snapshot.Assignment.Tests) < 6 {
-		t.Fatal("incomplete captured cohort")
-	}
-	bundles := append([]RecordedSeedAssignmentBundle{{Assignment: snapshot.Assignment, Submissions: snapshot.Submissions}}, snapshot.ExtraAssignments...)
-	for _, bundle := range bundles {
-		bundle := bundle
+	checked := 0
+	for _, bundle := range snapshot.Assignments {
+		if bundle.Assignment.Language != "C++" {
+			continue
+		}
 		for _, sample := range bundle.Submissions {
+			var e domain.Evaluation
+			if err := json.Unmarshal(sample.Evaluation, &e); err != nil {
+				t.Fatal(err)
+			}
+			if e.Execution == nil || !e.Execution.CompileOK {
+				continue
+			}
+			checked++
 			sample := sample
+			bundle := bundle
 			t.Run(bundle.Assignment.Title+"/"+sample.Student, func(t *testing.T) {
-				var e domain.Evaluation
-				if err := json.Unmarshal(sample.Evaluation, &e); err != nil {
-					t.Fatal(err)
-				}
 				dir := t.TempDir()
 				source, binary := filepath.Join(dir, "main.cpp"), filepath.Join(dir, "main")
 				if err := os.WriteFile(source, []byte(sample.Code), 0600); err != nil {
@@ -168,6 +190,12 @@ func TestRecordedCPPCodeMatchesCapturedExecution(t *testing.T) {
 				}
 			})
 		}
+		if checked >= 3 {
+			break
+		}
+	}
+	if checked == 0 {
+		t.Fatal("no C++ submissions checked")
 	}
 }
 

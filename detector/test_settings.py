@@ -33,11 +33,10 @@ class SettingsTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             self.read("jwt:\n  secret: shared-test-secret\nai_detection:\n  provider: unknown\n")
 
-    def test_droiddetect_and_legacy_provider_load_local_model(self):
-        for name in ("droiddetect", "llmsniffer"):
-            settings = self.read(f"jwt:\n  secret: shared-test-secret\nai_detection:\n  provider: {name}\n")
-            self.assertEqual(settings.provider, "droiddetect")
-            self.assertTrue(settings.local_enabled)
+    def test_droiddetect_loads_local_model(self):
+        settings = self.read("jwt:\n  secret: shared-test-secret\nai_detection:\n  provider: droiddetect\n")
+        self.assertEqual(settings.provider, "droiddetect")
+        self.assertTrue(settings.local_enabled)
 
     def test_cpu_and_auto_device_can_be_selected_in_the_same_yaml(self):
         for device in ("cpu", "auto"):

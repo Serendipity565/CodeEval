@@ -1,4 +1,4 @@
-// export-seed captures existing browser-generated results without changing the DB.
+// export-seed captures all graded results from the database as a unified seed snapshot.
 package main
 
 import (
@@ -42,17 +42,11 @@ func parseUintCSV(raw string) ([]uint, error) {
 
 func main() {
 	configPath := flag.String("config", "config.yaml", "backend configuration")
-	assignmentID := flag.Uint("assignment", 1, "source primary assignment ID")
-	extraAssignmentsFlag := flag.String("extra-assignments", "", "comma-separated extra assignment IDs to bundle")
 	excludeSubmissionsFlag := flag.String("exclude-submissions", "", "comma-separated submission IDs to skip")
-	students := flag.String("students", "student01,student02,student03,student04,student05,student06,student07", "demo cohort usernames for primary assignment")
 	output := flag.String("output", "internal/store/fixtures/recorded_seed.json", "output file path")
 	overwrite := flag.Bool("overwrite", false, "overwrite output file if it already exists")
 	flag.Parse()
-	extraIDs, err := parseUintCSV(*extraAssignmentsFlag)
-	if err != nil {
-		log.Fatal(err)
-	}
+
 	excludeList, err := parseUintCSV(*excludeSubmissionsFlag)
 	if err != nil {
 		log.Fatal(err)
@@ -61,6 +55,7 @@ func main() {
 	for _, id := range excludeList {
 		excludeSet[id] = true
 	}
+
 	cfg, err := config.Load(*configPath)
 	if err != nil {
 		log.Fatal(err)
@@ -72,9 +67,11 @@ func main() {
 	dsn.Addr = fmt.Sprintf("%s:%d", cfg.Database.Host, cfg.Database.Port)
 	dsn.DBName = cfg.Database.Name
 	dsn.ParseTime = true
+	dsn.Loc = time.Local
 	dsn.Timeout = 10 * time.Second
 	dsn.ReadTimeout = 30 * time.Second
 	dsn.WriteTimeout = 30 * time.Second
+
 	db, err := gorm.Open(mysql.Open(dsn.FormatDSN()), &gorm.Config{Logger: logger.Default.LogMode(logger.Silent)})
 	if err != nil {
 		log.Fatal("database connection failed")
@@ -84,10 +81,12 @@ func main() {
 		log.Fatal(err)
 	}
 	defer sqlDB.Close()
-	data, err := store.ExportRecordedSeedMulti(db, *assignmentID, strings.Split(*students, ","), extraIDs, excludeSet)
+
+	data, err := store.ExportRecordedSeed(db, excludeSet)
 	if err != nil {
 		log.Fatal(err)
 	}
+
 	payload, err := json.MarshalIndent(data, "", "  ")
 	if err != nil {
 		log.Fatal(err)
@@ -107,10 +106,20 @@ func main() {
 	if err := file.Close(); err != nil {
 		log.Fatal(err)
 	}
-	extraSubs := 0
-	for _, extra := range data.ExtraAssignments {
-		extraSubs += len(extra.Submissions)
+
+	totalTests, totalSubs, totalAI, totalEnroll := 0, 0, 0, 0
+	for _, c := range data.Courses {
+		totalEnroll += len(c.Students)
 	}
-	fmt.Printf("Recorded %d users (+%d extra), %d primary submissions (%d tests) and %d extra assignments (%d submissions) in %s\n",
-		len(data.Users), len(data.ExtraUsers), len(data.Submissions), len(data.Assignment.Tests), len(data.ExtraAssignments), extraSubs, *output)
+	for _, b := range data.Assignments {
+		totalTests += len(b.Assignment.Tests)
+		totalSubs += len(b.Submissions)
+		for _, sub := range b.Submissions {
+			if len(sub.AIDetection) > 0 {
+				totalAI++
+			}
+		}
+	}
+	fmt.Printf("Exported seed v%d to %s: %d users, %d courses (%d enrollments), %d assignments (%d tests), %d submissions (%d AI detections)\n",
+		data.Version, *output, len(data.Users), len(data.Courses), totalEnroll, len(data.Assignments), totalTests, totalSubs, totalAI)
 }

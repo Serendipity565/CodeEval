@@ -16,8 +16,9 @@ const mockPassword = "CodeEval123!"
 //go:embed fixtures/recorded_seed.json
 var recordedSeedJSON []byte
 
-// SeedMockData restores actual browser-generated evaluation results, then adds
-// illustrative courses and enrollments. It never invents grades or calls a model.
+// SeedMockData restores the captured dataset snapshot (accounts, courses,
+// enrollments, assignments, submissions and AI detections) without re-running
+// models or overwriting existing records.
 func SeedMockData(s *MySQLStore) error {
 	snapshot, err := loadRecordedSeed()
 	if err != nil {
@@ -26,10 +27,7 @@ func SeedMockData(s *MySQLStore) error {
 	if err := s.MigrateDemoTeacherUsername(); err != nil {
 		return err
 	}
-	if err := SeedRecordedData(s, snapshot); err != nil {
-		return err
-	}
-	return seedCourseDemoData(s, snapshot)
+	return SeedRecordedData(s, snapshot)
 }
 
 // MigrateDemoTeacherUsername preserves the original user ID, password and all

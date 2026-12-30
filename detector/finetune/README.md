@@ -192,7 +192,7 @@ uv run python download_codecontests.py `
   --train-shards 0 `
   --output-dir data/code_contests_parquet
 
-# 2. 抽取 60 题人类解法（全部划入 test：--split-ratios 0,0,1），自动排除 codecontests-180
+# 2. 抽取 60 题人类解法（全部划入 test：--split-ratios 0,0,1；如有本地保留集可追加 --exclude-jsonl 防泄漏）
 uv run python sample_codecontests.py `
   --local-parquet-dir data/code_contests_parquet `
   --languages cpp,python,java `

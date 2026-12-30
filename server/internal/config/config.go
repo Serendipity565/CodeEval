@@ -115,9 +115,6 @@ func Load(path string) (Config, error) {
 	if cfg.AIDetection.Provider == "ds" {
 		cfg.AIDetection.Provider = "deepseek"
 	}
-	if cfg.AIDetection.Provider == "llmsniffer" {
-		cfg.AIDetection.Provider = "droiddetect"
-	}
 	if cfg.AIDetection.Provider != "deepseek" && cfg.AIDetection.Provider != "auto" && cfg.AIDetection.Provider != "droiddetect" {
 		return cfg, fmt.Errorf("ai_detection.provider must be deepseek, auto or droiddetect")
 	}
@@ -127,7 +124,7 @@ func Load(path string) (Config, error) {
 	if cfg.AIDetection.TimeoutSecs < 1 || cfg.AIDetection.TimeoutSecs > 1800 {
 		return cfg, fmt.Errorf("ai_detection.timeout_seconds must be between 1 and 1800")
 	}
-	if cfg.AIDetection.URL == "" || cfg.AIDetection.URL == "http://llmsniffer:8010" {
+	if cfg.AIDetection.URL == "" {
 		cfg.AIDetection.URL = "http://droiddetect:8010"
 	}
 	if cfg.AIDetection.CPUThreads == 0 {

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Sample C++, Python 3, and Java human solutions from DeepMind CodeContests.
 
-Strictly excludes every problem and source file already present in the local
-`server/eval-bench-data/codecontests-180` evaluation benchmark (and any extra
-JSONL manifests passed via --exclude-jsonl).
+Optionally excludes any problem and source file present in a local benchmark
+directory passed via `--exclude-dir` and any extra JSONL manifests passed via
+`--exclude-jsonl`.
 
 Outputs:
   - human_samples.jsonl : sampled human submissions (label=0)
@@ -24,12 +24,6 @@ import re
 import sys
 from typing import Any, Iterable
 
-DEFAULT_EXCLUDE_DIR = (
-    Path(__file__).resolve().parents[2]
-    / "server"
-    / "eval-bench-data"
-    / "codecontests-180"
-)
 DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "data" / "codecontests_human"
 
 # DeepMind CodeContests protobuf enum (`contest_problem.proto`):
@@ -315,7 +309,7 @@ def assign_problem_splits(
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Sample C++/Python/Java human solutions from CodeContests without overlapping codecontests-180."
+        description="Sample C++/Python/Java human solutions from CodeContests with optional leakage exclusion."
     )
     parser.add_argument(
         "--dataset",
@@ -430,8 +424,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--exclude-dir",
         type=Path,
-        default=DEFAULT_EXCLUDE_DIR,
-        help=f"Path to local codecontests-180 directory to exclude (default: {DEFAULT_EXCLUDE_DIR}).",
+        default=None,
+        help="Optional local benchmark directory (with provenance.json & codes/) to exclude.",
     )
     parser.add_argument(
         "--exclude-jsonl",
@@ -473,7 +467,8 @@ def main() -> int:
         raise ValueError("At least one of --per-problem-correct or --per-problem-incorrect must be > 0.")
 
     exclusion = ExclusionIndex()
-    exclusion.load_codecontests_180_dir(args.exclude_dir)
+    if args.exclude_dir is not None:
+        exclusion.load_codecontests_180_dir(args.exclude_dir)
     for extra_jsonl in args.exclude_jsonl:
         exclusion.load_jsonl(extra_jsonl)
 

@@ -17,19 +17,14 @@
 
 | 文档 | 内容 |
 | --- | --- |
-| [提交与评估](evaluation.md) | 完整程序要求、评分依据、教师复核和最新提交展示 |
-| [离线对照实验 CLI](benchmark-cli.md) | B0 / B1 / B2 对照实验、3 次重复性评测、多文件指定、多次试验隔离与论文统计表导出 |
+| [提交与评估](evaluation.md) | 完整程序要求、评分依据、多版本对比、教师复核、评估校准记忆与学情统计导出 |
 | [代码检测](code-similarity.md) | 相似度比对、AI 生成识别、教师操作、接口与限制 |
-| [ModernBERT-large 训练报告](reports/modernbert_large_binary_v1/train_summary.md) | 本地 ModernBERT-large 二分类检测器全量微调、温度校准与 105,820 条测试集分项成绩 |
-| [演示数据](demo-data.md) | 10 个演示账号与密码、选课关系、操作示例、十一表清空重建、两道 C++ 作业实际评分与快照导出 |
-
-## 示例
-
-[HTML 查重报告](examples/recorded-seed-similarity.html)保留一次检测的提交快照、相似配对与代码证据，使用浏览器打开即可查看。报告的历史提交编号与导入后的数据库主键可能不同，详见[查重验证](demo-data.md#查重验证)。
+| [ModernBERT-large 训练报告](reports/modernbert_large_binary_v1/train_summary.md) | 本地 ModernBERT-large 二分类检测器架构参数、验证收敛轨迹、温度校准及 105,820 条测试集全维度成绩（含 4 类别 / 9 语言 / 11 数据域 / 12 模型家族） |
+| [演示数据](demo-data.md) | 24 个演示账号与密码、6 门课程 34 项作业 313 份评分与 AI 检测快照、十一表清空重建及全库快照导出 |
 
 ## 维护约定
 
 - 项目首页维护项目介绍与快速启动；专题细节放在对应文档中。
 - 更新配置、评分口径或数据结构时，同步对应专题文档和相关链接。
 - 文档以文字、表格和代码示例为主，不保留临时界面验收截图。
-- `examples/` 保存有说明和来源的示例报告；原始评分快照由 `server/internal/store/fixtures/` 维护，课程、选课和补充账号由 `server/internal/store/course_seed.go` 维护。
+- 全量演示快照由 `server/internal/store/fixtures/recorded_seed.json` 维护，幂等导入逻辑由 `server/internal/store/recorded_seed.go` 与 `server/internal/store/course_seed.go` 维护。

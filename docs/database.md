@@ -38,15 +38,17 @@ users (teacher)
   └── course_records.teacher_id
         ├── enrollment_records.course_id → enrollment_records.student_id → users (student)
         └── assignment_records.course_id (teacher_id 保留发布教师)
-        ├── test_case_records.assignment_id
-        └── submission_records.assignment_id
-              ├── submission_records.student_id → users (student)
-              ├── evaluation_job_records.submission_id
-              ├── review_records.submission_id
-              └── expert_rating_records.submission_id
+              ├── test_case_records.assignment_id
+              ├── ai_sample_banks.assignment_id
+              ├── calibration_memories.assignment_id
+              └── submission_records.assignment_id
+                    ├── submission_records.student_id → users (student)
+                    ├── evaluation_job_records.submission_id
+                    ├── ai_detection_records.submission_id
+                    └── review_records.submission_id
 ```
 
-当前通过索引字段维护逻辑关联，尚未创建物理外键约束。
+当前共 11 张表，通过索引字段维护逻辑关联，尚未创建物理外键约束。
 
 ## 3. AutoMigrate 表结构
 
@@ -147,7 +149,7 @@ users (teacher)
 | --- | --- |
 | `submission_id` | 主键，不自增；绑定不可变的原始提交 |
 | `assignment_id` | 所属作业索引；读取时校验教师归属与提交范围 |
-| `result_json` | 完整识别 JSON：状态、AI率（可为 null）、五维度分与对照引用、覆盖率、评分版本及规则、样本比对快照（旧版保留自评置信度）、结论、局限、服务器核验记录（`checks`）、可用的测试结果快照（`execution`）、模型、调用次数及生成时间 |
+| `result_json` | 完整识别 JSON：状态、AI 率（可为 null）、评分版本及规则、结论、局限、服务器核验记录（`checks`）、模型、调用次数及生成时间；本地模式保存 `localDetection`（分块行号、词元覆盖、设备、编码器来源与校准温度），云端模式保存五维度分、对照引用、覆盖率、样本比对快照与测试快照（`execution`） |
 | `generated_at` | 报告生成时间；读取不更新 |
 | `updated_at` | 成功写入/覆盖时间 |
 
@@ -195,41 +197,53 @@ GET 仅读库；POST 默认复用已有报告，regenerate=true 时重新调用�
 
 首次复核时 `expectedReviewId` 必须为空字符串；后续修订必须传当前最新 `review.id`。写入事务先锁定提交行，再比较最新复核 ID；版本过期返回 409，不写入任何修订。成功返回附新复核的 Submission，并将提交 `status` 设为 `graded`、进度设为 100，原自动评估 JSON 保持不变。
 
-### expert_rating_records
-
-历史专家评分表，仅为兼容已有数据库保留。专家评分录入、查询与评分对照功能已移除，不再提供对应接口。
-
-| 字段 | 含义 | 约束/说明 |
-| --- | --- | --- |
-| `id` | 专家评分 ID | 自增主键；修订时保持不变 |
-| `submission_id` | 评分对象 | 与 `expert_key` 组成唯一索引 `idx_submission_expert` |
-| `recorded_by` | 录入教师 ID | 只允许作业发布教师写入 |
-| `expert_name` | 专家姓名 | 1–80 个字符，NFKC 标准化并合并连续空白 |
-| `expert_key` | 规范化姓名身份键 | 姓名再转小写后计算 SHA-256；全角、大小写和重复空白不产生重复专家 |
-| `comment` | 专家评语 | 可选；最多 4000 个字符 |
-| `dimensions_json` | 专家维度评分及原量规快照 | 与教师复核相同的评分结构 |
-| `total`、`max_total` | 专家总分及满分 | 由服务端计算 |
-| `duration_seconds` | 专家评分用时 | 0–86400 秒；0 表示未记录 |
-| `created_at`、`updated_at` | 初次录入、最近修订时间 | 同一专家修订保留 `created_at` |
-
-`GET /api/v1/submissions/:id/assessment` 仅返回 `{ "reviews": [] }`，按复核 ID 倒序。复核读写接口均要求教师身份和作业归属；越权访问返回 404。
+`GET /api/v1/submissions/:id/assessment` 返回 `{ "reviews": [] }`，按复核 ID 倒序。复核读写接口均要求教师身份和作业归属；越权访问返回 404。
 
 评分维度按该提交 **原始 `evaluation_json.dimensions` 的 key 和 maxScore** 校验，作业之后改量规不会改变旧提交的评分尺度。所有维度必须各出现一次，每项分数必须显式提供整数，范围为 0 到原满分；缺失或 null 不视为零。尚在排队或运行的提交/任务返回 409；没有原始评估量规的失败提交不能录入人工评分。接口不会把当前作业量规或模型推断分数当作人工输入补齐。
 
 教师提交列表仅包含其发布作业中的提交，界面按每项作业、每名学生保留最新一次提交。学生的“提交记录”展示本人的全部历史，包含失败和评估中的记录，标注提交次数与最新记录；可按作业或成绩筛选，点击记录查看当次代码和评分。作业卡片、编辑页及提交详情提供“历史提交”入口，进入 `/assignments/:id/submissions` 后默认筛选该作业，刷新后保留该范围。底层提交接口返回完整历史，以支持提交次数限制和历史详情访问。
 
+### calibration_memories
+
+作业级评估校准记忆表（非参数化自进化版本库）。当教师复核与机器初评存在明显分差或明确修订理由时，后台异步（或教师手动）触发反思生成新的候选版本（`candidate`）；同一作业同一时间仅允许一个生效版本（`active`），激活新版本或回滚历史版本时自动归档原生效版本（`archived`）。
+
+| 字段 | 含义 | 约束/说明 |
+| --- | --- | --- |
+| `id` | 校准记忆记录 ID | 自增主键 |
+| `assignment_id` | 所属作业 ID | 普通索引，非空 |
+| `version` | 作业内递增版本号 | 非空，写入事务按作业锁递增 |
+| `status` | 生命周期状态 | `candidate`、`active` 或 `archived`，普通索引 |
+| `source_review_id` | 触发反思的教师复核 ID | 普通索引 |
+| `source_submission_id` | 触发反思的提交 ID | 普通索引 |
+| `score_delta` | 触发时的最大分差 | 整数 |
+| `summary` | 本次演化摘要 | TEXT |
+| `memory_json` | 校准规则、分析关注清单与去标识化锚点 | JSON（`rules`、`analysisFocus`、`exemplars`），非空；生效条目容量上限为 12 / 8 / 6 |
+| `activated_at`、`activated_by` | 激活时间与操作教师姓名 | 仅激活时写入 |
+| `created_at` | 创建时间 | GORM 自动写入 |
+
+校准记忆接口（仅作业所属教师可访问）：
+
+- `GET /api/v1/assignments/:id/calibration`：按版本号倒序查看作业的全部校准记忆版本。
+- `POST /api/v1/assignments/:id/calibration/reflect`：请求体 `{"submissionId":"提交编号"}`，针对指定已复核提交手动触发一次反思演化。
+- `POST /api/v1/assignments/:id/calibration/:memoryId/activate`：激活候选版本或回滚到历史已归档版本。
+- `POST /api/v1/assignments/:id/calibration/:memoryId/archive`：归档候选或当前生效版本。
+
 ## 4. 相关文档
 
-- [演示数据](demo-data.md)：初始化开关、全部演示账号与密码、选课关系、十一表清空重建、实际评分与快照导出。
-- [提交与评估](evaluation.md)：评分语义、教师复核及最新提交展示。
+- [演示数据](demo-data.md)：初始化开关、24 个演示账号与密码、6 门课程分布、十一表清空重建及快照导出。
+- [提交与评估](evaluation.md)：评分语义、教师复核、校准记忆自进化、多版本对比及学情统计导出。
 - [开发与配置](development.md)：本地启动、数据库配置和检查命令。
 
-## 课程接口
+## 课程、学情统计与导出接口
 
 - `GET /api/v1/courses`：学生查看全部课程和本人选课状态，教师查看本人课程。
 - `POST /api/v1/courses`：教师创建课程，字段 `title`、`description`。
 - `POST /api/v1/courses/:id/enroll`：学生选课，重复选课不会增加人数。
 - `GET /api/v1/courses/:id/students`：仅课程所属教师可查看全部选课学生，返回 `id`、`name`、`username`、`enrolledAt`；没有作业或提交的学生也包含在内。
+- `GET /api/v1/courses/:id/analytics`：仅课程所属教师可查看课程级成绩统计、历次作业均分/标准差纵向趋势与维度均分对比。
+- `GET /api/v1/courses/:id/export?format=xlsx|csv`：导出课程成绩汇总矩阵与各作业趋势报表（默认 `xlsx`）。
 - `POST /api/v1/assignments`：除既有字段外必须传入 `courseId`，并验证课程归属。
 - `GET /api/v1/assignments`：仅返回教师本人或学生已选课程内的作业。
 - `GET /api/v1/assignments/:id/students`：作业所有者查看选课学生及其最近提交。
+- `GET /api/v1/assignments/:id/analytics`：作业所有者查看班级成绩分布、维度得分率与高频共性问题统计。
+- `GET /api/v1/assignments/:id/export?format=xlsx|csv`：导出单次作业成绩与反馈明细及统计摘要报表（默认 `xlsx`）。

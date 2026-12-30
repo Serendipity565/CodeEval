@@ -32,9 +32,6 @@ type detectionRouter struct {
 
 func newDetectionRouter(mode string, local *LocalDetectorClient, service *Service) *detectionRouter {
 	mode = strings.ToLower(strings.TrimSpace(mode))
-	if mode == "llmsniffer" {
-		mode = "droiddetect"
-	}
 	if mode == "ds" {
 		mode = "deepseek"
 	}

@@ -7,32 +7,45 @@ import (
 
 	"codeeval/server/internal/domain"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
-// RecordedSeed contains actual application results, without credentials or jobs.
+// RecordedSeed contains a complete snapshot of actual application results
+// (users, courses, enrollments, multi-language assignments, test cases,
+// graded submissions, and GPU AI detection records) without credentials or jobs.
 // Importing it must never call an evaluator or invent replacement scores.
 type RecordedSeed struct {
-	Version          int                            `json:"version"`
-	CapturedAt       time.Time                      `json:"capturedAt"`
-	Source           string                         `json:"source"`
-	Users            []RecordedSeedUser             `json:"users"`
-	ExtraUsers       []RecordedSeedUser             `json:"extraUsers,omitempty"`
-	Assignment       RecordedSeedAssignment         `json:"assignment"`
-	Submissions      []RecordedSeedSubmission       `json:"submissions"`
-	ExtraAssignments []RecordedSeedAssignmentBundle `json:"extraAssignments,omitempty"`
+	Version     int                            `json:"version"`
+	CapturedAt  time.Time                      `json:"capturedAt"`
+	Source      string                         `json:"source"`
+	Users       []RecordedSeedUser             `json:"users"`
+	Courses     []RecordedSeedCourse           `json:"courses"`
+	Assignments []RecordedSeedAssignmentBundle `json:"assignments"`
+}
+
+type RecordedSeedCourse struct {
+	SourceID    uint     `json:"sourceId"`
+	Teacher     string   `json:"teacher"`
+	Title       string   `json:"title"`
+	Description string   `json:"description"`
+	Students    []string `json:"students"`
 }
 
 type RecordedSeedAssignmentBundle struct {
 	Assignment  RecordedSeedAssignment   `json:"assignment"`
 	Submissions []RecordedSeedSubmission `json:"submissions"`
 }
+
 type RecordedSeedUser struct {
 	Username    string `json:"username"`
 	DisplayName string `json:"displayName"`
 	Role        string `json:"role"`
 }
+
 type RecordedSeedAssignment struct {
 	SourceID             uint              `json:"sourceId"`
+	CourseSourceID       uint              `json:"courseSourceId"`
+	CourseTitle          string            `json:"courseTitle"`
 	Teacher              string            `json:"teacher"`
 	Title                string            `json:"title"`
 	Language             string            `json:"language"`
@@ -48,177 +61,160 @@ type RecordedSeedAssignment struct {
 	Tests                []domain.TestCase `json:"tests"`
 	LLMEvaluationEnabled bool              `json:"llmEvaluationEnabled"`
 }
+
 type RecordedSeedSubmission struct {
-	SourceID    uint            `json:"sourceId"`
-	Student     string          `json:"student"`
-	Code        string          `json:"code"`
-	SubmittedAt time.Time       `json:"submittedAt"`
-	Evaluation  json.RawMessage `json:"evaluation"`
+	SourceID               uint            `json:"sourceId"`
+	Student                string          `json:"student"`
+	Code                   string          `json:"code"`
+	SubmittedAt            time.Time       `json:"submittedAt"`
+	Evaluation             json.RawMessage `json:"evaluation"`
+	AIDetection            json.RawMessage `json:"aiDetection,omitempty"`
+	AIDetectionGeneratedAt *time.Time      `json:"aiDetectionGeneratedAt,omitempty"`
 }
 
-// ExportRecordedSeed reads only the specified demo cohort. Its transaction makes
-// the assignment, tests and submissions a consistent snapshot. Failed attempts
-// remain in the source database and are deliberately excluded from the fixture.
-func ExportRecordedSeed(db *gorm.DB, assignmentID uint, usernames []string) (RecordedSeed, error) {
-	snapshot := RecordedSeed{Version: 1, CapturedAt: time.Now().UTC(), Source: "CodeEval browser submissions + sandbox execution + model evaluation"}
+// ExportRecordedSeed captures the entire database (all users, courses,
+// enrollments, assignments, test cases, graded submissions, and AI detection
+// records) in one consistent read transaction.
+func ExportRecordedSeed(db *gorm.DB, excludeSubmissionIDs map[uint]bool) (RecordedSeed, error) {
+	snapshot := RecordedSeed{
+		Version:    1,
+		CapturedAt: time.Now().UTC(),
+		Source:     "CodeEval full dataset snapshot (REST API ingestion + sandbox execution + LLM grading + GPU AI detection)",
+	}
 	err := db.Transaction(func(tx *gorm.DB) error {
-		var a AssignmentRecord
-		if err := tx.First(&a, assignmentID).Error; err != nil {
+		var dbUsers []User
+		if err := tx.Select("id", "username", "display_name", "role").Order("id asc").Find(&dbUsers).Error; err != nil {
 			return err
 		}
-		var teacher User
-		if err := tx.Select("id", "username", "display_name", "role").First(&teacher, a.TeacherID).Error; err != nil {
-			return err
+		userByID := make(map[uint]User, len(dbUsers))
+		for _, u := range dbUsers {
+			userByID[u.ID] = u
+			snapshot.Users = append(snapshot.Users, RecordedSeedUser{
+				Username:    u.Username,
+				DisplayName: u.DisplayName,
+				Role:        u.Role,
+			})
 		}
-		snapshot.Users = append(snapshot.Users, RecordedSeedUser{teacher.Username, teacher.DisplayName, teacher.Role})
-		snapshot.Assignment = RecordedSeedAssignment{SourceID: a.ID, Teacher: teacher.Username, Title: a.Title, Language: a.Language, Description: a.Description, StarterCode: a.StarterCode, ReferenceSolution: a.ReferenceSolution, KnowledgeBase: a.KnowledgeBase, Status: a.Status, MaxSubmissions: a.MaxSubmissions, DueAt: a.DueAt, CreatedAt: a.CreatedAt, Rubric: json.RawMessage(a.RubricJSON), LLMEvaluationEnabled: a.LLMEvaluationEnabled}
-		var tests []TestCaseRecord
-		if err := tx.Where("assignment_id = ?", a.ID).Order("id").Find(&tests).Error; err != nil {
-			return err
-		}
-		for _, test := range tests {
-			snapshot.Assignment.Tests = append(snapshot.Assignment.Tests, domain.TestCase{Name: test.Name, Input: test.Input, Expected: test.Expected, Hidden: test.Hidden, Weight: test.Weight, TimeoutMS: test.TimeoutMS})
-		}
-		for _, username := range usernames {
-			var user User
-			if err := tx.Select("id", "username", "display_name", "role").Where("username = ?", username).First(&user).Error; err != nil {
-				return err
-			}
-			if user.Role != "student" {
-				return fmt.Errorf("%s is not a student", username)
-			}
-			snapshot.Users = append(snapshot.Users, RecordedSeedUser{user.Username, user.DisplayName, user.Role})
-			var sub SubmissionRecord
-			if err := tx.Where("assignment_id = ? AND student_id = ? AND status = ?", a.ID, user.ID, "graded").Order("submitted_at desc, id desc").First(&sub).Error; err != nil {
-				return fmt.Errorf("%s has no completed grade: %w", username, err)
-			}
-			snapshot.Submissions = append(snapshot.Submissions, RecordedSeedSubmission{SourceID: sub.ID, Student: username, Code: sub.Code, SubmittedAt: sub.SubmittedAt, Evaluation: json.RawMessage(sub.EvaluationJSON)})
-		}
-		return ValidateRecordedSeed(snapshot)
-	})
-	return snapshot, err
-}
 
-// ExportRecordedSeedMulti captures a primary assignment plus optional extra
-// assignments from the database in one consistent transaction. If excludeSubmissionIDs
-// contains IDs (e.g. ad-hoc scratch attempts), those submissions are skipped when
-// choosing each student's latest completed grade.
-func ExportRecordedSeedMulti(db *gorm.DB, primaryAssignmentID uint, primaryUsernames []string, extraAssignmentIDs []uint, excludeSubmissionIDs map[uint]bool) (RecordedSeed, error) {
-	snapshot := RecordedSeed{Version: 1, CapturedAt: time.Now().UTC(), Source: "CodeEval browser submissions + sandbox execution + model evaluation"}
-	err := db.Transaction(func(tx *gorm.DB) error {
-		knownUsers := map[string]bool{}
-		addUser := func(u User, extra bool) {
-			if knownUsers[u.Username] {
-				return
-			}
-			knownUsers[u.Username] = true
-			item := RecordedSeedUser{Username: u.Username, DisplayName: u.DisplayName, Role: u.Role}
-			if extra {
-				snapshot.ExtraUsers = append(snapshot.ExtraUsers, item)
-			} else {
-				snapshot.Users = append(snapshot.Users, item)
+		var dbCourses []CourseRecord
+		if err := tx.Order("id asc").Find(&dbCourses).Error; err != nil {
+			return err
+		}
+		var dbEnrollments []EnrollmentRecord
+		if err := tx.Order("course_id asc, student_id asc").Find(&dbEnrollments).Error; err != nil {
+			return err
+		}
+		enrolledByCourse := make(map[uint][]string, len(dbCourses))
+		for _, en := range dbEnrollments {
+			if stu, ok := userByID[en.StudentID]; ok && stu.Role == "student" {
+				enrolledByCourse[en.CourseID] = append(enrolledByCourse[en.CourseID], stu.Username)
 			}
 		}
-		loadBundle := func(assignmentID uint, usernames []string, extra bool) (RecordedSeedAssignment, []RecordedSeedSubmission, error) {
-			var a AssignmentRecord
-			if err := tx.First(&a, assignmentID).Error; err != nil {
-				return RecordedSeedAssignment{}, nil, err
+		courseByID := make(map[uint]CourseRecord, len(dbCourses))
+		for _, c := range dbCourses {
+			teacher, ok := userByID[c.TeacherID]
+			if !ok {
+				return fmt.Errorf("course %d missing teacher %d", c.ID, c.TeacherID)
 			}
-			var teacher User
-			if err := tx.Select("id", "username", "display_name", "role").First(&teacher, a.TeacherID).Error; err != nil {
-				return RecordedSeedAssignment{}, nil, err
+			courseByID[c.ID] = c
+			students := enrolledByCourse[c.ID]
+			if students == nil {
+				students = []string{}
 			}
-			addUser(teacher, extra)
+			snapshot.Courses = append(snapshot.Courses, RecordedSeedCourse{
+				SourceID:    c.ID,
+				Teacher:     teacher.Username,
+				Title:       c.Title,
+				Description: c.Description,
+				Students:    students,
+			})
+		}
+
+		var dbAIDetections []AIDetectionRecord
+		if err := tx.Order("submission_id asc").Find(&dbAIDetections).Error; err != nil {
+			return err
+		}
+		aiBySubID := make(map[uint]AIDetectionRecord, len(dbAIDetections))
+		for _, rec := range dbAIDetections {
+			aiBySubID[rec.SubmissionID] = rec
+		}
+
+		var dbAssignments []AssignmentRecord
+		if err := tx.Order("id asc").Find(&dbAssignments).Error; err != nil {
+			return err
+		}
+		for _, a := range dbAssignments {
+			teacher, ok := userByID[a.TeacherID]
+			if !ok {
+				return fmt.Errorf("assignment %d missing teacher %d", a.ID, a.TeacherID)
+			}
+			course, ok := courseByID[a.CourseID]
+			if !ok {
+				return fmt.Errorf("assignment %d missing course %d", a.ID, a.CourseID)
+			}
 			outAssignment := RecordedSeedAssignment{
-				SourceID: a.ID, Teacher: teacher.Username, Title: a.Title, Language: a.Language,
-				Description: a.Description, StarterCode: a.StarterCode, ReferenceSolution: a.ReferenceSolution,
-				KnowledgeBase: a.KnowledgeBase, Status: a.Status, MaxSubmissions: a.MaxSubmissions,
-				DueAt: a.DueAt, CreatedAt: a.CreatedAt, Rubric: json.RawMessage(a.RubricJSON),
+				SourceID:             a.ID,
+				CourseSourceID:       course.ID,
+				CourseTitle:          course.Title,
+				Teacher:              teacher.Username,
+				Title:                a.Title,
+				Language:             a.Language,
+				Description:          a.Description,
+				StarterCode:          a.StarterCode,
+				ReferenceSolution:    a.ReferenceSolution,
+				KnowledgeBase:        a.KnowledgeBase,
+				Status:               a.Status,
+				MaxSubmissions:       a.MaxSubmissions,
+				DueAt:                a.DueAt.UTC(),
+				CreatedAt:            a.CreatedAt.UTC(),
+				Rubric:               json.RawMessage(a.RubricJSON),
 				LLMEvaluationEnabled: a.LLMEvaluationEnabled,
 			}
 			var tests []TestCaseRecord
-			if err := tx.Where("assignment_id = ?", a.ID).Order("id").Find(&tests).Error; err != nil {
-				return RecordedSeedAssignment{}, nil, err
+			if err := tx.Where("assignment_id = ?", a.ID).Order("id asc").Find(&tests).Error; err != nil {
+				return err
 			}
 			for _, test := range tests {
 				outAssignment.Tests = append(outAssignment.Tests, domain.TestCase{
-					Name: test.Name, Input: test.Input, Expected: test.Expected,
-					Hidden: test.Hidden, Weight: test.Weight, TimeoutMS: test.TimeoutMS,
+					Name:      test.Name,
+					Input:     test.Input,
+					Expected:  test.Expected,
+					Hidden:    test.Hidden,
+					Weight:    test.Weight,
+					TimeoutMS: test.TimeoutMS,
 				})
 			}
-			var targetUsers []User
-			if len(usernames) > 0 {
-				for _, username := range usernames {
-					var user User
-					if err := tx.Select("id", "username", "display_name", "role").Where("username = ?", username).First(&user).Error; err != nil {
-						return RecordedSeedAssignment{}, nil, err
-					}
-					if user.Role != "student" {
-						return RecordedSeedAssignment{}, nil, fmt.Errorf("%s is not a student", username)
-					}
-					targetUsers = append(targetUsers, user)
-				}
-			} else {
-				var subs []SubmissionRecord
-				if err := tx.Where("assignment_id = ? AND status = ?", a.ID, "graded").Order("student_id asc, submitted_at desc, id desc").Find(&subs).Error; err != nil {
-					return RecordedSeedAssignment{}, nil, err
-				}
-				seenStudentIDs := map[uint]bool{}
-				for _, sub := range subs {
-					if excludeSubmissionIDs[sub.ID] || seenStudentIDs[sub.StudentID] {
-						continue
-					}
-					var user User
-					if err := tx.Select("id", "username", "display_name", "role").First(&user, sub.StudentID).Error; err != nil {
-						return RecordedSeedAssignment{}, nil, err
-					}
-					if user.Role != "student" {
-						continue
-					}
-					seenStudentIDs[sub.StudentID] = true
-					targetUsers = append(targetUsers, user)
-				}
-			}
-			outSubs := make([]RecordedSeedSubmission, 0, len(targetUsers))
-			for _, user := range targetUsers {
-				addUser(user, extra)
-				var subs []SubmissionRecord
-				if err := tx.Where("assignment_id = ? AND student_id = ? AND status = ?", a.ID, user.ID, "graded").Order("submitted_at desc, id desc").Find(&subs).Error; err != nil {
-					return RecordedSeedAssignment{}, nil, err
-				}
-				var chosen *SubmissionRecord
-				for i := range subs {
-					if !excludeSubmissionIDs[subs[i].ID] {
-						chosen = &subs[i]
-						break
-					}
-				}
-				if chosen == nil {
-					return RecordedSeedAssignment{}, nil, fmt.Errorf("%s has no completed grade for assignment %d", user.Username, a.ID)
-				}
-				outSubs = append(outSubs, RecordedSeedSubmission{
-					SourceID: chosen.ID, Student: user.Username, Code: chosen.Code,
-					SubmittedAt: chosen.SubmittedAt, Evaluation: json.RawMessage(chosen.EvaluationJSON),
-				})
-			}
-			return outAssignment, outSubs, nil
-		}
 
-		primaryAssignment, primarySubs, err := loadBundle(primaryAssignmentID, primaryUsernames, false)
-		if err != nil {
-			return err
-		}
-		snapshot.Assignment = primaryAssignment
-		snapshot.Submissions = primarySubs
-
-		for _, extraID := range extraAssignmentIDs {
-			extraAssignment, extraSubs, err := loadBundle(extraID, nil, true)
-			if err != nil {
+			var subs []SubmissionRecord
+			if err := tx.Where("assignment_id = ? AND status = ?", a.ID, "graded").Order("submitted_at asc, id asc").Find(&subs).Error; err != nil {
 				return err
 			}
-			snapshot.ExtraAssignments = append(snapshot.ExtraAssignments, RecordedSeedAssignmentBundle{
-				Assignment:  extraAssignment,
-				Submissions: extraSubs,
+			outSubs := make([]RecordedSeedSubmission, 0, len(subs))
+			for _, sub := range subs {
+				if excludeSubmissionIDs[sub.ID] {
+					continue
+				}
+				stu, ok := userByID[sub.StudentID]
+				if !ok || stu.Role != "student" {
+					continue
+				}
+				item := RecordedSeedSubmission{
+					SourceID:    sub.ID,
+					Student:     stu.Username,
+					Code:        sub.Code,
+					SubmittedAt: sub.SubmittedAt.UTC(),
+					Evaluation:  json.RawMessage(sub.EvaluationJSON),
+				}
+				if aiRec, ok := aiBySubID[sub.ID]; ok && len(aiRec.ResultJSON) > 0 {
+					item.AIDetection = json.RawMessage(aiRec.ResultJSON)
+					genAt := aiRec.GeneratedAt.UTC()
+					item.AIDetectionGeneratedAt = &genAt
+				}
+				outSubs = append(outSubs, item)
+			}
+			snapshot.Assignments = append(snapshot.Assignments, RecordedSeedAssignmentBundle{
+				Assignment:  outAssignment,
+				Submissions: outSubs,
 			})
 		}
 		return ValidateRecordedSeed(snapshot)
@@ -226,40 +222,59 @@ func ExportRecordedSeedMulti(db *gorm.DB, primaryAssignmentID uint, primaryUsern
 	return snapshot, err
 }
 
+func isValidSeedLanguage(lang string) bool {
+	switch lang {
+	case "C++", "Python", "Java", "Go", "C":
+		return true
+	default:
+		return false
+	}
+}
+
+type seedCourseKey struct{ teacher, title string }
+
 func ValidateRecordedSeed(snapshot RecordedSeed) error {
-	if snapshot.Version != 1 || snapshot.CapturedAt.IsZero() || len(snapshot.Submissions) == 0 {
+	if snapshot.Version != 1 || snapshot.CapturedAt.IsZero() || len(snapshot.Users) == 0 || len(snapshot.Courses) == 0 || len(snapshot.Assignments) == 0 {
 		return fmt.Errorf("incomplete recorded seed metadata")
 	}
-	users := map[string]string{}
+	users := make(map[string]string, len(snapshot.Users))
 	for _, user := range snapshot.Users {
-		if user.Username == "" || users[user.Username] != "" {
-			return fmt.Errorf("duplicate or empty user")
+		if user.Username == "" || users[user.Username] != "" || (user.Role != "teacher" && user.Role != "student") {
+			return fmt.Errorf("invalid or duplicate user %q", user.Username)
 		}
 		users[user.Username] = user.Role
 	}
-	if err := validateRecordedAssignmentBundle(snapshot.Assignment, snapshot.Submissions, users, true); err != nil {
-		return err
-	}
-	allUsers := make(map[string]string, len(users)+len(snapshot.ExtraUsers))
-	for k, v := range users {
-		allUsers[k] = v
-	}
-	for _, user := range snapshot.ExtraUsers {
-		if user.Username == "" || allUsers[user.Username] != "" {
-			return fmt.Errorf("duplicate or empty extra user %q", user.Username)
+	courses := make(map[seedCourseKey]bool, len(snapshot.Courses))
+	for _, c := range snapshot.Courses {
+		if c.Title == "" || users[c.Teacher] != "teacher" {
+			return fmt.Errorf("invalid course %q", c.Title)
 		}
-		allUsers[user.Username] = user.Role
+		key := seedCourseKey{c.Teacher, c.Title}
+		if courses[key] {
+			return fmt.Errorf("duplicate course %q for %s", c.Title, c.Teacher)
+		}
+		courses[key] = true
+		seenStu := map[string]bool{}
+		for _, stu := range c.Students {
+			if users[stu] != "student" || seenStu[stu] {
+				return fmt.Errorf("invalid or duplicate enrollment %q in course %q", stu, c.Title)
+			}
+			seenStu[stu] = true
+		}
 	}
-	for i, extra := range snapshot.ExtraAssignments {
-		if err := validateRecordedAssignmentBundle(extra.Assignment, extra.Submissions, allUsers, false); err != nil {
-			return fmt.Errorf("extra assignment %d: %w", i, err)
+	for i, bundle := range snapshot.Assignments {
+		if !courses[seedCourseKey{bundle.Assignment.Teacher, bundle.Assignment.CourseTitle}] {
+			return fmt.Errorf("assignment %d (%q) references unknown course %q", i, bundle.Assignment.Title, bundle.Assignment.CourseTitle)
+		}
+		if err := validateRecordedAssignmentBundle(bundle.Assignment, bundle.Submissions, users); err != nil {
+			return fmt.Errorf("assignment %d (%q): %w", i, bundle.Assignment.Title, err)
 		}
 	}
 	return nil
 }
 
-func validateRecordedAssignmentBundle(assignment RecordedSeedAssignment, submissions []RecordedSeedSubmission, users map[string]string, requireAllStudents bool) error {
-	if len(submissions) == 0 || assignment.Language != "C++" || !assignment.LLMEvaluationEnabled || len(assignment.Tests) == 0 {
+func validateRecordedAssignmentBundle(assignment RecordedSeedAssignment, submissions []RecordedSeedSubmission, users map[string]string) error {
+	if len(submissions) == 0 || !isValidSeedLanguage(assignment.Language) || !assignment.LLMEvaluationEnabled || len(assignment.Tests) == 0 {
 		return fmt.Errorf("incomplete recorded seed metadata")
 	}
 	if users[assignment.Teacher] != "teacher" {
@@ -276,17 +291,23 @@ func validateRecordedAssignmentBundle(assignment RecordedSeedAssignment, submiss
 	if rubricTotal != 100 {
 		return fmt.Errorf("invalid rubric total")
 	}
-	seen := map[string]bool{}
+	type attemptKey struct {
+		student string
+		at      int64
+	}
+	seenAttempts := map[attemptKey]bool{}
 	for _, sub := range submissions {
-		if users[sub.Student] != "student" || seen[sub.Student] || sub.Code == "" || sub.SubmittedAt.IsZero() {
+		ak := attemptKey{student: sub.Student, at: sub.SubmittedAt.UnixNano()}
+		if users[sub.Student] != "student" || seenAttempts[ak] || sub.Code == "" || sub.SubmittedAt.IsZero() {
 			return fmt.Errorf("invalid submission for %s", sub.Student)
 		}
-		seen[sub.Student] = true
+		seenAttempts[ak] = true
 		var e domain.Evaluation
 		if err := json.Unmarshal(sub.Evaluation, &e); err != nil {
 			return err
 		}
-		if e.Provider != "deepseek-agent" || e.ModelCalls < 1 || e.Incomplete || e.Status != "graded" || e.DurationMS <= 0 || e.Execution == nil || e.Execution.Language != assignment.Language || e.Execution.Total != len(assignment.Tests) || len(e.Execution.Results) != len(assignment.Tests) || len(e.Dimensions) != len(rubric) {
+		resultsValid := e.Execution != nil && (len(e.Execution.Results) == len(assignment.Tests) || (!e.Execution.CompileOK && len(e.Execution.Results) == 0))
+		if e.Provider != "deepseek-agent" || e.ModelCalls < 1 || e.Incomplete || e.Status != "graded" || e.DurationMS <= 0 || e.Execution == nil || e.Execution.Language != assignment.Language || e.Execution.Total != len(assignment.Tests) || !resultsValid || len(e.Dimensions) != len(rubric) {
 			return fmt.Errorf("%s lacks complete actual evaluation evidence (provider=%s calls=%d status=%s incomplete=%t duration=%d dimensions=%d executionPresent=%t)", sub.Student, e.Provider, e.ModelCalls, e.Status, e.Incomplete, e.DurationMS, len(e.Dimensions), e.Execution != nil)
 		}
 		total := 0
@@ -299,23 +320,26 @@ func validateRecordedAssignmentBundle(assignment RecordedSeedAssignment, submiss
 		if total != e.Total || e.MaxTotal != 100 {
 			return fmt.Errorf("incorrect score total for %s", sub.Student)
 		}
-	}
-	if requireAllStudents && len(seen) != len(users)-1 {
-		return fmt.Errorf("some students have no complete result")
+		if len(sub.AIDetection) > 0 {
+			var ai domain.AIDetection
+			if err := json.Unmarshal(sub.AIDetection, &ai); err != nil {
+				return fmt.Errorf("invalid ai detection json for %s: %w", sub.Student, err)
+			}
+		}
 	}
 	return nil
 }
 
 // SeedRecordedData replays a validated capture without reevaluating it. Existing
-// accounts, submissions and teacher reviews are never replaced by the snapshot.
+// accounts, courses, submissions, AI detections and teacher reviews are never
+// replaced by the snapshot.
 func SeedRecordedData(s *MySQLStore, snapshot RecordedSeed) error {
 	if err := ValidateRecordedSeed(snapshot); err != nil {
 		return err
 	}
 	return s.db.Transaction(func(tx *gorm.DB) error {
-		allSeedUsers := append(append([]RecordedSeedUser(nil), snapshot.Users...), snapshot.ExtraUsers...)
-		users := make(map[string]User, len(allSeedUsers))
-		for _, item := range allSeedUsers {
+		users := make(map[string]User, len(snapshot.Users))
+		for _, item := range snapshot.Users {
 			user, err := ensureMockUser(tx, item.Username, item.DisplayName, item.Role)
 			if err != nil {
 				return err
@@ -325,31 +349,92 @@ func SeedRecordedData(s *MySQLStore, snapshot RecordedSeed) error {
 			}
 			users[item.Username] = user
 		}
-		seedBundle := func(source RecordedSeedAssignment, submissions []RecordedSeedSubmission) error {
-			assignment := AssignmentRecord{TeacherID: users[source.Teacher].ID, Title: source.Title, Language: source.Language, Description: source.Description, StarterCode: source.StarterCode, ReferenceSolution: source.ReferenceSolution, KnowledgeBase: source.KnowledgeBase, Status: source.Status, MaxSubmissions: source.MaxSubmissions, DueAt: source.DueAt, CreatedAt: source.CreatedAt, RubricJSON: []byte(source.Rubric), LLMEvaluationEnabled: source.LLMEvaluationEnabled}
+
+		courseIDs, err := seedRecordedCourses(tx, snapshot.Courses, users)
+		if err != nil {
+			return err
+		}
+
+		for _, bundle := range snapshot.Assignments {
+			source := bundle.Assignment
+			courseID := courseIDs[seedCourseKey{source.Teacher, source.CourseTitle}]
+			assignment := AssignmentRecord{
+				CourseID:             courseID,
+				TeacherID:            users[source.Teacher].ID,
+				Title:                source.Title,
+				Language:             source.Language,
+				Description:          source.Description,
+				StarterCode:          source.StarterCode,
+				ReferenceSolution:    source.ReferenceSolution,
+				KnowledgeBase:        source.KnowledgeBase,
+				Status:               source.Status,
+				MaxSubmissions:       source.MaxSubmissions,
+				DueAt:                source.DueAt,
+				CreatedAt:            source.CreatedAt,
+				RubricJSON:           []byte(source.Rubric),
+				LLMEvaluationEnabled: source.LLMEvaluationEnabled,
+			}
 			if err := tx.Where("teacher_id = ? AND title = ? AND language = ?", assignment.TeacherID, assignment.Title, assignment.Language).FirstOrCreate(&assignment).Error; err != nil {
 				return err
 			}
+			if courseID != 0 && assignment.CourseID == 0 {
+				if err := tx.Model(&assignment).Update("course_id", courseID).Error; err != nil {
+					return err
+				}
+			}
 			for _, item := range source.Tests {
-				test := TestCaseRecord{AssignmentID: assignment.ID, Name: item.Name, Input: item.Input, Expected: item.Expected, Hidden: item.Hidden, Weight: item.Weight, TimeoutMS: item.TimeoutMS}
+				test := TestCaseRecord{
+					AssignmentID: assignment.ID,
+					Name:         item.Name,
+					Input:        item.Input,
+					Expected:     item.Expected,
+					Hidden:       item.Hidden,
+					Weight:       item.Weight,
+					TimeoutMS:    item.TimeoutMS,
+				}
 				if err := tx.Where("assignment_id = ? AND name = ?", assignment.ID, test.Name).FirstOrCreate(&test).Error; err != nil {
 					return err
 				}
 			}
-			for _, item := range submissions {
-				submission := SubmissionRecord{AssignmentID: assignment.ID, StudentID: users[item.Student].ID, Code: item.Code, Status: "graded", Progress: 100, EvaluationJSON: []byte(item.Evaluation), SubmittedAt: item.SubmittedAt}
-				if err := tx.Where("assignment_id = ? AND student_id = ?", assignment.ID, submission.StudentID).FirstOrCreate(&submission).Error; err != nil {
+
+			attemptsByStudent := map[string]int{}
+			for _, item := range bundle.Submissions {
+				attemptsByStudent[item.Student]++
+			}
+			for _, item := range bundle.Submissions {
+				submission := SubmissionRecord{
+					AssignmentID:   assignment.ID,
+					StudentID:      users[item.Student].ID,
+					Code:           item.Code,
+					Status:         "graded",
+					Progress:       100,
+					EvaluationJSON: []byte(item.Evaluation),
+					SubmittedAt:    item.SubmittedAt,
+				}
+				var query *gorm.DB
+				if attemptsByStudent[item.Student] > 1 {
+					query = tx.Where("assignment_id = ? AND student_id = ? AND submitted_at = ?", assignment.ID, submission.StudentID, item.SubmittedAt)
+				} else {
+					query = tx.Where("assignment_id = ? AND student_id = ?", assignment.ID, submission.StudentID)
+				}
+				if err := query.FirstOrCreate(&submission).Error; err != nil {
 					return err
 				}
-			}
-			return nil
-		}
-		if err := seedBundle(snapshot.Assignment, snapshot.Submissions); err != nil {
-			return err
-		}
-		for _, extra := range snapshot.ExtraAssignments {
-			if err := seedBundle(extra.Assignment, extra.Submissions); err != nil {
-				return err
+				if len(item.AIDetection) > 0 {
+					genAt := item.SubmittedAt
+					if item.AIDetectionGeneratedAt != nil && !item.AIDetectionGeneratedAt.IsZero() {
+						genAt = *item.AIDetectionGeneratedAt
+					}
+					aiRec := AIDetectionRecord{
+						SubmissionID: submission.ID,
+						AssignmentID: assignment.ID,
+						ResultJSON:   []byte(item.AIDetection),
+						GeneratedAt:  genAt,
+					}
+					if err := tx.Clauses(clause.OnConflict{DoNothing: true}).Create(&aiRec).Error; err != nil {
+						return err
+					}
+				}
 			}
 		}
 		return nil

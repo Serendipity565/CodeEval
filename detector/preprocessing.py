@@ -1,7 +1,4 @@
-"""DroidDetect consumes raw source, including comments and whitespace.
-
-Do not carry over LLMSniffer's comment stripping: it changes this model's inputs.
-"""
+"""Local ModernBERT-large detector consumes raw source, including comments and whitespace."""
 
 
 def preprocess(code, language):

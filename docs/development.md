@@ -46,9 +46,9 @@ Docker 启动、切换与迁移步骤见 [Docker 部署与迁移](docker-deploym
 
 将 `server/config.yaml` 的 `seed.enabled` 设为 `true`，停止旧后端进程后重新运行 `make server-dev`；Compose 部署执行 `docker compose up -d --build server`。需要启动最新代码，单独刷新网页不会触发初始化。
 
-初始教师账号为 `teacher01`、`teacher02`，学生账号为 `student01` 至 `student08`；新建演示账号的统一密码为 `CodeEval123!`。已有同名账号的密码不会重置。全部账号、选课情况与推荐演示步骤见[演示数据](demo-data.md#演示账号与密码)。
+初始教师账号为 `teacher01`，学生对照账号共 23 人（含 `student01`、`human02`–`human12`、`ai_gen01`–`ai_gen09`、`ai_refine01`–`ai_refine02`）；新建演示账号的统一密码为 `CodeEval123!`。已有同名账号的密码不会重置。全部账号、6 门课程 34 项作业分布与推荐演示步骤见[演示数据](demo-data.md#演示账号与密码)。
 
-重复启动只补缺失数据；如需恢复全新演示状态，按[清空并重新初始化演示库](demo-data.md#清空并重新初始化演示库)操作，先停止后端，再清空包含课程、选课关系、AI识别报告的全部 11 张表。
+重复启动只补缺失数据；如需恢复全新演示状态，按[清空并重新初始化演示库](demo-data.md#清空并重新初始化演示库)操作，先停止后端，再清空包含课程、选课关系、AI 识别报告和校准记忆在内的全部 11 张表。
 
 ## 检查与构建
 
@@ -61,10 +61,21 @@ make sandbox-docker-test  # 构建并测试四种语言执行镜像；需要 Doc
 
 完整命令见 `make help`。
 
-代码查重的前端专项检查：
+前端专项逻辑测试：
 
 ```bash
 npm --prefix web run test:similarity
+npm --prefix web run test:ai-detection
+npm --prefix web run test:starter-code
+npm --prefix web run test:submissions
+npm --prefix web run test:calendar
+```
+
+本地检测服务与微调流水线测试（需在 `detector` 容器或 `detector/finetune` `uv` 环境中运行）：
+
+```bash
+python -m unittest discover -s detector -p "test_*.py" -v
+uv --directory detector/finetune run python -m unittest test_modernbert_pipeline.py -v
 ```
 
 表结构见[数据库设计](database.md)，演示数据开关与账号见[演示数据](demo-data.md)。

@@ -6,7 +6,7 @@
 部署入口保持统一，镜像按容器的原生架构构建。
 当前 Compose 给检测服务开放一张 NVIDIA GPU，本地分类器默认使用 CUDA 计算。
 CPU 模式仍在同一份配置中保留；不要求在宿主机安装 Python 或完整 CUDA 开发工具包。
-已在隔离环境验证固定版本权重的 CPU 加载与推理，并运行相关回归测试。当前主机没有 Docker / NVIDIA GPU，容器构建与 CUDA 推理留待目标环境验收。
+已在 `NVIDIA GeForce RTX 4060 Laptop GPU`（`cuda:0`、`float32`、`T = 0.764778`）环境下完成 313 份多语言真实提交推理实测（见[演示数据](demo-data.md)），并保留固定版本权重的 CPU 回退与回归测试。
 
 ## GPU 环境准备
 
@@ -62,14 +62,7 @@ docker compose logs -f model-init droiddetect server
 本地自训的 ModernBERT-large 权重（约 1.58 GB，包含 `manifest.json`、`calibration.json`、`encoder/`、`droiddetect/`）保存在 `detector/models/`，由 Compose 挂载到容器 `/models`（`droiddetect` 为只读挂载）。
 `model-init` 检测到本地已有完整权重时直接跳过网络并显示 `Exited (0)`；若在新机器首次启动且 `./detector/models/` 为空，则自动从 Hugging Face 仓库 [`Serendipity565/codeeval-modernbert-large-binary`](https://huggingface.co/Serendipity565/codeeval-modernbert-large-binary) 拉取（国内启动前可执行 `$env:HF_ENDPOINT="https://hf-mirror.com"` 加速；若为私密仓库则设置 `$env:HF_TOKEN="hf_..."`）。后端等待检测服务健康后启动。
 
-已有部署从 LLMSniffer 切换时，重建并清理旧服务容器（保留数据库和模型卷）：
-
-```bash
-docker compose up -d --build --remove-orphans
-```
-
-已有部署升级到当前 `./detector/models` 只读挂载时，只需确保 `./detector/models/` 已放入导出的 ModernBERT-large 权重文件并执行 `docker compose up -d --build --remove-orphans`，容器即可切换到新模型并自动应用温度校准 `T = 0.764778`。
-旧配置的 `provider: llmsniffer` 以及默认 `http://llmsniffer:8010` 地址仍兼容映射到 `droiddetect`。
+已有部署更新本地模型权重时，只需将新导出的 ModernBERT-large 权重文件放入 `./detector/models/` 并执行 `docker compose up -d --build --remove-orphans`，容器即可切换到新模型并自动应用温度校准 `T = 0.764778`。
 历史报告保留原版本和结果，点击“重新生成”才会使用新模型。
 
 已有部署更新 CUDA 版本时，同样执行 `docker compose up -d --build`，需要重新构建检测镜像，
@@ -155,7 +148,7 @@ AI 评分、生成测试用例等功能仍按原 DeepSeek 配置运行，不受�
 - 后续增加实现只需新增适配器并登记路由，无须另建一套提交、保存或导出接口。
 
 API 与检测服务读取同一 YAML，从 `jwt.secret` 使用固定域分隔的 HMAC 自动派生内部鉴权令牌。
-修改 JWT 密钥时同时重启 API 和检测服务。内部检测端口不映射到宿主机。
+修改 JWT 密钥时同时重启 API 和检测服务。当前 `docker-compose.yaml` 为便于宿主机直连调试映射了 `8010:8010` 端口；若仅限 Compose 内网访问或部署到生产环境，建议删除 `droiddetect.ports` 映射或限制仅监听 `127.0.0.1:8010:8010`。
 
 本地输入保留原始注释、文档字符串和空白，不沿用旧模型的注释删除逻辑。
 本地分类报告独立保存分块、词元覆盖、模型版本、编码器来源、温度校准参数与预处理版本，不伪造五维度解释。

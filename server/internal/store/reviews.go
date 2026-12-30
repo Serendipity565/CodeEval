@@ -1,8 +1,6 @@
 package store
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -11,7 +9,6 @@ import (
 	"unicode/utf8"
 
 	"codeeval/server/internal/domain"
-	"golang.org/x/text/unicode/norm"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
@@ -26,21 +23,6 @@ type ReviewRecord struct {
 	Total          int
 	MaxTotal       int
 	CreatedAt      time.Time
-}
-
-type ExpertRatingRecord struct {
-	ID              uint   `gorm:"primaryKey"`
-	SubmissionID    uint   `gorm:"uniqueIndex:idx_submission_expert;not null"`
-	RecordedBy      uint   `gorm:"index;not null"`
-	ExpertKey       string `gorm:"size:64;uniqueIndex:idx_submission_expert;not null"`
-	ExpertName      string `gorm:"size:120;not null"`
-	Comment         string `gorm:"type:text"`
-	DimensionsJSON  []byte `gorm:"type:json;not null"`
-	Total           int
-	MaxTotal        int
-	DurationSeconds int
-	CreatedAt       time.Time
-	UpdatedAt       time.Time
 }
 
 var (
@@ -101,21 +83,12 @@ func validateAssessmentComment(comment string) error {
 	return nil
 }
 
-func normalizeExpertName(value string) (string, string, error) {
-	name := strings.Join(strings.Fields(norm.NFKC.String(value)), " ")
-	if size := utf8.RuneCountInString(name); size < 1 || size > 80 {
-		return "", "", fmt.Errorf("%w：专家姓名需为 1–80 个字符", ErrInvalidAssessment)
-	}
-	hash := sha256.Sum256([]byte(strings.ToLower(name)))
-	return name, hex.EncodeToString(hash[:]), nil
-}
-
 func ownedSubmissionQuery(db *gorm.DB, submissionID, teacherID uint) *gorm.DB {
 	assignments := db.Model(&AssignmentRecord{}).Select("id").Where("teacher_id = ?", teacherID)
 	return db.Where("id = ? AND assignment_id IN (?)", submissionID, assignments)
 }
 
-// Locking the submission serializes both review revisions and expert upserts.
+// Locking the submission serializes concurrent teacher review revisions.
 func lockAssessmentSubmission(tx *gorm.DB, submissionID, teacherID uint) (SubmissionRecord, error) {
 	var row SubmissionRecord
 	if err := ownedSubmissionQuery(tx, submissionID, teacherID).Clauses(clause.Locking{Strength: "UPDATE"}).First(&row).Error; err != nil {
@@ -213,64 +186,12 @@ func (s *MySQLStore) CreateReview(submissionID, teacherID uint, reviewerName str
 	return submission, err
 }
 
-func (s *MySQLStore) SaveExpertRating(submissionID, teacherID uint, input domain.ExpertRatingInput) (domain.ExpertRating, error) {
-	var rating domain.ExpertRating
-	name, key, err := normalizeExpertName(input.ExpertName)
-	if err != nil {
-		return rating, err
-	}
-	if err := validateAssessmentComment(input.Comment); err != nil {
-		return rating, err
-	}
-	if input.DurationSeconds < 0 || input.DurationSeconds > 86400 {
-		return rating, fmt.Errorf("%w：评分用时需为 0–86400 秒，0 表示未记录", ErrInvalidAssessment)
-	}
-	err = s.db.Transaction(func(tx *gorm.DB) error {
-		row, err := lockAssessmentSubmission(tx, submissionID, teacherID)
-		if err != nil {
-			return err
-		}
-		dimensions, total, maxTotal, err := validateHumanScores(submissionFrom(row, "").Evaluation, input.Dimensions)
-		if err != nil {
-			return err
-		}
-		data, err := json.Marshal(dimensions)
-		if err != nil {
-			return err
-		}
-		var existing []ExpertRatingRecord
-		if err := tx.Where("submission_id = ? AND expert_key = ?", submissionID, key).Limit(1).Find(&existing).Error; err != nil {
-			return err
-		}
-		record := ExpertRatingRecord{SubmissionID: submissionID, RecordedBy: teacherID, ExpertKey: key, ExpertName: name, Comment: strings.TrimSpace(input.Comment), DimensionsJSON: data, Total: total, MaxTotal: maxTotal, DurationSeconds: input.DurationSeconds}
-		if len(existing) > 0 {
-			record.ID, record.CreatedAt = existing[0].ID, existing[0].CreatedAt
-			if err := tx.Save(&record).Error; err != nil {
-				return err
-			}
-		} else if err := tx.Create(&record).Error; err != nil {
-			return err
-		}
-		rating, err = expertRatingFrom(record)
-		return err
-	})
-	return rating, err
-}
-
 func reviewFrom(row ReviewRecord) (domain.Review, error) {
 	var dimensions []domain.HumanScore
 	if err := json.Unmarshal(row.DimensionsJSON, &dimensions); err != nil {
 		return domain.Review{}, fmt.Errorf("decode review %d: %w", row.ID, err)
 	}
 	return domain.Review{ID: fmt.Sprint(row.ID), ReviewerName: row.ReviewerName, Comment: row.Comment, Dimensions: dimensions, Total: row.Total, MaxTotal: row.MaxTotal, CreatedAt: row.CreatedAt}, nil
-}
-
-func expertRatingFrom(row ExpertRatingRecord) (domain.ExpertRating, error) {
-	var dimensions []domain.HumanScore
-	if err := json.Unmarshal(row.DimensionsJSON, &dimensions); err != nil {
-		return domain.ExpertRating{}, fmt.Errorf("decode expert rating %d: %w", row.ID, err)
-	}
-	return domain.ExpertRating{ID: fmt.Sprint(row.ID), ExpertName: row.ExpertName, Comment: row.Comment, Dimensions: dimensions, Total: row.Total, MaxTotal: row.MaxTotal, DurationSeconds: row.DurationSeconds, CreatedAt: row.CreatedAt}, nil
 }
 
 func attachLatestReviews(db *gorm.DB, submissions []domain.Submission) error {
@@ -301,46 +222,6 @@ func attachLatestReviews(db *gorm.DB, submissions []domain.Submission) error {
 		}
 	}
 	return nil
-}
-
-// AssignmentComparisonData exposes independent expert ratings only to the owner.
-func (s *MySQLStore) AssignmentComparisonData(assignmentID, teacherID uint) ([]domain.Submission, map[string][]domain.ExpertRating, error) {
-	var assignment AssignmentRecord
-	if err := s.db.Where("id = ? AND teacher_id = ?", assignmentID, teacherID).First(&assignment).Error; err != nil {
-		return nil, nil, err
-	}
-	var rows []SubmissionRecord
-	if err := s.db.Where("assignment_id = ?", assignmentID).Order("submitted_at desc, id desc").Find(&rows).Error; err != nil {
-		return nil, nil, err
-	}
-	submissions, err := submissionsWithNames(s.db, rows)
-	if err != nil {
-		return nil, nil, err
-	}
-	if err := attachLatestReviews(s.db, submissions); err != nil {
-		return nil, nil, err
-	}
-	ratings := make(map[string][]domain.ExpertRating)
-	if len(rows) == 0 {
-		return submissions, ratings, nil
-	}
-	ids := make([]uint, 0, len(rows))
-	for _, row := range rows {
-		ids = append(ids, row.ID)
-	}
-	var expertRows []ExpertRatingRecord
-	if err := s.db.Where("submission_id IN ?", ids).Order("id asc").Find(&expertRows).Error; err != nil {
-		return nil, nil, err
-	}
-	for _, row := range expertRows {
-		rating, err := expertRatingFrom(row)
-		if err != nil {
-			return nil, nil, err
-		}
-		id := fmt.Sprint(row.SubmissionID)
-		ratings[id] = append(ratings[id], rating)
-	}
-	return submissions, ratings, nil
 }
 
 func submissionsWithNames(db *gorm.DB, rows []SubmissionRecord) ([]domain.Submission, error) {

@@ -11,7 +11,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-	"time"
 
 	"codeeval/server/internal/domain"
 	gormMySQL "gorm.io/driver/mysql"
@@ -57,22 +56,6 @@ func TestValidateHumanScoresRejectsMalformedAssessments(t *testing.T) {
 	}
 	if _, _, _, err := validateHumanScores(nil, nil); !errors.Is(err, ErrInvalidAssessment) {
 		t.Fatalf("missing original rubric accepted: %v", err)
-	}
-}
-
-func TestNormalizeExpertIdentity(t *testing.T) {
-	_, want, err := normalizeExpertName(" Alice Zhang ")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, input := range []string{"alice zhang", "ＡＬＩＣＥ　ＺＨＡＮＧ", "ALICE\t\nZHANG"} {
-		_, got, err := normalizeExpertName(input)
-		if err != nil || got != want {
-			t.Fatalf("same expert produced different identity for %q: %s %v", input, got, err)
-		}
-	}
-	if _, _, err := normalizeExpertName(" \n\t"); !errors.Is(err, ErrInvalidAssessment) {
-		t.Fatalf("empty expert accepted: %v", err)
 	}
 }
 
@@ -238,28 +221,12 @@ func TestCreateReviewRejectsStaleRevisionAndPendingWork(t *testing.T) {
 		job := noPendingJobStep()
 		job.rows = [][]driver.Value{{int64(1)}}
 		store := assessmentTestStore(t, []assessmentStep{{kind: "begin"}, submissionLockStep("graded"), job, {kind: "rollback"}})
-		_, err := store.SaveExpertRating(7, 9, domain.ExpertRatingInput{ExpertName: "专家"})
+		expected := ""
+		_, err := store.CreateReview(7, 9, "教师", domain.ReviewInput{Comment: "复核", ExpectedReviewID: &expected})
 		if !errors.Is(err, ErrAssessmentPending) {
 			t.Fatalf("running job accepted: %v", err)
 		}
 	})
-}
-
-func TestExpertUpsertKeepsIDAndDoesNotWriteSubmission(t *testing.T) {
-	createdAt := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
-	store := assessmentTestStore(t, []assessmentStep{
-		{kind: "begin"}, submissionLockStep("graded"), noPendingJobStep(),
-		{kind: "query", contains: []string{"FROM `expert_rating_records`", "expert_key = ?"}, columns: []string{"id", "created_at"}, rows: [][]driver.Value{{int64(88), createdAt}}},
-		{kind: "exec", contains: []string{"UPDATE `expert_rating_records`", "WHERE `id` = ?"}},
-		{kind: "commit"},
-	})
-	result, err := store.SaveExpertRating(7, 9, domain.ExpertRatingInput{ExpertName: " 专家 ", DurationSeconds: 0, Dimensions: []domain.HumanScoreInput{{Key: "correctness", Score: score(40)}, {Key: "quality", Score: score(20)}}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if result.ID != "88" || !result.CreatedAt.Equal(createdAt) || result.Total != 60 || result.ExpertName != "专家" {
-		t.Fatalf("unexpected updated rating: %+v", result)
-	}
 }
 
 func TestAssessmentOwnershipRejectsBeforeReadingPrivateRecords(t *testing.T) {
