@@ -8,6 +8,7 @@ web/vite.config.d.ts
 /server/config.yaml
 /backups/
 /detector/.venv/
+/detector/models/
 /detector/__pycache__/
 /detector/finetune/.venv/
 /detector/finetune/.hf_cache/

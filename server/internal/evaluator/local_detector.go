@@ -77,13 +77,13 @@ func (c *LocalDetectorClient) Detect(ctx context.Context, language, code string)
 	if c.requiredDevice == "cpu" && local.Device != "cpu" {
 		return domain.AIDetection{}, fmt.Errorf("CPU detection was requested but the detector did not report CPU execution")
 	}
-	modelPrefix := "DroidDetect-Base-Binary/"
-	if strings.HasPrefix(local.CheckpointRevision, "modernbert-binary-") {
-		modelPrefix = "ModernBERT-Base-Binary/"
+	scoreNote := "使用二分类 softmax 的 AI_GENERATED（类别 1）分数；不是已校准概率或 AI 编写行数占比。"
+	if local.CalibrationApplied && local.Temperature > 0 {
+		scoreNote = fmt.Sprintf("使用温度缩放校准（T=%.4f）后的二分类 AI_GENERATED（类别 1）概率；已在开源测试集上完成校准，但不代表 AI 编写行数占比。", local.Temperature)
 	}
 	result := domain.AIDetection{
 		Status: "insufficient_evidence", Evidence: []domain.AIEvidence{}, LocalDetection: &local,
-		Model: modelPrefix + local.CheckpointRevision, ModelCalls: len(local.Chunks),
+		Model: "ModernBERT-Large-Binary/" + local.CheckpointRevision, ModelCalls: len(local.Chunks),
 		ScoringVersion: local.Version, GeneratedAt: time.Now().UTC(),
 		Summary: "没有可检测的非空白源码，未生成倾向分。",
 		Checks: []string{
@@ -93,12 +93,12 @@ func (c *LocalDetectorClient) Detect(ctx context.Context, language, code string)
 		AggregationNotes: []string{
 			"每片段最多 512 个模型词元（含特殊词元），相邻片段重叠 64 个内容词元。",
 			"综合分为各片段 AI 分类分数按新增覆盖词元数加权的均值；重叠内容不重复增加权重。",
-			"使用二分类 softmax 的 MACHINE_GENERATED（类别 1）分数；不是已校准概率或 AI 编写行数占比。",
+			scoreNote,
 			"片段行范围表示模型分析的区域，不是逐行归属或可解释的来源证据；区间分类仅用于复核排序。",
 		},
 		Limitations: []string{
-			"当前权重尚未通过本项目课程作业的独立标注样本验证；不能单独作为违规认定或扣分依据。",
-			"长代码分块及加权汇总属于本项目适配；保留原始注释和空白，需要单独评估，不能沿用论文准确率。",
+			"当前权重已在公开多语言语料上微调并校准，尚未通过本校课程作业独立标注样本验证；不能单独作为违规认定或扣分依据。",
+			"长代码分块及加权汇总属于本项目适配；保留原始注释和空白，不能直接套用单窗口基准准确率。",
 			"本分类器仅分析源码，不纳入题面、公共框架排除、提交历史或沙箱结果；模板代码可能影响分数。",
 		},
 	}

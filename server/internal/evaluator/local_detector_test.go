@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -136,7 +137,7 @@ func TestDroidDetectCPPRequestUsesCanonicalLanguage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if result.ScoringVersion != "droiddetect-binary-chunks-v1" || result.Model != "DroidDetect-Base-Binary/checkpoint-revision" {
+	if result.ScoringVersion != "droiddetect-binary-chunks-v1" || result.Model != "ModernBERT-Large-Binary/checkpoint-revision" {
 		t.Fatalf("unexpected model metadata: %+v", result)
 	}
 }
@@ -150,10 +151,14 @@ func TestLocalOnlyProviderRejectsUnsupportedLanguage(t *testing.T) {
 	}
 }
 
-func TestLocalModernBERTCheckpointUsesModernBERTModelLabel(t *testing.T) {
+func TestLocalModernBERTLargeCheckpointUsesLargeLabelAndCalibrationNote(t *testing.T) {
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fixture := localFixture()
-		fixture.CheckpointRevision = "modernbert-binary-20261229-abcdef123456"
+		fixture.EncoderRepo = "answerdotai/ModernBERT-large"
+		fixture.EncoderRevision = "45bb4654a4d5aaff24dd11d4781fa46d39bf8c13"
+		fixture.CheckpointRevision = "modernbert-binary-20261230-31e1f6b9a20c"
+		fixture.Temperature = 0.764778
+		fixture.CalibrationApplied = true
 		json.NewEncoder(w).Encode(fixture)
 	}))
 	defer upstream.Close()
@@ -162,7 +167,10 @@ func TestLocalModernBERTCheckpointUsesModernBERTModelLabel(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if result.Model != "ModernBERT-Base-Binary/modernbert-binary-20261229-abcdef123456" {
-		t.Fatalf("unexpected model label: %+v", result.Model)
+	if result.Model != "ModernBERT-Large-Binary/modernbert-binary-20261230-31e1f6b9a20c" {
+		t.Fatalf("unexpected large model label: %+v", result.Model)
+	}
+	if len(result.AggregationNotes) < 3 || !strings.Contains(result.AggregationNotes[2], "T=0.7648") {
+		t.Fatalf("expected calibrated temperature note, got: %+v", result.AggregationNotes)
 	}
 }

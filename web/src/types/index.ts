@@ -387,6 +387,9 @@ export type AIDetection = {
     device?: string;
     deviceName?: string;
     precision?: string;
+    encoderRepo?: string;
+    temperature?: number;
+    calibrationApplied?: boolean;
     version: string;
     language: string;
     aiScore: number | null;

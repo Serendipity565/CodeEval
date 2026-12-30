@@ -11,7 +11,7 @@
 ### 检测方式
 
 统一 Docker 部署默认使用 `auto`：
-Python、Java、C++、Go 使用本地 DroidDetect-Base-Binary 代码分类。其他语言使用上下文分析。
+Python、Java、C++、Go 使用本地自训并经温度缩放校准的 **ModernBERT-large** 二分类代码检测器（参考 Droid / EMNLP 2025 范式，版本 `modernbert-binary-20261230-31e1f6b9a20c`，`T = 0.764778`；服务名与 `ai_detection.provider` 保持 `droiddetect` 兼容）。其他语言使用上下文分析。
 本地分类无需 DeepSeek 密钥和同题样本；页面根据服务端能力隐藏样本准备步骤，
 报告展示完整代码分块、词元覆盖及片段分数，不生成虚构的五维度解释。
 本地分类故障不会自动转发给外部模型。切换配置不重算旧报告，须显式重新生成。
@@ -19,11 +19,11 @@ Python、Java、C++、Go 使用本地 DroidDetect-Base-Binary 代码分类。其
 `GET /api/v1/assignments/:id/ai-detection/options` 返回当前语言的检测方式、
 是否启用及是否需要样本，仅作业所属教师可读，不返回内部服务地址或密钥。
 本地分类报告使用 `scoringVersion=droiddetect-binary-chunks-v1`，独立保存 `localDetection`，
-包含片段行范围、词元数、原始分类分数、完整覆盖状态、预处理版本和模型版本。
+包含片段行范围、词元数、分类分数、完整覆盖状态、预处理版本、模型版本、编码器来源与温度校准参数。
 Go 后端核对词元覆盖、片段权重及综合分的一致性，失败不保存新报告。
 页面及 HTML/PDF 导出保留片段数据；检测结果不改变成绩。
 
-本地分类分数不是逐行生成比例或校准概率；保留原始注释与空白，分块加权尚待课程数据验证。
+当前 ModernBERT-large 权重在 105,820 条独立测试集上经温度校准（`T = 0.764778`）后达到 Accuracy/Macro-F1 `98.25%`、ROC-AUC `0.9969`、人类误报率 `1.18%`、AI 总召回率 `97.75%`、ECE `0.0061`（详见[训练与测试报告](reports/modernbert_large_binary_v1/train_summary.md)）。分数仍不代表逐行生成比例；保留原始注释与空白，长代码分块加权及课程作业分布仍需结合教师人工复核评估。
 检测底层通过 `AIDetectionProvider` 接口封装。API 根据 provider 声明读取材料，
 前端通过 options 接口决定样本准备步骤。将 `ai_detection.provider` 改为 `ds` 或
 `deepseek` 即可全部使用下文的五维度分析；评分、数据保存和导出接口继续复用。

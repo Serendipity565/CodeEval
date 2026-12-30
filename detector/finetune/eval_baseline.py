@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline batch evaluator for CodeEval's local ModernBERT-base binary detector (or DroidDetect baseline).
+"""Offline batch evaluator for CodeEval's local ModernBERT-large binary detector.
 
 Supports two inference backends:
   1. --mode http  : Calls an already-running CodeEval `droiddetect` Docker container
@@ -38,8 +38,8 @@ DETECTOR_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG_PATH = REPO_ROOT / "server" / "config.yaml"
 DEFAULT_INPUT_PATH = Path(__file__).resolve().parent / "data" / "codecontests_human" / "human_samples.jsonl"
-DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "outputs" / "baseline_droiddetect"
-DEFAULT_LOCAL_MODEL_DIR = Path(__file__).resolve().parent / "models" / "droiddetect-base"
+DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "outputs" / "eval_modernbert_large"
+DEFAULT_LOCAL_MODEL_DIR = DETECTOR_DIR / "models"
 
 
 def normalize_language(language: str) -> str:
@@ -191,7 +191,6 @@ class LocalDetectorClient:
         device: str,
         cpu_threads: int,
         max_chunks: int,
-        download_if_missing: bool,
         apply_calibration: bool = False,
     ) -> None:
         if str(DETECTOR_DIR) not in sys.path:
@@ -210,16 +209,10 @@ class LocalDetectorClient:
         )
         manifest_path = model_dir / "manifest.json"
         if not manifest_path.is_file():
-            if download_if_missing:
-                from download_models import download
-                print(f"[info] Model artifacts not found in {model_dir}; downloading pinned weights...", flush=True)
-                download(settings)
-            else:
-                raise FileNotFoundError(
-                    f"Model artifacts not found in {model_dir}. "
-                    "Pass --download-if-missing to download pinned DroidDetect weights, "
-                    "or point --model-dir to your exported ModernBERT model."
-                )
+            raise FileNotFoundError(
+                f"ModernBERT-large model artifacts not found in {model_dir}. "
+                "Point --model-dir to your exported ModernBERT-large directory (default: detector/models)."
+            )
         self.engine = Engine(settings, apply_calibration=apply_calibration)
 
     def healthz(self) -> dict[str, Any]:
@@ -468,7 +461,7 @@ def render_markdown_report(summary: dict[str, Any]) -> str:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Run offline batch evaluation for local ModernBERT-base binary detector (or DroidDetect baseline)."
+        description="Run offline batch evaluation for CodeEval's local ModernBERT-large binary detector."
     )
     parser.add_argument(
         "--input",
@@ -508,13 +501,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--model-dir",
         type=Path,
         default=DEFAULT_LOCAL_MODEL_DIR,
-        help=f"Local DroidDetect artifact directory for --mode local (default: {DEFAULT_LOCAL_MODEL_DIR}).",
-    )
-    parser.add_argument(
-        "--download-if-missing",
-        action="store_true",
-        default=False,
-        help="For --mode local, download pinned DroidDetect weights into --model-dir if missing.",
+        help=f"Local ModernBERT-large artifact directory for --mode local (default: {DEFAULT_LOCAL_MODEL_DIR}).",
     )
     parser.add_argument(
         "--device",
@@ -653,7 +640,6 @@ def main() -> int:
             device=args.device,
             cpu_threads=args.cpu_threads,
             max_chunks=args.max_chunks,
-            download_if_missing=args.download_if_missing,
             apply_calibration=args.use_model_calibration,
         )
 

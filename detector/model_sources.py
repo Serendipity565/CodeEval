@@ -1,9 +1,9 @@
-"""Pinned public artifacts; no student code is sent to these repositories."""
+"""Pinned local ModernBERT-large binary detector metadata; no student code leaves the host."""
 
-ENCODER_REPO = "answerdotai/ModernBERT-base"
-ENCODER_REVISION = "8949b909ec900327062f0ebf497f51aef5e6f0c8"
-CHECKPOINT_REPO = "project-droid/DroidDetect-Base-Binary"
-CHECKPOINT_REVISION = "4328ba9443dd870cf7b645571ab9a96e5eed4c2a"
+ENCODER_REPO = "answerdotai/ModernBERT-large"
+ENCODER_REVISION = "45bb4654a4d5aaff24dd11d4781fa46d39bf8c13"
+CHECKPOINT_REPO = "local-modernbert-binary"
+CHECKPOINT_REVISION = "modernbert-binary-20261230-31e1f6b9a20c"
 CHECKPOINT_FILES = ("config.json", "pytorch_model.bin", "tokenizer.json",
                     "tokenizer_config.json", "special_tokens_map.json", "README.md")
 SUPPORTED_LANGUAGES = ("python", "java", "cpp", "go")

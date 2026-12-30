@@ -48,7 +48,8 @@ services:
       droiddetect:
         condition: service_healthy
 
-  # Uses the same config.yaml as server. DS-only mode skips model downloads.
+  # Uses the same config.yaml as server. Verifies mounted local ModernBERT-large
+  # weights in ./detector/models offline (skips when DS-only mode is selected).
   model-init:
     image: codeeval-droiddetect:local
     build:
@@ -56,7 +57,7 @@ services:
     command: ["python", "download_models.py"]
     volumes:
       - ./server/config.yaml:/app/config.yaml:ro
-      - detector_models:/models
+      - ./detector/models:/models:ro
     restart: "no"
 
   droiddetect:
@@ -68,9 +69,9 @@ services:
       - "8010:8010"
     volumes:
       - ./server/config.yaml:/app/config.yaml:ro
-      - detector_models:/models:ro
+      - ./detector/models:/models:ro
     cpus: 4
-    mem_limit: 6g
+    mem_limit: 8g
     deploy:
       resources:
         reservations:
@@ -152,4 +153,3 @@ services:
 
 volumes:
   mysql_data:
-  detector_models:

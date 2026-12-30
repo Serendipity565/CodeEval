@@ -39,7 +39,9 @@ export const aiLegacyScoringNote =
   "旧版报告：总分为模型直接估计，未记录多维度评分；重新生成后使用新规则。";
 export function aiScoringVersionNote(result: AIDetection) {
   if (result.localDetection)
-    return "代码分类检测：按片段新增覆盖词元数加权；未生成五维度分数或来源解释。当前权重尚未通过本项目课程样本验证。";
+    return result.localDetection.calibrationApplied
+      ? "代码分类检测：已完成验证集温度缩放概率校准，按片段新增覆盖词元数加权；未生成五维度分数或来源解释，仍需结合课程场景人工复核。"
+      : "代码分类检测：按片段新增覆盖词元数加权；未生成五维度分数或来源解释。当前权重尚未通过本项目课程样本验证。";
   if (result.scoringVersion === "dimensions-v8")
     return "动态权重：强／中／弱证据系数为 3／2／1，基础权重乘以系数后归一化为实际占比；按实际占比汇总原始维度分。";
   if (result.scoringVersion === "dimensions-v7")

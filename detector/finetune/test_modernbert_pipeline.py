@@ -6,9 +6,9 @@ Verifies:
      and Parquet / JSONL output integrity.
   2. `train_modernbert.py`: BatchHardSoftMarginTripletLoss correctness, single-class batch safety,
      duplicate-embedding finite gradients, ModernBertBinaryClassifier export.
-  3. `detector/engine.py` & `detector/download_models.py`: loading exported local ModernBERT
-     checkpoint, automatic `calibration.json` temperature scaling equivalence, legacy alias
-     backward compatibility, and preserving local checkpoints in `download_models.py`.
+  3. `detector/engine.py` & `detector/download_models.py`: loading exported local ModernBERT-large
+     checkpoint, automatic `calibration.json` temperature scaling equivalence, and offline
+     verification in `download_models.py`.
 """
 
 from __future__ import annotations
@@ -242,10 +242,12 @@ class ModernBertPipelineTests(unittest.TestCase):
                 export_dir=export_dir,
                 calibration={"temperature": temp_val},
                 metadata={"finetune_mode": "full"},
-                encoder_repo="answerdotai/ModernBERT-base",
+                encoder_repo="answerdotai/ModernBERT-large",
                 encoder_revision="test-enc-rev",
             )
             self.assertTrue(ckpt_rev.startswith("modernbert-binary-"))
+            readme_text = (export_dir / "droiddetect" / "README.md").read_text(encoding="utf-8")
+            self.assertIn("ModernBERT-large", readme_text)
 
             # Verify download_models.py preserves this locally fine-tuned model without hitting network
             settings = Settings(
@@ -262,12 +264,20 @@ class ModernBertPipelineTests(unittest.TestCase):
             eng_raw = Engine(settings, apply_calibration=False)
             eng_cal = Engine(settings, apply_calibration=True)
             self.assertEqual(eng_cal.checkpoint_revision, ckpt_rev)
+            self.assertEqual(eng_cal.encoder_repo, "answerdotai/ModernBERT-large")
             self.assertAlmostEqual(eng_cal.temperature, temp_val, places=6)
-            self.assertTrue(eng_cal.runtime_info()["calibrationApplied"])
+            info = eng_cal.runtime_info()
+            self.assertTrue(info["calibrationApplied"])
+            self.assertEqual(info["encoderRepo"], "answerdotai/ModernBERT-large")
+            self.assertEqual(info["hiddenSize"], 32)
 
             code = "def foo return 1"
             res_raw = eng_raw.detect(code, "python")
             res_cal = eng_cal.detect(code, "python")
+            self.assertEqual(res_cal["encoderRepo"], "answerdotai/ModernBERT-large")
+            self.assertAlmostEqual(res_cal["temperature"], temp_val, places=6)
+            self.assertTrue(res_cal["calibrationApplied"])
+            self.assertFalse(res_raw["calibrationApplied"])
 
             # Verify exact logit/T equivalence
             ids = tokenizer(code, return_tensors="pt", return_token_type_ids=False)

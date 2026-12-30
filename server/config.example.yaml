@@ -36,7 +36,7 @@ deepseek:
   max_code_bytes: 100000
 
 ai_detection:
-  # auto：Python、Java、C++、Go 用本地 DroidDetect，其他语言用 DeepSeek。
+  # auto：Python、Java、C++、Go 用本地 ModernBERT-large 二分类检测器（服务名保持 droiddetect），其他语言用 DeepSeek。
   # droiddetect：只用本地分类器；deepseek（或 ds）：所有语言用 DeepSeek。
   # 切换只需修改这一项，DeepSeek 连接与密钥复用上面的 deepseek 配置。
   provider: auto

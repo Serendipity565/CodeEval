@@ -30,11 +30,15 @@ type AIDetection struct {
 }
 
 // LocalDetection stores classifier outputs independently of LLM explanations.
-// AI scores range from 0 to 1 and are not calibrated source probabilities.
+// AI scores range from 0 to 1 (optionally temperature-scaled when CalibrationApplied is true)
+// and do not represent a fraction of AI-written lines.
 type LocalDetection struct {
 	Device               string                `json:"device,omitempty"`
 	DeviceName           string                `json:"deviceName,omitempty"`
 	Precision            string                `json:"precision,omitempty"`
+	EncoderRepo          string                `json:"encoderRepo,omitempty"`
+	Temperature          float64               `json:"temperature,omitempty"`
+	CalibrationApplied   bool                  `json:"calibrationApplied,omitempty"`
 	Version              string                `json:"version"`
 	Language             string                `json:"language"`
 	AIScore              *float64              `json:"aiScore"`

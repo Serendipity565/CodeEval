@@ -11,7 +11,7 @@ import torch
 from torch import nn
 from transformers import AutoConfig, AutoModel, AutoTokenizer
 
-from model_sources import CHECKPOINT_REPO, CHECKPOINT_REVISION, ENCODER_REVISION, PREPROCESSING_VERSION, VERSION
+from model_sources import CHECKPOINT_REPO, PREPROCESSING_VERSION, VERSION
 from preprocessing import preprocess
 from runtime import select_device
 
@@ -20,7 +20,7 @@ TOKEN_LIMIT = 512
 
 
 class Classifier(nn.Module):
-    """ModernBERT-base encoder with Linear(hidden -> proj) + ReLU + Linear(proj -> 2) head."""
+    """ModernBERT-large encoder with Linear(hidden -> proj) + ReLU + Linear(proj -> 2) head."""
 
     def __init__(self, encoder, projection_dim=256):
         super().__init__()
@@ -44,16 +44,16 @@ class Engine:
         manifest = json.loads((self.root / "manifest.json").read_text(encoding="utf-8"))
         encoder_info = manifest.get("encoder") or {}
         checkpoint_info = manifest.get("checkpoint") or {}
+        self.encoder_repo = str(encoder_info.get("repo") or "")
         self.encoder_revision = str(encoder_info.get("revision") or "")
         self.checkpoint_repo = str(checkpoint_info.get("repo") or "")
         self.checkpoint_revision = str(checkpoint_info.get("revision") or "")
         if not self.encoder_revision or not self.checkpoint_revision:
             raise RuntimeError("Model manifest is missing encoder or checkpoint revision.")
-        if self.checkpoint_repo == CHECKPOINT_REPO and (
-            self.encoder_revision != ENCODER_REVISION
-            or self.checkpoint_revision != CHECKPOINT_REVISION
-        ):
-            raise RuntimeError("Model volume revision differs; rerun model-init.")
+        if self.checkpoint_repo != CHECKPOINT_REPO:
+            raise RuntimeError(
+                f"Expected local fine-tuned checkpoint repo {CHECKPOINT_REPO!r}, got {self.checkpoint_repo!r}."
+            )
 
         self.temperature = 1.0
         self.calibration_applied = False
@@ -66,11 +66,6 @@ class Engine:
             self.temperature = temp
             self.calibration_applied = True
 
-        logging.getLogger("uvicorn.error").info(
-            "Classifier repo=%s rev=%s device=%s name=%s precision=%s T=%.4f; one request and one chunk at a time",
-            self.checkpoint_repo or "local", self.checkpoint_revision,
-            self.device, self.device_name, self.precision, self.temperature,
-        )
         torch.set_num_threads(settings.cpu_threads)
         self.tokenizer = AutoTokenizer.from_pretrained(self.root / "droiddetect", local_files_only=True, use_fast=True)
         # Verify the tokenizer's [CLS] ... [SEP] template once and explicitly wrap token windows below.
@@ -86,21 +81,21 @@ class Engine:
         config = AutoConfig.from_pretrained(self.root / "encoder", local_files_only=True)
         # SDPA works on CPU/CUDA without optional FlashAttention or torch.compile.
         config.reference_compile = False
+        self.hidden_size = int(config.hidden_size)
+        logging.getLogger("uvicorn.error").info(
+            "Classifier encoder=%s hidden=%d repo=%s rev=%s device=%s name=%s precision=%s T=%.4f; "
+            "one request and one chunk at a time",
+            self.encoder_repo or "unknown", self.hidden_size,
+            self.checkpoint_repo or "local", self.checkpoint_revision,
+            self.device, self.device_name, self.precision, self.temperature,
+        )
         encoder = AutoModel.from_config(config, attn_implementation="sdpa")
         state = torch.load(self.root / "droiddetect" / "pytorch_model.bin", map_location="cpu", weights_only=True)
-        # Backward compatibility for legacy DroidDetect-Base-Binary checkpoints that serialized encoder aliases.
-        if any(k.startswith("additional_loss.sentence_embedder.") for k in state):
-            for key, value in state.items():
-                if key.startswith("text_encoder."):
-                    alias = "additional_loss.sentence_embedder." + key.removeprefix("text_encoder.")
-                    if alias not in state or not torch.equal(value, state[alias]):
-                        raise RuntimeError("DroidDetect encoder aliases differ in checkpoint")
-            state = {k: v for k, v in state.items() if not k.startswith("additional_loss.sentence_embedder.")}
         projection_dim = int(state["text_projection.weight"].shape[0])
         self.model = Classifier(encoder, projection_dim=projection_dim)
         self.model.load_state_dict(state, strict=True)
-        self.model = self.model.to(device=self.device, dtype=torch.float32).eval()
         del state
+        self.model = self.model.to(device=self.device, dtype=torch.float32).eval()
         self.lock = threading.Lock()
 
     def detect(self, code, language):
@@ -150,7 +145,7 @@ class Engine:
         return self._result(language, chunks, len(ids), score)
 
     def _result(self, language, chunks, total, score):
-        return {
+        result = {
             "version": VERSION, "language": language, "aiScore": score,
             "chunks": chunks, "totalTokens": total, "coveredTokens": total,
             "truncated": False, "maxSequenceTokens": TOKEN_LIMIT,
@@ -159,12 +154,19 @@ class Engine:
             "preprocessingVersion": PREPROCESSING_VERSION,
             "device": str(self.device), "deviceName": self.device_name,
             "precision": self.precision,
+            "temperature": self.temperature,
+            "calibrationApplied": self.calibration_applied,
         }
+        if self.encoder_repo:
+            result["encoderRepo"] = self.encoder_repo
+        return result
 
     def runtime_info(self):
         result = {
             "device": str(self.device), "deviceName": self.device_name,
             "precision": self.precision, "cudaRuntime": torch.version.cuda,
+            "encoderRepo": self.encoder_repo,
+            "hiddenSize": self.hidden_size,
             "checkpointRepo": self.checkpoint_repo,
             "checkpointRevision": self.checkpoint_revision,
             "temperature": self.temperature,

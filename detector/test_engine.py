@@ -45,9 +45,14 @@ class EngineTests(unittest.TestCase):
         with torch.inference_mode():
             hidden = model.text_encoder(**inputs).last_hidden_state.mean(dim=1)
             logits = model.classifier(torch.relu(model.text_projection(hidden)))
-            expected = torch.softmax(logits, dim=-1)[0, 1].item()
-        self.assertAlmostEqual(self.engine.detect(code, 'python')['aiScore'], expected, places=6)
-        self.assertEqual(tuple(model.text_projection.weight.shape), (256, 768))
+            expected = torch.softmax(logits / self.engine.temperature, dim=-1)[0, 1].item()
+        result = self.engine.detect(code, 'python')
+        self.assertAlmostEqual(result['aiScore'], expected, places=6)
+        self.assertEqual(result['encoderRepo'], 'answerdotai/ModernBERT-large')
+        self.assertEqual(result['temperature'], self.engine.temperature)
+        self.assertTrue(result['calibrationApplied'])
+        self.assertEqual(model.text_encoder.config.hidden_size, 1024)
+        self.assertEqual(tuple(model.text_projection.weight.shape), (256, 1024))
         self.assertEqual(tuple(model.classifier.weight.shape), (2, 256))
 
     def test_long_unicode_source_has_complete_nonduplicated_coverage(self):

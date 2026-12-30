@@ -9,9 +9,9 @@ CodeEval 是面向编程课程的作业发布与自动评估项目。教师可�
 运行前需让 Docker 能访问 NVIDIA 显卡。推理逐块执行，保留 CPU 配置选项。
 Windows、16 GB 内存、RTX 4060 笔记本的目标配置与 WSL2 准备步骤见
 [Windows GPU 部署](docs/docker-deployment.md#目标机器windows16-gb-内存rtx-4060)。
-默认 Python、Java、C++、Go 使用本地 DroidDetect-Base-Binary，其他语言使用 DeepSeek；将 `ai_detection.provider` 改为
-`ds` 即可全部切到 DeepSeek，无需修改前端或部署入口。见 [Docker 部署与迁移](docs/docker-deployment.md)。
-已完成固定权重 CPU 加载与推理验证；Docker 构建和 NVIDIA GPU 运行仍需在目标环境验收。
+默认 Python、Java、C++、Go 使用本地自训并经温度缩放校准的 **ModernBERT-large** 二分类检测器（参考 Droid / EMNLP 2025 范式，版本 `modernbert-binary-20261230-31e1f6b9a20c`，`T = 0.764778`；服务名与 `ai_detection.provider` 保持 `droiddetect` 兼容），其他语言使用 DeepSeek；将 `ai_detection.provider` 改为
+`ds` 即可全部切到 DeepSeek，无需修改前端或部署入口。见 [Docker 部署与迁移](docs/docker-deployment.md) 与 [ModernBERT-large 训练报告](docs/reports/modernbert_large_binary_v1/train_summary.md)。
+Docker 构建和 NVIDIA GPU 运行需在目标环境验收。
 
 ## 功能
 
@@ -39,8 +39,7 @@ docker compose ps
 
 打开 `http://localhost:3000`，用页面注册教师或学生账号。后端健康检查是 `http://localhost:8080/healthz`。首次启动时 API 会通过 GORM `AutoMigrate` 创建数据库表；无须手工导入 SQL。
 
-首次本地检测部署会自动下载固定版本权重，`model-init` 成功退出后，检测服务及 API 才启动。
-切到 `ds` 时跳过本地权重下载和加载。模型保存在 `detector_models` 命名卷，后续启动复用缓存。
+本地自训的 ModernBERT-large 权重放在 `detector/models/`（已被 Git 忽略，Compose 只读挂载到 `/models`）。`model-init` 启动前仅离线校验该目录权重完整性，不再访问 Hugging Face；切到 `ds` 时跳过本地权重检查与加载。
 
 > 当前 Compose 示例把 3000、8080、8090 和 3306 端口绑定到宿主机所有网络接口。部署到服务器前，请按网络环境限制 API、Runner 和 MySQL 端口的访问；Runner 挂载 Docker socket，不能直接暴露给不可信客户端。
 
@@ -50,7 +49,7 @@ docker compose ps
 docker compose down
 ```
 
-`docker compose down -v` 会删除 MySQL 和模型数据卷，请仅在确定不需要数据时使用。
+`docker compose down -v` 会删除 MySQL 数据卷，请仅在确定不需要数据时使用（`detector/models/` 为宿主机绑定目录，不会被 `down -v` 删除）。
 
 ## 演示账号
 
@@ -87,7 +86,7 @@ docker compose up -d --build server
 | `web/` | React、TypeScript、Vite 前端；教师和学生界面 |
 | `server/` | Go、Gin API；鉴权、作业、提交、评估队列与 MySQL 持久化 |
 | `sandbox/` | Docker Runner 和 Go、Python、Java、C++ 执行镜像 |
-| `detector/` | DroidDetect-Base-Binary CUDA/CPU HTTP 服务、固定版本权重初始化及模型来源说明 |
+| `detector/` | ModernBERT-large CUDA/CPU 本地代码检测 HTTP 服务、离线权重校验、微调与评测脚本 |
 | [docs/](docs/README.md) | 开发配置、评估流程、数据库、演示数据和设计规范 |
 
 ## 文档

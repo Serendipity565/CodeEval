@@ -20,6 +20,7 @@
 | [提交与评估](evaluation.md) | 完整程序要求、评分依据、教师复核和最新提交展示 |
 | [离线对照实验 CLI](benchmark-cli.md) | B0 / B1 / B2 对照实验、3 次重复性评测、多文件指定、多次试验隔离与论文统计表导出 |
 | [代码检测](code-similarity.md) | 相似度比对、AI 生成识别、教师操作、接口与限制 |
+| [ModernBERT-large 训练报告](reports/modernbert_large_binary_v1/train_summary.md) | 本地 ModernBERT-large 二分类检测器全量微调、温度校准与 105,820 条测试集分项成绩 |
 | [演示数据](demo-data.md) | 10 个演示账号与密码、选课关系、操作示例、十一表清空重建、两道 C++ 作业实际评分与快照导出 |
 
 ## 示例

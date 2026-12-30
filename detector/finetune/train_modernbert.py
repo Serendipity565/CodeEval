@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""Fine-tune `answerdotai/ModernBERT-base` as a binary AI-code detector (following arXiv:2507.10583).
+"""Fine-tune `answerdotai/ModernBERT-large` as a binary AI-code detector (following arXiv:2507.10583).
 
-Implements the Droid detection paradigm directly from `answerdotai/ModernBERT-base`
-(without relying on third-party `project-droid/DroidDetect-Base*` weights):
-  - Architecture: ModernBERT-base -> Masked Mean Pooling -> Linear(768, 256) -> ReLU -> Linear(256, 2)
+Implements the Droid detection paradigm directly from `answerdotai/ModernBERT-large`:
+  - Architecture: ModernBERT-large -> Masked Mean Pooling -> Linear(1024, 256) -> ReLU -> Linear(256, 2)
   - Joint Objective:
         L = CrossEntropyLoss(weight, label_smoothing) + lambda * BatchHardSoftMarginTripletLoss
     where the triplet loss operates in float32 on L2-normalized 256-dim projected embeddings
     (default lambda = 0.1, matching Orel et al., EMNLP 2025).
   - Post-hoc Temperature Scaling (T > 0) fitted on validation logits to minimize NLL & ECE.
-  - Built for full `project-droid/DroidCollection` (~1.05M rows) on a single 8 GB GPU (RTX 4060):
+  - Built for full `project-droid/DroidCollection` (~1.05M rows) on single-GPU or cluster setups:
       * Reads compact `.parquet` or `.jsonl` splits with low RAM via PyArrow + on-the-fly tokenization.
-      * Dynamic batch padding + bf16/fp16 AMP + gradient checkpointing (enabled by default).
+      * Dynamic batch padding + bf16/fp16 AMP + optional gradient checkpointing.
       * Full fine-tuning by default (matching paper; `--finetune-mode lora` also supported for ablation).
       * Mid-epoch validation, periodic resumable checkpoints (`--resume-from`), and optional
         CodeContests mixing (`--extra-data-dir`, `--extra-train-upsample`) for future retraining.
@@ -68,8 +67,8 @@ OVERLAP = 64
 PROJECTION_DIM = 256
 MODERNBERT_LORA_TARGETS = ("Wqkv", "Wo", "Wi")
 DEFAULT_DATA_DIR = Path(__file__).resolve().parent / "data" / "droidcollection_binary"
-DEFAULT_ENCODER_CACHE_DIR = Path(__file__).resolve().parent / "models" / "modernbert-base"
-DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "outputs" / "modernbert_droidcollection_v1"
+DEFAULT_ENCODER_CACHE_DIR = Path(__file__).resolve().parent / "models" / "modernbert-large"
+DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "outputs" / "modernbert_large_binary_v1"
 
 # Standard metadata columns preserved across Parquet / JSONL inputs
 META_COLUMNS = (
@@ -316,7 +315,7 @@ class BatchHardSoftMarginTripletLoss(nn.Module):
 
 
 class ModernBertBinaryClassifier(nn.Module):
-    """ModernBERT-base binary code classifier compatible with `detector/engine.py`."""
+    """ModernBERT-large binary code classifier compatible with `detector/engine.py`."""
 
     def __init__(self, encoder: nn.Module, hidden_size: int, projection_dim: int = PROJECTION_DIM) -> None:
         super().__init__()
@@ -876,6 +875,14 @@ def evaluate_full_breakdown(
     }
 
 
+def _encoder_display_name(encoder_repo: str) -> str:
+    lower = (encoder_repo or "").lower()
+    if "modernbert-large" in lower or lower.endswith("large"):
+        return "ModernBERT-large"
+    name = Path(encoder_repo).name if encoder_repo else ""
+    return name or "ModernBERT-large"
+
+
 def export_dropin_model(
     model: ModernBertBinaryClassifier,
     is_lora: bool,
@@ -936,8 +943,9 @@ def export_dropin_model(
         + "\n",
         encoding="utf-8",
     )
+    encoder_label = _encoder_display_name(encoder_repo)
     (ckpt_dir / "README.md").write_text(
-        "# CodeEval ModernBERT-base Binary Code Detector\n\n"
+        f"# CodeEval {encoder_label} Binary Code Detector\n\n"
         f"- Base encoder: `{encoder_repo}` (`{encoder_revision}`)\n"
         f"- Checkpoint revision: `{ckpt_revision}`\n"
         "- Reference paradigm: Orel et al., *Droid: A Resource Suite for AI-Generated Code Detection* (EMNLP 2025, arXiv:2507.10583)\n"
@@ -975,8 +983,9 @@ def render_train_markdown(summary: dict[str, Any]) -> str:
     raw_t = summary["test_raw"]["overall"]
     cal_t = summary["test_calibrated"]["overall"]
 
+    encoder_label = _encoder_display_name(cfg.get("encoder_repo", ""))
     lines = [
-        f"# ModernBERT-base 二分类器微调与测试报告（`{cfg['finetune_mode']}`, $\\lambda={cfg['triplet_weight']}$）",
+        f"# {encoder_label} 二分类器微调与测试报告（`{cfg['finetune_mode']}`, $\\lambda={cfg['triplet_weight']}$）",
         "",
         f"- 训练时间：`{summary['finished_at']}`（总耗时 `{summary['elapsed_sec']}s`）",
         f"- 底座模型：`{cfg['encoder_repo']}`（`{cfg['encoder_revision']}`）",
@@ -1049,7 +1058,7 @@ def render_train_markdown(summary: dict[str, Any]) -> str:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Fine-tune answerdotai/ModernBERT-base as a binary code detector (CE + BatchHardSoftMarginTripletLoss + Temperature Scaling)."
+        description="Fine-tune answerdotai/ModernBERT-large as a binary code detector (CE + BatchHardSoftMarginTripletLoss + Temperature Scaling)."
     )
     parser.add_argument(
         "--data-dir",
@@ -1075,7 +1084,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--encoder-cache-dir",
         type=Path,
         default=DEFAULT_ENCODER_CACHE_DIR,
-        help=f"Local cache directory for downloaded ModernBERT-base weights (default: {DEFAULT_ENCODER_CACHE_DIR}).",
+        help=f"Local cache directory for downloaded ModernBERT encoder weights (default: {DEFAULT_ENCODER_CACHE_DIR}).",
     )
     parser.add_argument(
         "--finetune-mode",
@@ -1086,11 +1095,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--lora-r", type=int, default=16, help="LoRA rank when --finetune-mode lora (default: 16).")
     parser.add_argument("--lora-alpha", type=int, default=32, help="LoRA alpha (default: 32).")
     parser.add_argument("--lora-dropout", type=float, default=0.05, help="LoRA dropout (default: 0.05).")
-    parser.add_argument("--epochs", type=int, default=3, help="Training epochs (default: 3, matching paper).")
-    parser.add_argument("--batch-size", type=int, default=8, help="Micro-batch size per step (default: 8 for 8GB VRAM).")
+    parser.add_argument("--epochs", type=int, default=5, help="Training epochs (default: 5 for ModernBERT-large).")
+    parser.add_argument("--batch-size", type=int, default=8, help="Micro-batch size per step (default: 8 for 8GB VRAM; use 64 on large-VRAM GPUs).")
     parser.add_argument("--grad-accum", type=int, default=8, help="Gradient accumulation steps (default: 8, effective batch=64 matching paper).")
     parser.add_argument("--eval-batch-size", type=int, default=32, help="Evaluation batch size (default: 32).")
-    parser.add_argument("--lr", type=float, default=5e-5, help="Encoder peak learning rate (default: 5e-5, matching paper).")
+    parser.add_argument("--lr", type=float, default=3e-5, help="Encoder peak learning rate (default: 3e-5 for ModernBERT-large).")
     parser.add_argument("--head-lr", type=float, default=1e-4, help="Projection & classifier head LR (default: 1e-4).")
     parser.add_argument("--weight-decay", type=float, default=0.01, help="AdamW weight decay (default: 0.01).")
     parser.add_argument("--warmup-ratio", type=float, default=0.1, help="Linear warmup ratio (default: 0.1, matching paper).")
@@ -1155,7 +1164,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--grad-checkpointing",
         action=argparse.BooleanOptionalAction,
         default=True,
-        help="Enable gradient checkpointing to fit full ModernBERT-base in 8GB VRAM (default: True).",
+        help="Enable gradient checkpointing to reduce VRAM during full fine-tuning (default: True).",
     )
     parser.add_argument(
         "--resume-from",

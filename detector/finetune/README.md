@@ -1,12 +1,24 @@
-# ModernBERT-base 二分类代码检测微调流程（参考 arXiv:2507.10583，`uv` + RTX 4060）
+# ModernBERT-large 二分类代码检测微调流程（参考 arXiv:2507.10583）
 
-本目录参考 *Droid: A Resource Suite for AI-Generated Code Detection*（EMNLP 2025，[arXiv:2507.10583](https://arxiv.org/abs/2507.10583)），**直接从 `answerdotai/ModernBERT-base` 从头微调二分类代码检测器**（不再使用第三方预微调的 `project-droid/DroidDetect-Base*` 权重）：
+本目录参考 *Droid: A Resource Suite for AI-Generated Code Detection*（EMNLP 2025，[arXiv:2507.10583](https://arxiv.org/abs/2507.10583)），**直接从 `answerdotai/ModernBERT-large`（395M）全量微调二分类代码检测器**：
 
-- **模型结构**：`answerdotai/ModernBERT-base` → Masked Mean Pooling → `Linear(768, 256)` → `ReLU` → `Linear(256, 2)`
+- **模型结构**：`answerdotai/ModernBERT-large`（`hidden_size=1024`）→ Masked Mean Pooling → `Linear(1024, 256)` → `ReLU` → `Linear(256, 2)`
 - **联合损失函数**：
   $$\mathcal{L} = \mathcal{L}_{\text{CE}}(\text{auto\_class\_weight},\ \text{label\_smoothing}=0.05) + 0.1 \cdot \mathcal{L}_{\text{BatchHardSoftMarginTriplet}}$$
-- **后校准**：在独立验证集上通过 L-BFGS 拟合标量温度 $T > 0$（Temperature Scaling）最小化 NLL 与 ECE，并写入 `exported_model/calibration.json` 供 `detector/engine.py` 自动加载。
-- **全量数据低内存支持**：流式读取 Parquet + DataLoader 在线分词 + 动态对齐 padding + `bf16` 混合精度 + 梯度检查点 + 断点续训，适配单张 RTX 4060（8GB 显存）跑完完整 `project-droid/DroidCollection`（约 105 万条样本）。
+- **后校准**：在独立验证集（105,787 条）上通过 L-BFGS 拟合标量温度 $T = 0.764778$（Temperature Scaling）最小化 NLL 与 ECE，并写入 `calibration.json` 供 `detector/engine.py` 自动加载。
+- **当前上线权重**：`modernbert-binary-20261230-31e1f6b9a20c`，已直接部署到 `SourceCode/detector/models/` 并由 `docker-compose.yaml` 只读挂载到 `/models`。完整训练与测试报告见 [train_summary.md](../../docs/reports/modernbert_large_binary_v1/train_summary.md)。
+
+### 已完成模型测试成绩单（全量 105,820 条独立测试集）
+
+最佳模型出自 Epoch 4 / Step 52,000（`val macro_f1 = 0.983`），全量测试集结果如下：
+
+| 评估模式 | Accuracy | Macro-F1 | ROC-AUC | 人类 FPR | 人类 ≥80% | 人类 ≥95% | AI Recall | ECE(10-bin) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 原始未校准 (T=1.0) | 98.25% | 98.25% | 0.9969 | 1.18% | 0.83% | 0.39% | 97.75% | 0.0178 |
+| 温度校准后 (T=0.765) | 98.25% | 98.25% | 0.9969 | 1.18% | 0.90% | 0.61% | 97.75% | 0.0061 |
+
+- **4 类原始来源（校准后）**：`HUMAN_GENERATED`（49,926 条）误报率 `1.18%`（均值 `2.53%`）；`MACHINE_GENERATED`（26,524 条）检出率 `98.94%`；`MACHINE_REFINED`（13,230 条）检出率 `98.65%`；`MACHINE_GENERATED_ADVERSARIAL`（16,140 条）检出率 `95.05%`。
+- **9 门语言 Macro-F1（校准后）**：`csharp` `99.22%` / `cpp` `98.53%` / `c` `98.38%` / `java` `98.36%` / `rust` `98.33%` / `python` `98.27%` / `go` `98.06%` / `javascript` `96.60%` / `php` `93.46%`（1,100 条）。
 
 ---
 
@@ -16,9 +28,9 @@
 | --- | --- |
 | `pyproject.toml` / `.python-version` | `uv` 独立环境配置（Python 3.11 + CUDA 12.4 PyTorch + 微调依赖） |
 | `prepare_droidcollection.py` | 下载并流式处理全量 `project-droid/DroidCollection` Parquet，4 类转二分类（`0=Human`, `1=AI`）、去重防泄漏、输出 `train/val/test.parquet` 与统计报告 |
-| `train_modernbert.py` | **主训练脚本**：基于 `answerdotai/ModernBERT-base` 全参数（或 LoRA 消融）微调 + `BatchHardSoftMarginTripletLoss` + 断点续训 + 温度缩放校准 + 导出 `exported_model/` |
-| `eval_baseline.py` | 离线批量评测脚本（支持 `.parquet` / `.jsonl`，支持 `--mode local` 与 `--mode http`，自动识别 `calibration.json`） |
-| `download_codecontests.py` / `sample_codecontests.py` / `generate_ai_samples.py` | 可选扩展：后续如需补充 CodeContests 人类样本与当代新模型 AI 样本混合重训，可配合 `train_modernbert.py --extra-data-dir` 直接接入 |
+| `train_modernbert.py` | **主训练脚本**：默认基于 `answerdotai/ModernBERT-large` 全参数（或 LoRA 消融）微调 + `BatchHardSoftMarginTripletLoss` + 断点续训 + 温度缩放校准 + 导出 `exported_model/` |
+| `eval_baseline.py` | 离线批量评测脚本（默认读取 `../models`，支持 `.parquet` / `.jsonl`，支持 `--mode local` 与 `--mode http`，自动识别 `calibration.json`） |
+| `download_codecontests.py` / `sample_codecontests.py` / `generate_ai_samples.py` | 可选扩展：构造当代新模型 OOD 测试集，或配合 `train_modernbert.py --extra-data-dir` 补充域内重训 |
 
 ---
 
@@ -91,30 +103,33 @@ uv run python train_modernbert.py `
 
 ---
 
-## 四、第 3 步：全量 `DroidCollection` 微调 `ModernBERT-base` 二分类器
+## 四、第 3 步：全量 `DroidCollection` 微调 `ModernBERT-large` 二分类器
 
-参数严格对齐论文 `arXiv:2507.10583`（有效 batch size = `8 × 8 = 64`，`lr = 5e-5`，cosine warmup 10%，`triplet_weight = 0.1`，`epochs = 3`），同时开启自动类别权重、Label Smoothing（0.05）、梯度检查点与每 2,000 步自动验证存档：
+参数参考论文 `arXiv:2507.10583` 并针对 `ModernBERT-large`（395M）采用更稳健的编码器学习率（`lr = 3e-5`、`head-lr = 1e-4`、`epochs = 5`，有效 batch size = `64`，cosine warmup 10%，`triplet_weight = 0.1`，`label_smoothing = 0.05`，自动类别权重 `human=1.122, ai=1.000`）：
 
 ```powershell
+# 大显存单卡（如 A100/H800/4090 等，实际已跑通 full + bf16 配置）
 uv run python train_modernbert.py `
   --data-dir data/droidcollection_binary `
   --finetune-mode full `
-  --epochs 3 `
-  --batch-size 8 `
-  --grad-accum 8 `
-  --eval-batch-size 32 `
-  --lr 5e-5 `
+  --epochs 5 `
+  --batch-size 64 `
+  --grad-accum 1 `
+  --eval-batch-size 64 `
+  --lr 3e-5 `
   --head-lr 1e-4 `
   --warmup-ratio 0.1 `
   --label-smoothing 0.05 `
   --triplet-weight 0.1 `
   --auto-class-weight `
-  --grad-checkpointing `
-  --val-eval-limit 20000 `
+  --no-grad-checkpointing `
+  --val-eval-limit 0 `
   --eval-every-steps 2000 `
   --log-every-steps 100 `
-  --output-dir outputs/modernbert_droidcollection_v1
+  --output-dir outputs/modernbert_large_binary_v1
 ```
+
+> 8 GB 显存显卡（如 RTX 4060）本地复现训练时，改用 `--batch-size 4 --grad-accum 16 --grad-checkpointing`。本地推理仅需约 2 GB 显存，RTX 4060 8 GB 可轻松运行 `ModernBERT-large` float32 推理。
 
 ### 中断后续训
 
@@ -123,8 +138,8 @@ uv run python train_modernbert.py `
 ```powershell
 uv run python train_modernbert.py `
   --data-dir data/droidcollection_binary `
-  --resume-from outputs/modernbert_droidcollection_v1/checkpoints/latest.pt `
-  --output-dir outputs/modernbert_droidcollection_v1
+  --resume-from outputs/modernbert_large_binary_v1/checkpoints/latest.pt `
+  --output-dir outputs/modernbert_large_binary_v1
 ```
 
 ### （可选）论文消融对照组：仅交叉熵微调（去掉 Triplet Loss）
@@ -133,35 +148,36 @@ uv run python train_modernbert.py `
 uv run python train_modernbert.py `
   --data-dir data/droidcollection_binary `
   --finetune-mode full `
-  --epochs 3 `
+  --epochs 5 `
   --batch-size 8 `
   --grad-accum 8 `
+  --lr 3e-5 `
   --triplet-weight 0.0 `
-  --output-dir outputs/modernbert_ce_only_v1
+  --output-dir outputs/modernbert_large_ce_only_v1
 ```
 
 ---
 
 ## 五、第 4 步：使用统一推理引擎离线复验导出权重
 
-训练完成后，权重与温度校准文件位于 `outputs/modernbert_droidcollection_v1/exported_model/`，可直接用 `detector/engine.py` 复验：
+已训练完成的 `ModernBERT-large` 权重与温度校准文件（`T = 0.764778`）已直接放入 `SourceCode/detector/models/`，可直接用 `eval_baseline.py` 复验（默认 `--model-dir` 即指向 `../models`）：
 
 ```powershell
 # 温度校准后评测（推荐）
 uv run python eval_baseline.py `
   --mode local `
   --device auto `
-  --model-dir outputs/modernbert_droidcollection_v1/exported_model `
+  --model-dir ../models `
   --use-model-calibration `
   --input data/droidcollection_binary/test_eval_sample.jsonl `
-  --output-dir outputs/eval_modernbert_v1
+  --output-dir outputs/eval_modernbert_large
 
 # 也可直接评测完整 test.parquet（--input 支持 .parquet 与 .jsonl）
 ```
 
 ### 接入 CodeEval Docker 服务
 
-`detector/engine.py` 与 `detector/download_models.py` 已支持直接识别并保留自训导出的 `ModernBERT-base` 权重（含 `calibration.json` 温度校准）。将 `outputs/modernbert_droidcollection_v1/exported_model/` 下的全部文件拷贝到 `detector_models` 卷（或在 `docker-compose.yaml` 中将该目录只读挂载到 `/models`）即可直接上线，无需再下载 `DroidDetect-Base-Binary`。
+`SourceCode/docker-compose.yaml` 已直接将 `./detector/models` 只读挂载到 `model-init` 与 `droiddetect` 容器的 `/models` 目录。`detector/download_models.py` 仅离线校验本地 `ModernBERT-large` 权重完整性（不联网下载任何外部权重），`detector/engine.py` 按 `hidden_size=1024` 加载权重并自动应用 `calibration.json` 温度校准（`T = 0.764778`）。如需替换为后续新训练的版本，只需将新导出的 `exported_model/` 内容覆盖至 `SourceCode/detector/models/` 并重启 `droiddetect` 容器。
 
 ---
 
@@ -192,14 +208,14 @@ uv run python generate_ai_samples.py `
   --human-samples data/codecontests_test/human_samples.jsonl `
   --output-dir data/codecontests_test_dataset
 
-# 4. 用自训的 ModernBERT 模型在该当代新模型测试集上离线评测
+# 4. 用已集成的 ModernBERT-large 模型在该当代新模型测试集上离线评测
 uv run python eval_baseline.py `
   --mode local `
   --device auto `
-  --model-dir outputs/modernbert_droidcollection_v1/exported_model `
+  --model-dir ../models `
   --use-model-calibration `
   --input data/codecontests_test_dataset/test.jsonl `
-  --output-dir outputs/eval_modernbert_on_codecontests
+  --output-dir outputs/eval_modernbert_large_on_codecontests
 ```
 
 > 若实测效果仍不理想、后续决定补充 CodeContests 数据加入重训，只需在 `prepare_droidcollection.py` 传入 `--exclude-jsonl <测试集>` 防泄漏，再在 `train_modernbert.py` 传入 `--extra-data-dir <目录> --extra-train-upsample 3` 即可，无需改动任何代码。

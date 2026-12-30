@@ -18,16 +18,16 @@ CPU 模式仍在同一份配置中保留；不要求在宿主机安装 Python �
 
 当前配置保持：
 
-- `ai_detection.provider: auto`：Python、Java、C++、Go 均使用 DroidDetect-Base-Binary。
+- `ai_detection.provider: auto`：Python、Java、C++、Go 均使用本地自训并校准的 **ModernBERT-large** 二分类检测器（`modernbert-binary-20261230-31e1f6b9a20c`，`hidden_size=1024`，`T=0.764778`；服务名保持 `droiddetect` 兼容）。
 - `ai_detection.device: cuda`：明确要求 GPU，不可用时报告错误。
-- 单个共享模型、float32、每次一份提交、每次一个最多 512 词元的窗口。
-- 检测容器最多使用 4 个 CPU 核心和 6 GB 系统内存；这是上限，不是预分配。
-- 一张 NVIDIA GPU；不配置并行批量推理，不要求运行 Large 版本。
+- 单个共享模型、float32、每次一份提交、每次一个最多 512 词元的窗口（395M 参数 float32 推理显存约 2 GB，RTX 4060 8 GB 显存可轻松容纳）。
+- 检测容器最多使用 4 个 CPU 核心和 8 GB 系统内存（用于安全容纳 float32 启动加载与 CPU 回退）；这是上限，不是预分配。
+- 一张 NVIDIA GPU；不配置并行批量推理。
 
 16 GB 系统内存还需要供 Windows、WSL2、MySQL 和代码沙箱使用，
 不要把全部内存分配给 WSL2 或提高检测并发。当前设置是部署起点，
 实际显存、耗时及容器启动情况在目标笔记本验收。
-首次下载模型需要联网，完成后检测推理在本机运行，不上传学生源码。
+模型权重已预置在本地 `./detector/models/`，检测服务全程 100% 离线运行，不联网下载模型，不上传学生源码。
 
 RTX 4060 Laptop GPU 使用标准 NVIDIA CUDA 路径，无需笔记本专用权重或单独部署文件。
 当前镜像在 x86_64 安装 PyTorch 2.6.0 的 CUDA 12.4 版本；Compose 使用 NVIDIA 设备声明开放一张显卡。
@@ -59,9 +59,8 @@ docker compose logs -f model-init droiddetect server
 ```
 
 打开 [http://localhost:3000](http://localhost:3000)。
-第一次会构建依赖并下载固定版本的 DroidDetect-Base-Binary 权重（约 600 MB），需要能访问镜像仓库、包源及 Hugging Face。
-`model-init` 显示 `Exited (0)` 是正常完成；后端等待检测服务健康后启动。
-完整且版本匹配的模型卷会被复用，后续启动跳过下载。模型下载失败时查看初始化日志，再次启动即可续用已完成文件。
+本地自训的 ModernBERT-large 权重（约 1.58 GB，包含 `manifest.json`、`calibration.json`、`encoder/`、`droiddetect/`）放在 `detector/models/`，由 Compose 直接只读挂载到容器 `/models`。
+`model-init` 启动前仅离线校验 `./detector/models/` 中的权重与清单完整性，通过后显示 `Exited (0)`；不再联网下载旧版 base 模型，若目录缺失则明确报错。后端等待检测服务健康后启动。
 
 已有部署从 LLMSniffer 切换时，重建并清理旧服务容器（保留数据库和模型卷）：
 
@@ -69,15 +68,15 @@ docker compose logs -f model-init droiddetect server
 docker compose up -d --build --remove-orphans
 ```
 
-新初始化器根据 manifest 下载新权重，不复用旧分类器；旧权重文件可保留，不影响加载。
-旧配置的 `provider: llmsniffer` 以及默认 `http://llmsniffer:8010` 地址会兼容映射到 DroidDetect。
-历史报告保留原版本和结果，点击“重新生成”才会使用 DroidDetect。
+已有部署升级到当前 `./detector/models` 只读挂载时，只需确保 `./detector/models/` 已放入导出的 ModernBERT-large 权重文件并执行 `docker compose up -d --build --remove-orphans`，容器即可切换到新模型并自动应用温度校准 `T = 0.764778`。
+旧配置的 `provider: llmsniffer` 以及默认 `http://llmsniffer:8010` 地址仍兼容映射到 `droiddetect`。
+历史报告保留原版本和结果，点击“重新生成”才会使用新模型。
 
 已有部署更新 CUDA 版本时，同样执行 `docker compose up -d --build`，需要重新构建检测镜像，
-仅重启旧容器不会把 CPU 版 PyTorch 换成 CUDA 版。已有模型权重卷继续复用。
+仅重启旧容器不会把 CPU 版 PyTorch 换成 CUDA 版。
 
-业务数据和模型分别保存到 `mysql_data`、`detector_models` 命名卷。
-停止用 `docker compose down`；`down -v` 会删除这两类持久数据。
+业务数据保存到 `mysql_data` 命名卷，本地模型权重由宿主机目录 `./detector/models` 挂载。
+停止用 `docker compose down`；`down -v` 会删除 `mysql_data` 数据库卷（不会删除 `./detector/models`）。
 源码目录名称影响 Compose 默认项目名，迁移时保留相同目录名；若需更改项目名，先按下文迁移数据。
 
 ## 切换底层检测实现
@@ -139,7 +138,7 @@ docker compose run --rm model-init
 docker compose up -d --force-recreate droiddetect server
 ```
 
-第一条在本地检测模式准备或复用权重，在 DS 模式直接跳过；第二条让两项服务读取新配置。
+第一条在本地检测模式离线校验 `./detector/models` 权重完整性，在 DS 模式直接跳过；第二条让两项服务读取新配置。
 DS 模式的本地 HTTP 容器保持轻量待机，健康检查返回 `disabled`，不导入 PyTorch、不加载权重，
 也不会承接分类任务。安装依赖的镜像仍保留，便于以后切回，不需要删除模型卷。
 
@@ -159,18 +158,18 @@ API 与检测服务读取同一 YAML，从 `jwt.secret` 使用固定域分隔的
 修改 JWT 密钥时同时重启 API 和检测服务。内部检测端口不映射到宿主机。
 
 本地输入保留原始注释、文档字符串和空白，不沿用旧模型的注释删除逻辑。
-本地分类报告独立保存分块、词元覆盖、模型版本与预处理版本，不伪造五维度解释。
+本地分类报告独立保存分块、词元覆盖、模型版本、编码器来源、温度校准参数与预处理版本，不伪造五维度解释。
 每窗口最多 512 个模型词元，重叠 64 个内容词元，按新增覆盖词元加权。
 超过 100000 字节或 64 块会明确失败，不截断后冒充完整分析。
-代码分类分数不是 AI 编写行数比例或校准概率，行范围只是分析区域。
-本地分类不使用题面、公共框架排除、测试结果和提交历史，课程样本的检测效果仍需独立评估。
+当前 ModernBERT-large 模型已在 105,787 条独立验证集上完成温度缩放校准（`T = 0.764778`），在 105,820 条独立测试集上取得 Accuracy/Macro-F1 `98.25%`、ROC-AUC `0.9969`、人类误报率 `1.18%`、ECE `0.0061`；但该分数仍不是 AI 编写行数比例，行范围只是分析区域。
+本地分类不使用题面、公共框架排除、测试结果和提交历史，课程作业样本的检测效果仍需结合人工复核独立评估。
 不同 provider 的分数保留各自方法说明，不能直接混合平均。
-固定权重来源见 [模型来源](../detector/THIRD_PARTY.md)。
+模型来源与训练报告见 [模型来源](../detector/THIRD_PARTY.md) 和 [ModernBERT-large 训练报告](reports/modernbert_large_binary_v1/train_summary.md)。
 
 ## 迁移现有作业与报告
 
-源码压缩包不包含配置密钥、数据库或模型权重。迁移时单独保留
-`server/config.yaml`，并使用 SQL 备份迁移已有数据；直接复制源码不会复制 Docker 命名卷。
+源码仓库不包含配置密钥、数据库或模型权重（`detector/models/` 已被 `.gitignore` 忽略）。迁移时单独保留
+`server/config.yaml`、复制 `./detector/models/`（约 1.58 GB），并使用 SQL 备份迁移已有数据。
 
 在旧部署目录暂停写入并导出：
 
@@ -194,9 +193,8 @@ docker compose exec -T mysql sh -c 'exec mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWOR
 docker compose up -d --build
 ```
 
-首次本地部署自动重新下载模型。需要搬运已有模型缓存时，应单独导出
-`detector_models` 卷并保留文件权限；迁移的是权重文件，不是旧主机的 Python 环境。
-使用 DS 时不需要模型缓存。
+迁移本地 ModernBERT-large 权重时，直接将 `./detector/models/` 目录（含 `manifest.json`、`calibration.json`、`encoder/`、`droiddetect/`）连同可读权限同步到目标机相同路径即可，无需额外导入 Docker 命名卷或复制旧主机的 Python 环境。
+若目标机未放置 `./detector/models/`，`model-init` 会直接报错提示补齐本地权重（不再下载外部旧模型）。使用 DS 时不需要模型文件。
 
 ## 部署后的验收
 
@@ -223,7 +221,7 @@ docker compose exec -T droiddetect python -c "import json,urllib.request; print(
 ```
 
 应同时看到 `GPU visible: True`、实际的 RTX 4060 Laptop GPU 名称，以及服务健康响应
-`device: cuda:0`。健康响应还记录 float32 精度及总显存；保存报告的 JSON 中包含实际设备信息。
+`device: cuda:0`、`encoderRepo: answerdotai/ModernBERT-large`、`hiddenSize: 1024`、`temperature: 0.764778`、`calibrationApplied: true`。健康响应还记录 float32 精度及总显存；保存报告的 JSON 中包含实际设备与校准信息。
 后端在明确要求 CUDA 时拒绝接收 CPU 运行报告，避免误用旧 CPU 镜像。
 DS 模式健康响应为 `disabled` / `device: none`，表示没有加载本地模型。
 
