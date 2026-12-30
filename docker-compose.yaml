@@ -48,16 +48,22 @@ services:
       droiddetect:
         condition: service_healthy
 
-  # Uses the same config.yaml as server. Verifies mounted local ModernBERT-large
-  # weights in ./detector/models offline (skips when DS-only mode is selected).
+  # Uses the same config.yaml as server. Uses existing ./detector/models if present,
+  # otherwise downloads Serendipity565/codeeval-modernbert-large-binary from Hugging Face
+  # (skips entirely when DS-only mode is selected).
   model-init:
     image: codeeval-droiddetect:local
     build:
       context: ./detector
     command: ["python", "download_models.py"]
+    environment:
+      - HF_ENDPOINT
+      - HF_TOKEN
+      - CODEEVAL_MODEL_REPO
+      - CODEEVAL_MODEL_REVISION
     volumes:
       - ./server/config.yaml:/app/config.yaml:ro
-      - ./detector/models:/models:ro
+      - ./detector/models:/models
     restart: "no"
 
   droiddetect:

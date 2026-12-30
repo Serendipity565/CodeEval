@@ -177,7 +177,7 @@ uv run python eval_baseline.py `
 
 ### 接入 CodeEval Docker 服务
 
-`SourceCode/docker-compose.yaml` 已直接将 `./detector/models` 只读挂载到 `model-init` 与 `droiddetect` 容器的 `/models` 目录。`detector/download_models.py` 仅离线校验本地 `ModernBERT-large` 权重完整性（不联网下载任何外部权重），`detector/engine.py` 按 `hidden_size=1024` 加载权重并自动应用 `calibration.json` 温度校准（`T = 0.764778`）。如需替换为后续新训练的版本，只需将新导出的 `exported_model/` 内容覆盖至 `SourceCode/detector/models/` 并重启 `droiddetect` 容器。
+`SourceCode/docker-compose.yaml` 已直接将 `./detector/models` 挂载到检测服务 `/models` 目录（`droiddetect` 只读挂载）。`detector/download_models.py` 会优先离线复用本地已有权重；若在新机器上 `./detector/models` 为空，则自动从 Hugging Face 仓库 [`Serendipity565/codeeval-modernbert-large-binary`](https://huggingface.co/Serendipity565/codeeval-modernbert-large-binary) 拉取完整权重（支持 `HF_ENDPOINT=https://hf-mirror.com` 镜像加速和 `HF_TOKEN`），随后 `detector/engine.py` 按 `hidden_size=1024` 加载权重并自动应用 `calibration.json` 温度校准（`T = 0.764778`）。如需替换为后续新训练的版本，只需将新导出的 `exported_model/` 内容覆盖至 `SourceCode/detector/models/` 并重启 `droiddetect` 容器。
 
 ---
 

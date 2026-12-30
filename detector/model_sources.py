@@ -4,8 +4,19 @@ ENCODER_REPO = "answerdotai/ModernBERT-large"
 ENCODER_REVISION = "45bb4654a4d5aaff24dd11d4781fa46d39bf8c13"
 CHECKPOINT_REPO = "local-modernbert-binary"
 CHECKPOINT_REVISION = "modernbert-binary-20261230-31e1f6b9a20c"
-CHECKPOINT_FILES = ("config.json", "pytorch_model.bin", "tokenizer.json",
-                    "tokenizer_config.json", "special_tokens_map.json", "README.md")
+HF_MODEL_REPO = "Serendipity565/codeeval-modernbert-large-binary"
+HF_MODEL_REVISION = "main"
+MODEL_FILES = (
+    "manifest.json",
+    "calibration.json",
+    "encoder/config.json",
+    "droiddetect/config.json",
+    "droiddetect/pytorch_model.bin",
+    "droiddetect/tokenizer.json",
+    "droiddetect/tokenizer_config.json",
+    "droiddetect/special_tokens_map.json",
+    "droiddetect/README.md",
+)
 SUPPORTED_LANGUAGES = ("python", "java", "cpp", "go")
 VERSION = "droiddetect-binary-chunks-v1"
 PREPROCESSING_VERSION = "raw-source-v1"

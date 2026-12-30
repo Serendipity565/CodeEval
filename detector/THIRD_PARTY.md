@@ -6,10 +6,14 @@ resource suite of [Droid](https://aclanthology.org/2025.emnlp-main.1593/)
 (`arXiv:2507.10583`, by Daniil Orel, Indraneil Paul, Iryna Gurevych, and Preslav Nakov).
 
 Model weight binaries (`detector/models/`) and training datasets are not committed to this
-repository; Docker Compose bind-mounts `./detector/models` read-only into `/models`.
+repository. Docker Compose mounts `./detector/models` into `/models` (read-only for the
+inference service): `model-init` reuses local files offline whenever present and
+automatically downloads [`Serendipity565/codeeval-modernbert-large-binary`](https://huggingface.co/Serendipity565/codeeval-modernbert-large-binary)
+from Hugging Face on a fresh machine.
 
 | Artifact | Source | License | Role |
 | --- | --- | --- | --- |
+| Fine-tuned checkpoint | [Serendipity565/codeeval-modernbert-large-binary](https://huggingface.co/Serendipity565/codeeval-modernbert-large-binary) (`modernbert-binary-20261230-31e1f6b9a20c`) | Apache-2.0 | CodeEval's fine-tuned & temperature-calibrated (`T=0.764778`) ModernBERT-large binary code detector |
 | Base bidirectional encoder | [answerdotai/ModernBERT-large](https://huggingface.co/answerdotai/ModernBERT-large) (`45bb4654a4d5aaff24dd11d4781fa46d39bf8c13`) | Apache-2.0 | Backbone fine-tuned directly into a 395M-parameter binary classifier |
 | Training dataset | [project-droid/DroidCollection](https://huggingface.co/datasets/project-droid/DroidCollection) | Apache-2.0 | Full multi-language, multi-model code corpus mapped to binary (`0=HUMAN`, `1=AI`; 845,512 train / 105,787 val / 105,820 test) |
 

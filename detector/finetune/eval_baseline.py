@@ -209,10 +209,9 @@ class LocalDetectorClient:
         )
         manifest_path = model_dir / "manifest.json"
         if not manifest_path.is_file():
-            raise FileNotFoundError(
-                f"ModernBERT-large model artifacts not found in {model_dir}. "
-                "Point --model-dir to your exported ModernBERT-large directory (default: detector/models)."
-            )
+            from download_models import download
+            print(f"[info] Local model not found in {model_dir}; fetching from Hugging Face...", flush=True)
+            download(settings)
         self.engine = Engine(settings, apply_calibration=apply_calibration)
 
     def healthz(self) -> dict[str, Any]:

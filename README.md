@@ -39,7 +39,7 @@ docker compose ps
 
 打开 `http://localhost:3000`，用页面注册教师或学生账号。后端健康检查是 `http://localhost:8080/healthz`。首次启动时 API 会通过 GORM `AutoMigrate` 创建数据库表；无须手工导入 SQL。
 
-本地自训的 ModernBERT-large 权重放在 `detector/models/`（已被 Git 忽略，Compose 只读挂载到 `/models`）。`model-init` 启动前仅离线校验该目录权重完整性，不再访问 Hugging Face；切到 `ds` 时跳过本地权重检查与加载。
+本地自训的 ModernBERT-large 权重缓存在 `detector/models/`（已被 Git 忽略，Compose 挂载到 `/models`）。`model-init` 会优先使用本地已有权重（100% 离线跳过下载）；若首次在新机器启动且目录为空，则自动从 Hugging Face 仓库 [`Serendipity565/codeeval-modernbert-large-binary`](https://huggingface.co/Serendipity565/codeeval-modernbert-large-binary) 拉取（国内可提前设置 `HF_ENDPOINT=https://hf-mirror.com` 加速），后续启动直接复用本地文件。切到 `ds` 时跳过本地权重检查与加载。
 
 > 当前 Compose 示例把 3000、8080、8090 和 3306 端口绑定到宿主机所有网络接口。部署到服务器前，请按网络环境限制 API、Runner 和 MySQL 端口的访问；Runner 挂载 Docker socket，不能直接暴露给不可信客户端。
 

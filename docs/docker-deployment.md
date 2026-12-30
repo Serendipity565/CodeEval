@@ -27,7 +27,7 @@ CPU 模式仍在同一份配置中保留；不要求在宿主机安装 Python �
 16 GB 系统内存还需要供 Windows、WSL2、MySQL 和代码沙箱使用，
 不要把全部内存分配给 WSL2 或提高检测并发。当前设置是部署起点，
 实际显存、耗时及容器启动情况在目标笔记本验收。
-模型权重已预置在本地 `./detector/models/`，检测服务全程 100% 离线运行，不联网下载模型，不上传学生源码。
+模型权重缓存在本地 `./detector/models/`：已有本地文件时 100% 离线启动；新机器首次启动若目录为空，则自动从 Hugging Face 仓库 `Serendipity565/codeeval-modernbert-large-binary` 拉取，完成后检测推理全程在本机运行，不上传学生源码。
 
 RTX 4060 Laptop GPU 使用标准 NVIDIA CUDA 路径，无需笔记本专用权重或单独部署文件。
 当前镜像在 x86_64 安装 PyTorch 2.6.0 的 CUDA 12.4 版本；Compose 使用 NVIDIA 设备声明开放一张显卡。
@@ -59,8 +59,8 @@ docker compose logs -f model-init droiddetect server
 ```
 
 打开 [http://localhost:3000](http://localhost:3000)。
-本地自训的 ModernBERT-large 权重（约 1.58 GB，包含 `manifest.json`、`calibration.json`、`encoder/`、`droiddetect/`）放在 `detector/models/`，由 Compose 直接只读挂载到容器 `/models`。
-`model-init` 启动前仅离线校验 `./detector/models/` 中的权重与清单完整性，通过后显示 `Exited (0)`；不再联网下载旧版 base 模型，若目录缺失则明确报错。后端等待检测服务健康后启动。
+本地自训的 ModernBERT-large 权重（约 1.58 GB，包含 `manifest.json`、`calibration.json`、`encoder/`、`droiddetect/`）保存在 `detector/models/`，由 Compose 挂载到容器 `/models`（`droiddetect` 为只读挂载）。
+`model-init` 检测到本地已有完整权重时直接跳过网络并显示 `Exited (0)`；若在新机器首次启动且 `./detector/models/` 为空，则自动从 Hugging Face 仓库 [`Serendipity565/codeeval-modernbert-large-binary`](https://huggingface.co/Serendipity565/codeeval-modernbert-large-binary) 拉取（国内启动前可执行 `$env:HF_ENDPOINT="https://hf-mirror.com"` 加速；若为私密仓库则设置 `$env:HF_TOKEN="hf_..."`）。后端等待检测服务健康后启动。
 
 已有部署从 LLMSniffer 切换时，重建并清理旧服务容器（保留数据库和模型卷）：
 
@@ -138,7 +138,7 @@ docker compose run --rm model-init
 docker compose up -d --force-recreate droiddetect server
 ```
 
-第一条在本地检测模式离线校验 `./detector/models` 权重完整性，在 DS 模式直接跳过；第二条让两项服务读取新配置。
+第一条在本地检测模式优先复用 `./detector/models`（缺失时自动从 Hugging Face 拉取），在 DS 模式直接跳过；第二条让两项服务读取新配置。
 DS 模式的本地 HTTP 容器保持轻量待机，健康检查返回 `disabled`，不导入 PyTorch、不加载权重，
 也不会承接分类任务。安装依赖的镜像仍保留，便于以后切回，不需要删除模型卷。
 
@@ -193,8 +193,7 @@ docker compose exec -T mysql sh -c 'exec mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWOR
 docker compose up -d --build
 ```
 
-迁移本地 ModernBERT-large 权重时，直接将 `./detector/models/` 目录（含 `manifest.json`、`calibration.json`、`encoder/`、`droiddetect/`）连同可读权限同步到目标机相同路径即可，无需额外导入 Docker 命名卷或复制旧主机的 Python 环境。
-若目标机未放置 `./detector/models/`，`model-init` 会直接报错提示补齐本地权重（不再下载外部旧模型）。使用 DS 时不需要模型文件。
+迁移本地 ModernBERT-large 权重时，可直接将 `./detector/models/` 目录（含 `manifest.json`、`calibration.json`、`encoder/`、`droiddetect/`）同步到目标机相同路径实现离线秒启；若不手动拷贝，目标机首次执行 `docker compose up -d --build` 时 `model-init` 也会自动从 Hugging Face 仓库 `Serendipity565/codeeval-modernbert-large-binary` 拉取到本地 `./detector/models/`（后续启动自动复用）。使用 DS 时不需要模型文件。
 
 ## 部署后的验收
 
