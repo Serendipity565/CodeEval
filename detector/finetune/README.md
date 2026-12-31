@@ -29,7 +29,9 @@
 | `pyproject.toml` / `.python-version` | `uv` 独立环境配置（Python 3.11 + CUDA 12.4 PyTorch + 微调依赖） |
 | `prepare_droidcollection.py` | 下载并流式处理全量 `project-droid/DroidCollection` Parquet，4 类转二分类（`0=Human`, `1=AI`）、去重防泄漏、输出 `train/val/test.parquet` 与统计报告 |
 | `train_modernbert.py` | **主训练脚本**：默认基于 `answerdotai/ModernBERT-large` 全参数（或 LoRA 消融）微调 + `BatchHardSoftMarginTripletLoss` + 断点续训 + 温度缩放校准 + 导出 `exported_model/` |
-| `eval_baseline.py` | 离线批量评测脚本（默认读取 `../models`，支持 `.parquet` / `.jsonl`，支持 `--mode local` 与 `--mode http`，自动识别 `calibration.json`） |
+| `eval_baseline.py` | 单模型离线批量评测脚本（默认读取 `../models`，支持 `.parquet` / `.jsonl`，支持 `--mode local` 与 `--mode http`，自动识别 `calibration.json`） |
+| `prepare_external_benchmark.py` | 下载并整理外部跨库 OOD 基准（`HanxiGuo/CodeMirage`、`basakdemirok/AIGCodeSet`），支持按语言分层均衡抽样与跨训练集去重防泄漏 |
+| `compare_detectors.py` | **多二分类器横向对比评测主脚本**：顺序加载单模型（适配 RTX 4060 8 GB 显存）、断点复用缓存，输出综合总表、分语言/分变体/分生成器矩阵、TPR@1%/5%FPR 与 McNemar 显著性检验 |
 | `download_codecontests.py` / `sample_codecontests.py` / `generate_ai_samples.py` | 可选扩展：构造当代新模型 OOD 测试集，或配合 `train_modernbert.py --extra-data-dir` 补充域内重训 |
 
 ---
@@ -219,3 +221,110 @@ uv run python eval_baseline.py `
 ```
 
 > 若实测效果仍不理想、后续决定补充 CodeContests 数据加入重训，只需在 `prepare_droidcollection.py` 传入 `--exclude-jsonl <测试集>` 防泄漏，再在 `train_modernbert.py` 传入 `--extra-data-dir <目录> --extra-train-upsample 3` 即可，无需改动任何代码。
+
+---
+
+## 七、多二分类器横向对比评测（RTX 4060 8 GB 一键可跑）
+
+为了在论文第六章系统对比你的微调校准模型与其他开源代码二分类器、通用文本检测器及零样本检测器，本目录新增了 **`prepare_external_benchmark.py`** 与 **`compare_detectors.py`**。
+
+- **显存安全**：严格按顺序逐个加载模型，单个跑完立即释放显存（`gc.collect()` + `torch.cuda.empty_cache()`），默认套件峰值显存约 `0.6–3.2 GB`，**RTX 4060 8 GB 笔记本可全程流畅运行**。
+- **断点续跑与容错**：每个模型的结果保存在 `<output-dir>/per_model/<key>/`，重复执行自动跳过已完成模型；单个外部仓库拉取异常时默认记录错误并继续跑完其余模型（可加 `--fail-fast` 改为遇错即停）。
+- **完整论文指标**：自动输出 `comparison_report.md`、`comparison_table.csv` 与 `comparison_summary.json`，涵盖 **Acc@0.5、Macro-F1@0.5、Best-F1、ROC-AUC、PR-AUC、人类 FPR / ≥80% / ≥95%、AI Recall、TPR@1%FPR、TPR@5%FPR、ECE、Brier、延迟(ms)**、按语言/子类别/生成器矩阵，以及 **`ours` 对各基线的配对 McNemar 显著性检验**。
+
+### 第 1 步：更新依赖（新增 DeBERTa-v3 所需的 `sentencepiece` / `protobuf`）
+
+```powershell
+cd SourceCode\detector\finetune
+$env:UV_DEFAULT_INDEX="https://pypi.tuna.tsinghua.edu.cn/simple"
+$env:HF_ENDPOINT="https://hf-mirror.com"
+$env:HF_HOME="$PWD\.hf_cache"
+
+uv sync
+
+# 查看全部内置对比模型、预估显存与套件列表
+uv run python compare_detectors.py --list-models
+```
+
+### 第 2 步：准备评测数据集（支持 3 种互补基准，按需全跑或任选）
+
+#### 基准 1（最快捷，零下载）：CodeEval 系统内置 313 份真实作业提交（`recorded_seed.json`）
+
+涵盖 CodeContests、Codeforces、洛谷、牛客等 6 门课程（193 份真人提交 + 120 份 AI 生成/润色提交，Python / C++ / Java），RTX 4060 上 **1–2 分钟**即可跑完 9 模型对比：
+
+```powershell
+# 导出全部 313 份系统真实提交（若只想测不含 DroidCollection 课程的 252 份纯外部平台题，追加 --exclude-droid-course）
+uv run python prepare_external_benchmark.py `
+  --dataset system_seed `
+  --languages all `
+  --output-dir data/external_benchmarks/system_seed
+```
+
+#### 基准 2（推荐大规模跨库 OOD）：`HanxiGuo/CodeMirage`（2,000 条，含 DeepSeek-R1/V3、Claude 3.5、Gemini 2.0、o3-mini 及改写变体）
+
+```powershell
+$env:HF_ENDPOINT="https://hf-mirror.com"
+
+# 若本地已有训练集 Parquet，建议追加 --exclude-parquet data/droidcollection_binary/train.parquet 保证跨库零泄漏
+uv run python prepare_external_benchmark.py `
+  --dataset codemirage `
+  --split test `
+  --languages cpp,python,java,go `
+  --max-samples 2000 `
+  --output-dir data/external_benchmarks/codemirage
+```
+
+> 可选追加 Python 专项外部基准 `basakdemirok/AIGCodeSet`：
+> ```powershell
+> uv run python prepare_external_benchmark.py --dataset aigcodeset --max-samples 2000 --output-dir data/external_benchmarks/aigcodeset
+> ```
+
+### 第 3 步：一键运行多二分类器横向对比
+
+#### ① 在系统真实 313 份作业提交上跑 9 模型对比（最快出结果，强烈建议先跑）
+
+```powershell
+$env:HF_ENDPOINT="https://hf-mirror.com"
+$env:HF_HOME="$PWD\.hf_cache"
+
+uv run python compare_detectors.py `
+  --input data/external_benchmarks/system_seed/test.jsonl `
+  --suite recommended `
+  --device cuda `
+  --output-dir outputs/compare_system_seed
+```
+
+#### ② 在外部 OOD 基准（CodeMirage，2,000 条）上跑 9 模型完整套件
+
+```powershell
+$env:HF_ENDPOINT="https://hf-mirror.com"
+$env:HF_HOME="$PWD\.hf_cache"
+
+# 默认 --suite recommended 包含：
+# ours, ours-uncal, coder-unixcoder, unixcoder-codet-m4, modernbert-codemirage,
+# modernbert-codet-m4, desklib-deberta, chatgpt-roberta, fast-detectgpt (Qwen2.5-Coder-1.5B)
+uv run python compare_detectors.py `
+  --input data/external_benchmarks/codemirage/test.jsonl `
+  --suite recommended `
+  --device cuda `
+  --output-dir outputs/compare_codemirage
+```
+
+#### ③ 在自训留出测试集（2,000 条）或自建 `CodeContests` 新模型集上跑横向对比
+
+```powershell
+# 如果本机保留了之前的留出测试集：
+uv run python compare_detectors.py `
+  --input data/droidcollection_binary/test_eval_sample.jsonl `
+  --suite recommended `
+  --limit 2000 `
+  --device cuda `
+  --output-dir outputs/compare_heldout_test
+```
+
+#### 常用自定义选项
+
+- **2 分钟快速冒烟验证**：将 `--suite recommended` 改为 `--suite fast --limit 100`
+- **对比外部模型原生截断 vs 统一滑窗**：默认 `--external-window-mode sliding` 给所有外部编码器也加上滑窗以保证最大公平性；若想对比外部模型开箱截断表现，可加 `--external-window-mode truncate`
+- **追加任意 Hugging Face 二分类器**：`--hf-model my_baseline=org/repo-name`（支持 `@subfolder` 和 `:ai_idx=1`）
+- **查看最终结果**：直接打开 `<output-dir>/comparison_report.md`（论文 Markdown 总表）与 `<output-dir>/comparison_table.csv`（画图用）
