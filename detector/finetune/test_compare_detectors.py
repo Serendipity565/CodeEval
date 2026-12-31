@@ -158,6 +158,11 @@ class MetricsAndLabelResolutionTests(unittest.TestCase):
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 if dest.suffix == ".json":
                     dest.write_text('{"model_type": "roberta"}', encoding="utf-8")
+                elif dest.suffix == ".safetensors":
+                    import struct
+
+                    header = json.dumps({"w": {"dtype": "F32", "shape": [256], "data_offsets": [0, 1024]}}).encode("utf-8")
+                    dest.write_bytes(struct.pack("<Q", len(header)) + header + (b"\x00" * 1024))
                 else:
                     dest.write_bytes(b"\x00" * 4096)
                 return True
@@ -181,6 +186,15 @@ class MetricsAndLabelResolutionTests(unittest.TestCase):
                 out2 = cd.ensure_local_hf_model("mparts/CODer-unixcoder", cache_dir, subfolder="seed3/binary")
                 self.assertEqual(out2, cache_dir)
                 self.assertEqual(downloaded_calls, [])
+
+                # Truncating cached safetensors must be detected & repaired automatically
+                st_path = cache_dir / "model.safetensors"
+                st_path.write_bytes(st_path.read_bytes()[:200])
+                self.assertFalse(cd._validate_safetensors_file(st_path))
+                downloaded_calls.clear()
+                cd.ensure_local_hf_model("mparts/CODer-unixcoder", cache_dir, subfolder="seed3/binary")
+                self.assertIn("seed3/binary/model.safetensors", downloaded_calls)
+                self.assertTrue(cd._validate_safetensors_file(st_path))
 
 
 class ExternalBenchmarkPrepTests(unittest.TestCase):

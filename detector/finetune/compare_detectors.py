@@ -35,6 +35,7 @@ import math
 import os
 from pathlib import Path
 import statistics
+import struct
 import sys
 import time
 import urllib.error
@@ -993,6 +994,36 @@ def _http_get_json(url: str, timeout: int = 30) -> Any:
         return json.loads(resp.read().decode("utf-8"))
 
 
+def _validate_safetensors_file(path: Path) -> bool:
+    """Verify `.safetensors` binary header and exact tensor byte coverage without loading tensors."""
+    try:
+        size = path.stat().st_size
+        if size < 16:
+            return False
+        with path.open("rb") as fh:
+            header_len = struct.unpack("<Q", fh.read(8))[0]
+            if header_len == 0 or 8 + header_len > size or header_len > 100 * 1024 * 1024:
+                return False
+            header = json.loads(fh.read(header_len).decode("utf-8"))
+        if not isinstance(header, dict):
+            return False
+        data_bytes = size - 8 - header_len
+        max_end = 0
+        for key, meta in header.items():
+            if key == "__metadata__":
+                continue
+            if not isinstance(meta, dict) or "data_offsets" not in meta:
+                return False
+            start, end = meta["data_offsets"]
+            if start < 0 or end < start or end > data_bytes:
+                return False
+            if end > max_end:
+                max_end = end
+        return max_end == data_bytes
+    except Exception:
+        return False
+
+
 def _direct_download_repo_file(
     repo_id: str,
     revision: str,
@@ -1007,7 +1038,11 @@ def _direct_download_repo_file(
     Returns True if downloaded (or already cached), False if `optional=True` and remote returned 404.
     """
     if dest.is_file() and dest.stat().st_size > 0:
-        return True
+        if dest.suffix == ".safetensors" and not _validate_safetensors_file(dest):
+            print(f"  [repair] Removing corrupted/truncated cached file {dest}", flush=True)
+            dest.unlink(missing_ok=True)
+        else:
+            return True
 
     endpoint = _hf_endpoint()
     encoded_path = "/".join(urllib.parse.quote(part, safe="") for part in remote_rel_path.split("/") if part)
@@ -1053,8 +1088,16 @@ def _direct_download_repo_file(
                                 print(f"  [download] {remote_rel_path}: {mb:.1f} MB ({speed:.1f} MB/s)", flush=True)
                             last_log = now
 
+            if total is not None and downloaded < total:
+                raise RuntimeError(
+                    f"Truncated HTTP body for {remote_rel_path}: received {downloaded}/{total} bytes"
+                )
             if dest.suffix == ".json":
                 json.loads(part_path.read_text(encoding="utf-8"))
+            elif dest.suffix == ".safetensors" and not _validate_safetensors_file(part_path):
+                # Corrupt/incomplete safetensors stream (e.g. mirror cut connection without Content-Length).
+                part_path.unlink(missing_ok=True)
+                raise RuntimeError(f"Downloaded {remote_rel_path} failed safetensors header/size validation")
             part_path.replace(dest)
             size_mb = dest.stat().st_size / (1024 * 1024)
             if size_mb >= 1.0:
@@ -1162,15 +1205,27 @@ def _is_local_hf_dir_ready(local_dir: Path) -> bool:
             try:
                 wmap = json.loads(idx_path.read_text(encoding="utf-8")).get("weight_map") or {}
                 shards = sorted(set(wmap.values()))
-                return bool(shards) and all(
-                    (local_dir / s).is_file() and (local_dir / s).stat().st_size > 1024 for s in shards
-                )
+                if not shards:
+                    return False
+                for s in shards:
+                    sp = local_dir / s
+                    if not (sp.is_file() and sp.stat().st_size > 1024):
+                        return False
+                    if sp.suffix == ".safetensors" and not _validate_safetensors_file(sp):
+                        print(f"  [repair] Cached shard {sp} is truncated/corrupted; will re-download.", flush=True)
+                        sp.unlink(missing_ok=True)
+                        return False
+                return True
             except Exception:
                 return False
 
     for single_name in ("model.safetensors", "pytorch_model.bin"):
         wpath = local_dir / single_name
         if wpath.is_file() and wpath.stat().st_size > 1024:
+            if wpath.suffix == ".safetensors" and not _validate_safetensors_file(wpath):
+                print(f"  [repair] Cached weight {wpath} is truncated/corrupted; will re-download.", flush=True)
+                wpath.unlink(missing_ok=True)
+                return False
             return True
     return False
 
