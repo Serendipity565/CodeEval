@@ -37,6 +37,9 @@ from pathlib import Path
 import statistics
 import sys
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from typing import Any
 
 # Auto-fallback to a writable local cache if default ~/.cache/huggingface has permission issues on Windows.
@@ -59,6 +62,7 @@ for _p in (str(SCRIPT_DIR), str(DETECTOR_DIR)):
         sys.path.insert(0, _p)
 
 DEFAULT_LOCAL_MODEL_DIR = DETECTOR_DIR / "models"
+DEFAULT_EXTERNAL_CACHE_DIR = SCRIPT_DIR / "models" / "baselines"
 DEFAULT_OUTPUT_DIR = SCRIPT_DIR / "outputs" / "compare_detectors"
 
 LANGUAGE_ALIASES = {
@@ -934,12 +938,347 @@ def _wrap_chunk_ids(
     return [*prefix_ids, *chunk_ids[:budget], *suffix_ids]
 
 
+# ---------------------------------------------------------------------------
+# Direct HTTP Model Downloader (works reliably with hf-mirror.com without ETag)
+# ---------------------------------------------------------------------------
+
+_INFERENCE_META_EXACT = {
+    "config.json",
+    "generation_config.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "special_tokens_map.json",
+    "added_tokens.json",
+    "vocab.json",
+    "vocab.txt",
+    "merges.txt",
+    "spm.model",
+    "sentencepiece.bpe.model",
+    "tiktoken.model",
+    "bpe.codes",
+    "preprocessor_config.json",
+}
+
+_PROBE_TOKENIZER_FILES = (
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "special_tokens_map.json",
+    "added_tokens.json",
+    "vocab.json",
+    "vocab.txt",
+    "merges.txt",
+    "spm.model",
+    "sentencepiece.bpe.model",
+    "generation_config.json",
+)
+
+
+def _hf_endpoint() -> str:
+    return (os.environ.get("HF_ENDPOINT") or "https://huggingface.co").strip().rstrip("/")
+
+
+def _hf_headers(extra: dict[str, str] | None = None) -> dict[str, str]:
+    headers = {"User-Agent": "codeeval-compare-detectors/1.0"}
+    token = (os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN") or "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    if extra:
+        headers.update(extra)
+    return headers
+
+
+def _http_get_json(url: str, timeout: int = 30) -> Any:
+    req = urllib.request.Request(url, headers=_hf_headers(), method="GET")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def _direct_download_repo_file(
+    repo_id: str,
+    revision: str,
+    remote_rel_path: str,
+    dest: Path,
+    *,
+    optional: bool = False,
+    max_retries: int = 4,
+) -> bool:
+    """Resumable direct HTTP GET download (immune to hf-mirror.com missing ETag headers).
+
+    Returns True if downloaded (or already cached), False if `optional=True` and remote returned 404.
+    """
+    if dest.is_file() and dest.stat().st_size > 0:
+        return True
+
+    endpoint = _hf_endpoint()
+    encoded_path = "/".join(urllib.parse.quote(part, safe="") for part in remote_rel_path.split("/") if part)
+    url = f"{endpoint}/{repo_id}/resolve/{urllib.parse.quote(revision, safe='')}/{encoded_path}"
+
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    part_path = dest.with_suffix(dest.suffix + ".part")
+
+    for attempt in range(1, max_retries + 1):
+        existing = part_path.stat().st_size if part_path.is_file() else 0
+        extra = {"Range": f"bytes={existing}-"} if existing > 0 else None
+        req = urllib.request.Request(url, headers=_hf_headers(extra), method="GET")
+        try:
+            with urllib.request.urlopen(req, timeout=180) as resp:
+                status = getattr(resp, "status", 200)
+                mode = "ab" if (existing > 0 and status == 206) else "wb"
+                if mode == "wb":
+                    existing = 0
+                content_len = resp.headers.get("Content-Length")
+                total = (existing + int(content_len)) if content_len and content_len.isdigit() else None
+                downloaded = existing
+                t0 = time.perf_counter()
+                last_log = t0
+                with part_path.open(mode) as fh:
+                    while True:
+                        chunk = resp.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        fh.write(chunk)
+                        downloaded += len(chunk)
+                        now = time.perf_counter()
+                        if now - last_log >= 3.0:
+                            mb = downloaded / (1024 * 1024)
+                            speed = (downloaded - existing) / max(1e-6, now - t0) / (1024 * 1024)
+                            if total:
+                                pct = 100.0 * downloaded / total
+                                print(
+                                    f"  [download] {remote_rel_path}: {mb:.1f}/{total / (1024 * 1024):.1f} MB "
+                                    f"({pct:.1f}%, {speed:.1f} MB/s)",
+                                    flush=True,
+                                )
+                            else:
+                                print(f"  [download] {remote_rel_path}: {mb:.1f} MB ({speed:.1f} MB/s)", flush=True)
+                            last_log = now
+
+            if dest.suffix == ".json":
+                json.loads(part_path.read_text(encoding="utf-8"))
+            part_path.replace(dest)
+            size_mb = dest.stat().st_size / (1024 * 1024)
+            if size_mb >= 1.0:
+                print(f"  [ok] {remote_rel_path} ({size_mb:.2f} MB)", flush=True)
+            return True
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404 and optional:
+                part_path.unlink(missing_ok=True)
+                return False
+            if exc.code in (401, 403, 404) or attempt >= max_retries:
+                raise RuntimeError(f"HTTP {exc.code} downloading {url}: {exc.reason}") from exc
+            wait = min(30, 2 ** attempt)
+            print(f"  [retry {attempt}/{max_retries}] {remote_rel_path} HTTP {exc.code}; waiting {wait}s...", flush=True)
+            time.sleep(wait)
+        except Exception as exc:
+            if attempt >= max_retries:
+                raise RuntimeError(f"Failed downloading {url}: {exc}") from exc
+            wait = min(30, 2 ** attempt)
+            print(f"  [retry {attempt}/{max_retries}] {remote_rel_path} failed ({exc}); waiting {wait}s...", flush=True)
+            time.sleep(wait)
+    return False
+
+
+def _select_inference_filenames(filenames: list[str]) -> list[str]:
+    """Select only config/tokenizer files and a single weight format (preferring safetensors)."""
+    clean = sorted({f for f in filenames if f and "/" not in f})
+    meta_files = [f for f in clean if f in _INFERENCE_META_EXACT]
+
+    st_weights = [f for f in clean if f.endswith(".safetensors") or f == "model.safetensors.index.json"]
+    bin_weights = [
+        f
+        for f in clean
+        if (f.startswith("pytorch_model") and (f.endswith(".bin") or f.endswith(".bin.index.json")))
+    ]
+    chosen_weights = st_weights if st_weights else bin_weights
+    return sorted(set(meta_files + chosen_weights))
+
+
+def _list_repo_dir_files(repo_id: str, revision: str, subfolder: str = "") -> list[str] | None:
+    """List direct child filenames in `repo_id[/subfolder]` via HF JSON API (direct HTTP GET)."""
+    endpoint = _hf_endpoint()
+    sub = subfolder.strip("/")
+    rev_q = urllib.parse.quote(revision, safe="")
+
+    # 1. Tree API (returns exact files inside root or subfolder)
+    tree_url = f"{endpoint}/api/models/{repo_id}/tree/{rev_q}"
+    if sub:
+        sub_q = "/".join(urllib.parse.quote(p, safe="") for p in sub.split("/"))
+        tree_url = f"{tree_url}/{sub_q}"
+    try:
+        entries = _http_get_json(tree_url, timeout=30)
+        if isinstance(entries, list):
+            prefix = f"{sub}/" if sub else ""
+            names: list[str] = []
+            for item in entries:
+                if not isinstance(item, dict) or item.get("type") != "file":
+                    continue
+                path = str(item.get("path") or "")
+                if prefix and path.startswith(prefix):
+                    rel = path[len(prefix) :]
+                elif not prefix:
+                    rel = path
+                else:
+                    continue
+                if rel and "/" not in rel:
+                    names.append(rel)
+            if names:
+                return names
+    except Exception:
+        pass
+
+    # 2. Fallback to model metadata `siblings` list
+    try:
+        info = _http_get_json(f"{endpoint}/api/models/{repo_id}?revision={rev_q}", timeout=30)
+        siblings = info.get("siblings") if isinstance(info, dict) else None
+        if isinstance(siblings, list):
+            prefix = f"{sub}/" if sub else ""
+            names = []
+            for sib in siblings:
+                rfn = str((sib or {}).get("rfilename") or "")
+                if prefix:
+                    if not rfn.startswith(prefix):
+                        continue
+                    rel = rfn[len(prefix) :]
+                else:
+                    rel = rfn
+                if rel and "/" not in rel:
+                    names.append(rel)
+            if names:
+                return names
+    except Exception:
+        pass
+
+    return None
+
+
+def _is_local_hf_dir_ready(local_dir: Path) -> bool:
+    if not (local_dir / "config.json").is_file() or (local_dir / "config.json").stat().st_size == 0:
+        return False
+
+    # Check sharded index first
+    for index_name in ("model.safetensors.index.json", "pytorch_model.bin.index.json"):
+        idx_path = local_dir / index_name
+        if idx_path.is_file() and idx_path.stat().st_size > 0:
+            try:
+                wmap = json.loads(idx_path.read_text(encoding="utf-8")).get("weight_map") or {}
+                shards = sorted(set(wmap.values()))
+                return bool(shards) and all(
+                    (local_dir / s).is_file() and (local_dir / s).stat().st_size > 1024 for s in shards
+                )
+            except Exception:
+                return False
+
+    for single_name in ("model.safetensors", "pytorch_model.bin"):
+        wpath = local_dir / single_name
+        if wpath.is_file() and wpath.stat().st_size > 1024:
+            return True
+    return False
+
+
+def ensure_local_hf_model(
+    repo_id: str,
+    cache_dir: Path,
+    revision: str = "main",
+    subfolder: str = "",
+) -> Path:
+    """Ensure a Hugging Face model (and tokenizer) is downloaded locally via direct HTTP GET.
+
+    Avoids `huggingface_hub` HEAD/ETag failures on mirrors like `hf-mirror.com` and flattens
+    optional `subfolder` files into `cache_dir` so Windows `local_files_only=True` loads cleanly.
+    """
+    as_local = Path(repo_id)
+    if as_local.is_dir() and (as_local / "config.json").is_file():
+        return as_local
+
+    if _is_local_hf_dir_ready(cache_dir):
+        print(f"[cache] Reusing local baseline model in {cache_dir}", flush=True)
+        return cache_dir
+
+    sub = subfolder.strip("/")
+    prefix = f"{sub}/" if sub else ""
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    print(f"[download] Preparing {repo_id}" + (f"/{sub}" if sub else "") + f" -> {cache_dir} (via {_hf_endpoint()})", flush=True)
+
+    discovered = _list_repo_dir_files(repo_id, revision, sub)
+    if discovered:
+        targets = _select_inference_filenames(discovered)
+        for fname in targets:
+            _direct_download_repo_file(repo_id, revision, f"{prefix}{fname}", cache_dir / fname, optional=False)
+        # If subfolder holds weights/config only and tokenizer lives in repo root, fetch root tokenizer files too.
+        has_tok = any(
+            (cache_dir / t).is_file()
+            for t in ("tokenizer.json", "tokenizer_config.json", "vocab.json", "vocab.txt", "spm.model")
+        )
+        if sub and not has_tok:
+            root_files = _list_repo_dir_files(repo_id, revision, "") or []
+            for fname in _select_inference_filenames(root_files):
+                if fname in _INFERENCE_META_EXACT and fname != "config.json" and not (cache_dir / fname).is_file():
+                    _direct_download_repo_file(repo_id, revision, fname, cache_dir / fname, optional=True)
+    else:
+        # Pure /resolve/ probe fallback when mirror API listing is unavailable
+        _direct_download_repo_file(repo_id, revision, f"{prefix}config.json", cache_dir / "config.json", optional=False)
+        for fname in _PROBE_TOKENIZER_FILES:
+            _direct_download_repo_file(repo_id, revision, f"{prefix}{fname}", cache_dir / fname, optional=True)
+        if not _direct_download_repo_file(
+            repo_id, revision, f"{prefix}model.safetensors", cache_dir / "model.safetensors", optional=True
+        ):
+            if _direct_download_repo_file(
+                repo_id,
+                revision,
+                f"{prefix}model.safetensors.index.json",
+                cache_dir / "model.safetensors.index.json",
+                optional=True,
+            ):
+                wmap = json.loads((cache_dir / "model.safetensors.index.json").read_text(encoding="utf-8")).get("weight_map") or {}
+                for shard in sorted(set(wmap.values())):
+                    _direct_download_repo_file(repo_id, revision, f"{prefix}{shard}", cache_dir / shard, optional=False)
+            elif not _direct_download_repo_file(
+                repo_id, revision, f"{prefix}pytorch_model.bin", cache_dir / "pytorch_model.bin", optional=True
+            ):
+                if _direct_download_repo_file(
+                    repo_id,
+                    revision,
+                    f"{prefix}pytorch_model.bin.index.json",
+                    cache_dir / "pytorch_model.bin.index.json",
+                    optional=True,
+                ):
+                    wmap = json.loads((cache_dir / "pytorch_model.bin.index.json").read_text(encoding="utf-8")).get("weight_map") or {}
+                    for shard in sorted(set(wmap.values())):
+                        _direct_download_repo_file(repo_id, revision, f"{prefix}{shard}", cache_dir / shard, optional=False)
+
+    if not _is_local_hf_dir_ready(cache_dir):
+        raise RuntimeError(
+            f"Incomplete model download for {repo_id}" + (f"/{sub}" if sub else "") + f" in {cache_dir}"
+        )
+
+    # If a community fine-tune omitted tokenizer files, pull tokenizer files from its base `_name_or_path`.
+    has_tok = any(
+        (cache_dir / t).is_file()
+        for t in ("tokenizer.json", "vocab.json", "vocab.txt", "spm.model", "sentencepiece.bpe.model")
+    )
+    if not has_tok:
+        try:
+            cfg = json.loads((cache_dir / "config.json").read_text(encoding="utf-8"))
+            base_repo = str(cfg.get("_name_or_path") or "").strip()
+            if base_repo and "/" in base_repo and not Path(base_repo).exists() and base_repo != repo_id:
+                print(f"  [tokenizer] {repo_id} omitted tokenizer files; fetching from base `{base_repo}`...", flush=True)
+                base_files = _list_repo_dir_files(base_repo, "main", "") or list(_PROBE_TOKENIZER_FILES)
+                for fname in _select_inference_filenames(base_files):
+                    if fname in _INFERENCE_META_EXACT and fname != "config.json" and not (cache_dir / fname).is_file():
+                        _direct_download_repo_file(base_repo, "main", fname, cache_dir / fname, optional=True)
+        except Exception as exc:
+            print(f"  [warn] Base tokenizer fallback skipped ({exc})", flush=True)
+
+    return cache_dir
+
+
 class HFSequenceClassifierDetector(BaseDetector):
     """Generic wrapper for standard Hugging Face `AutoModelForSequenceClassification` detectors."""
 
     def __init__(
         self,
         spec: DetectorSpec,
+        cache_root: Path,
         device: Any,
         device_name: str,
         window_mode: str = "sliding",
@@ -954,22 +1293,23 @@ class HFSequenceClassifierDetector(BaseDetector):
         self.window_mode = window_mode
         self.max_chunks = max_chunks
 
-        kwargs: dict[str, Any] = {"revision": spec.revision}
-        if spec.subfolder:
-            kwargs["subfolder"] = spec.subfolder
+        local_dir = ensure_local_hf_model(
+            spec.repo_id,
+            cache_dir=cache_root / spec.key,
+            revision=spec.revision,
+            subfolder=spec.subfolder,
+        )
 
-        config = AutoConfig.from_pretrained(spec.repo_id, **kwargs)
+        config = AutoConfig.from_pretrained(local_dir, local_files_only=True)
         model_type = getattr(config, "model_type", "")
         if model_type == "modernbert":
             config.reference_compile = False
 
-        self.tokenizer = AutoTokenizer.from_pretrained(spec.repo_id, **kwargs)
-        load_kwargs = dict(kwargs)
+        self.tokenizer = AutoTokenizer.from_pretrained(local_dir, local_files_only=True)
+        load_kwargs: dict[str, Any] = {"local_files_only": True, "config": config}
         if model_type == "modernbert":
             load_kwargs["attn_implementation"] = "sdpa"
-        self.model = AutoModelForSequenceClassification.from_pretrained(
-            spec.repo_id, config=config, **load_kwargs
-        )
+        self.model = AutoModelForSequenceClassification.from_pretrained(local_dir, **load_kwargs)
         self.model = self.model.to(device=self.device, dtype=torch.float32).eval()
 
         # Safely cap usable sequence length (e.g. RoBERTa/UniXcoder max_position_embeddings=514 -> 512 tokens).
@@ -1075,6 +1415,7 @@ class DesklibDetector(BaseDetector):
     def __init__(
         self,
         spec: DetectorSpec,
+        cache_root: Path,
         device: Any,
         device_name: str,
         window_mode: str = "sliding",
@@ -1090,6 +1431,13 @@ class DesklibDetector(BaseDetector):
         self.window_mode = window_mode
         self.max_chunks = max_chunks
         self.max_length = spec.max_tokens
+
+        local_dir = ensure_local_hf_model(
+            spec.repo_id,
+            cache_dir=cache_root / spec.key,
+            revision=spec.revision,
+            subfolder=spec.subfolder,
+        )
 
         class _DesklibAIDetectionModel(PreTrainedModel):
             config_class = PretrainedConfig
@@ -1108,17 +1456,17 @@ class DesklibDetector(BaseDetector):
                 return self.classifier(pooled)
 
         try:
-            self.tokenizer = AutoTokenizer.from_pretrained(spec.repo_id, revision=spec.revision)
+            self.tokenizer = AutoTokenizer.from_pretrained(local_dir, local_files_only=True)
         except Exception as exc:
             raise RuntimeError(
-                f"Failed to load tokenizer for {spec.repo_id} ({exc}). "
+                f"Failed to load tokenizer for {spec.repo_id} from {local_dir} ({exc}). "
                 "DeBERTa-v3 requires `sentencepiece` and `protobuf` — run `uv sync` in detector/finetune."
             ) from exc
 
         self.prefix_ids, self.suffix_ids = _extract_special_token_affixes(self.tokenizer)
-        config = AutoConfig.from_pretrained(spec.repo_id, revision=spec.revision)
+        config = AutoConfig.from_pretrained(local_dir, local_files_only=True)
         self.model = _DesklibAIDetectionModel.from_pretrained(
-            spec.repo_id, config=config, revision=spec.revision
+            local_dir, config=config, local_files_only=True
         )
         self.model = self.model.to(device=self.device, dtype=torch.float32).eval()
 
@@ -1223,6 +1571,7 @@ class FastDetectGPTDetector(BaseDetector):
     def __init__(
         self,
         spec: DetectorSpec,
+        cache_root: Path,
         device: Any,
         device_name: str,
         score_center: float = 1.0,
@@ -1242,10 +1591,17 @@ class FastDetectGPTDetector(BaseDetector):
         else:
             self.dtype = torch.float32
 
-        self.tokenizer = AutoTokenizer.from_pretrained(spec.repo_id, revision=spec.revision)
-        self.model = AutoModelForCausalLM.from_pretrained(
+        local_dir = ensure_local_hf_model(
             spec.repo_id,
+            cache_dir=cache_root / spec.key,
             revision=spec.revision,
+            subfolder=spec.subfolder,
+        )
+
+        self.tokenizer = AutoTokenizer.from_pretrained(local_dir, local_files_only=True)
+        self.model = AutoModelForCausalLM.from_pretrained(
+            local_dir,
+            local_files_only=True,
             torch_dtype=self.dtype,
             low_cpu_mem_usage=True,
         )
@@ -1320,6 +1676,7 @@ def build_detector(
     if spec.kind == "hf_seq_cls":
         return HFSequenceClassifierDetector(
             spec=spec,
+            cache_root=args.external_cache_dir,
             device=device,
             device_name=device_name,
             window_mode=args.external_window_mode,
@@ -1328,6 +1685,7 @@ def build_detector(
     if spec.kind == "desklib":
         return DesklibDetector(
             spec=spec,
+            cache_root=args.external_cache_dir,
             device=device,
             device_name=device_name,
             window_mode=args.external_window_mode,
@@ -1336,6 +1694,7 @@ def build_detector(
     if spec.kind == "fast_detectgpt":
         return FastDetectGPTDetector(
             spec=spec,
+            cache_root=args.external_cache_dir,
             device=device,
             device_name=device_name,
         )
@@ -1943,6 +2302,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
         type=Path,
         default=DEFAULT_LOCAL_MODEL_DIR,
         help=f"CodeEval local ModernBERT-large model directory (default: {DEFAULT_LOCAL_MODEL_DIR}).",
+    )
+    parser.add_argument(
+        "--external-cache-dir",
+        type=Path,
+        default=DEFAULT_EXTERNAL_CACHE_DIR,
+        help=f"Local cache directory for direct-downloaded external HF models (default: {DEFAULT_EXTERNAL_CACHE_DIR}).",
     )
     parser.add_argument(
         "--device",

@@ -123,6 +123,65 @@ class MetricsAndLabelResolutionTests(unittest.TestCase):
         raw = "\r\n\r\ndef foo():\r\n\treturn 1   \r\n\r\n"
         self.assertEqual(cd.normalize_coder_whitespace(raw), "def foo():\n    return 1")
 
+    def test_select_inference_filenames_prefers_safetensors(self) -> None:
+        files = [
+            "README.md",
+            ".gitattributes",
+            "config.json",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "vocab.json",
+            "merges.txt",
+            "model.safetensors",
+            "pytorch_model.bin",
+            "tf_model.h5",
+            "training_args.bin",
+        ]
+        selected = cd._select_inference_filenames(files)
+        self.assertIn("model.safetensors", selected)
+        self.assertNotIn("pytorch_model.bin", selected)
+        self.assertNotIn("tf_model.h5", selected)
+        self.assertNotIn("README.md", selected)
+
+        # Fallback to pytorch_model.bin when no safetensors exist
+        bin_only = ["config.json", "spm.model", "pytorch_model.bin", "README.md"]
+        selected_bin = cd._select_inference_filenames(bin_only)
+        self.assertEqual(selected_bin, ["config.json", "pytorch_model.bin", "spm.model"])
+
+    def test_ensure_local_hf_model_direct_download_and_cache(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_dir = Path(tmp) / "coder-unixcoder"
+            downloaded_calls: list[str] = []
+
+            def _fake_download(repo_id, revision, remote_rel_path, dest, *, optional=False, max_retries=4):
+                downloaded_calls.append(remote_rel_path)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                if dest.suffix == ".json":
+                    dest.write_text('{"model_type": "roberta"}', encoding="utf-8")
+                else:
+                    dest.write_bytes(b"\x00" * 4096)
+                return True
+
+            with mock.patch.object(
+                cd,
+                "_list_repo_dir_files",
+                return_value=["config.json", "tokenizer.json", "model.safetensors", "README.md"],
+            ), mock.patch.object(cd, "_direct_download_repo_file", side_effect=_fake_download):
+                out = cd.ensure_local_hf_model("mparts/CODer-unixcoder", cache_dir, subfolder="seed3/binary")
+                self.assertEqual(out, cache_dir)
+                self.assertEqual(
+                    downloaded_calls,
+                    ["seed3/binary/config.json", "seed3/binary/model.safetensors", "seed3/binary/tokenizer.json"],
+                )
+                self.assertTrue((cache_dir / "config.json").is_file())
+                self.assertTrue((cache_dir / "model.safetensors").is_file())
+
+                # Second call must reuse cache with zero downloads
+                downloaded_calls.clear()
+                out2 = cd.ensure_local_hf_model("mparts/CODer-unixcoder", cache_dir, subfolder="seed3/binary")
+                self.assertEqual(out2, cache_dir)
+                self.assertEqual(downloaded_calls, [])
+
 
 class ExternalBenchmarkPrepTests(unittest.TestCase):
     def test_prepare_codemirage_end_to_end_with_leakage_exclusion(self) -> None:
